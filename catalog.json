@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/build_index.py — 직접 고치지 마세요",
+  "how_to_use": "작업에 맞는 카테고리를 keywords와 description으로 고른 뒤, 그 안의 skills에서 description과 tags가 맞는 스킬의 skill_md만 여세요.",
+  "categories": [
+    {
+      "id": "art-animation",
+      "name": "아트·애니메이션",
+      "description": "일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름.",
+      "keywords": [
+        "live2d",
+        "리깅",
+        "rigging",
+        "일러스트",
+        "illustration",
+        "캐릭터",
+        "character",
+        "애니메이션",
+        "animation",
+        "3d",
+        "모델링",
+        "psd",
+        "vtuber"
+      ],
+      "path": "skills/art-animation",
+      "skills": [],
+      "planned": [
+        "live2d-workflow"
+      ]
+    },
+    {
+      "id": "game-dev",
+      "name": "게임 개발",
+      "description": "게임 기획, 엔진 작업, 비주얼 노벨, 레벨·밸런스 설계, 출시와 스토어 등록.",
+      "keywords": [
+        "게임",
+        "game",
+        "비주얼노벨",
+        "visual novel",
+        "unity",
+        "unreal",
+        "godot",
+        "itch.io",
+        "steam",
+        "레벨",
+        "밸런스"
+      ],
+      "path": "skills/game-dev",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "media-audio-video",
+      "name": "영상·오디오",
+      "description": "영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일.",
+      "keywords": [
+        "영상",
+        "video",
+        "오디오",
+        "audio",
+        "음성",
+        "tts",
+        "음악",
+        "music",
+        "효과음",
+        "sfx",
+        "자막",
+        "subtitle",
+        "ffmpeg",
+        "썸네일"
+      ],
+      "path": "skills/media-audio-video",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "writing-content",
+      "name": "글쓰기·콘텐츠",
+      "description": "블로그와 SNS 글, 대본, 카피, 번역, 교정, 브랜드 말투.",
+      "keywords": [
+        "글쓰기",
+        "writing",
+        "블로그",
+        "blog",
+        "sns",
+        "대본",
+        "script",
+        "카피",
+        "copy",
+        "번역",
+        "translation",
+        "교정"
+      ],
+      "path": "skills/writing-content",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "documents-office",
+      "name": "문서·오피스",
+      "description": "보고서, 제안서, 스프레드시트, 슬라이드, PDF 같은 문서 산출물.",
+      "keywords": [
+        "문서",
+        "document",
+        "보고서",
+        "report",
+        "제안서",
+        "엑셀",
+        "excel",
+        "xlsx",
+        "슬라이드",
+        "ppt",
+        "pptx",
+        "pdf",
+        "word",
+        "docx"
+      ],
+      "path": "skills/documents-office",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "data-analysis",
+      "name": "데이터·분석",
+      "description": "데이터 수집과 정리, 통계, 시각화, 대시보드, 분석 리포트.",
+      "keywords": [
+        "데이터",
+        "data",
+        "분석",
+        "analysis",
+        "통계",
+        "statistics",
+        "차트",
+        "chart",
+        "시각화",
+        "dashboard",
+        "csv",
+        "sql"
+      ],
+      "path": "skills/data-analysis",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "dev-coding",
+      "name": "개발·코딩",
+      "description": "코드 작성, 리뷰, 테스트, 디버깅, 배포, 저장소 관리.",
+      "keywords": [
+        "코딩",
+        "coding",
+        "개발",
+        "dev",
+        "코드리뷰",
+        "review",
+        "테스트",
+        "test",
+        "디버깅",
+        "debug",
+        "배포",
+        "deploy",
+        "git",
+        "api"
+      ],
+      "path": "skills/dev-coding",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "web-frontend",
+      "name": "웹·디자인",
+      "description": "웹사이트와 랜딩 페이지, UI/UX, 디자인 시스템, 프런트엔드 구현.",
+      "keywords": [
+        "웹",
+        "web",
+        "웹사이트",
+        "website",
+        "랜딩",
+        "landing",
+        "ui",
+        "ux",
+        "디자인",
+        "design",
+        "css",
+        "html",
+        "react",
+        "프런트엔드"
+      ],
+      "path": "skills/web-frontend",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "automation-workflow",
+      "name": "자동화·워크플로",
+      "description": "반복 업무 자동화, 앱 연동, 예약 작업, 에이전트 파이프라인.",
+      "keywords": [
+        "자동화",
+        "automation",
+        "워크플로",
+        "workflow",
+        "연동",
+        "integration",
+        "예약",
+        "schedule",
+        "봇",
+        "bot",
+        "mcp",
+        "파이프라인"
+      ],
+      "path": "skills/automation-workflow",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "research-learning",
+      "name": "리서치·학습",
+      "description": "자료 조사, 요약, 비교 분석, 학습 노트와 퀴즈.",
+      "keywords": [
+        "리서치",
+        "research",
+        "조사",
+        "요약",
+        "summary",
+        "비교",
+        "compare",
+        "학습",
+        "study",
+        "논문",
+        "paper",
+        "퀴즈"
+      ],
+      "path": "skills/research-learning",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "business-ops",
+      "name": "비즈니스·운영",
+      "description": "사업 기획, 마케팅, 영업, 고객 응대, 일정·프로젝트 관리.",
+      "keywords": [
+        "비즈니스",
+        "business",
+        "기획",
+        "planning",
+        "마케팅",
+        "marketing",
+        "영업",
+        "sales",
+        "고객",
+        "customer",
+        "프로젝트",
+        "project"
+      ],
+      "path": "skills/business-ops",
+      "skills": [],
+      "planned": []
+    },
+    {
+      "id": "meta",
+      "name": "저장소 관리",
+      "description": "이 저장소에 스킬을 추가·정리·배포하는 방법 같은 저장소 자체를 위한 스킬.",
+      "keywords": [
+        "스킬 추가",
+        "add skill",
+        "스킬 만들기",
+        "skill authoring",
+        "흡수",
+        "저장소",
+        "repository",
+        "카탈로그"
+      ],
+      "path": "skills/meta",
+      "skills": [
+        "sklls-contributing"
+      ],
+      "planned": []
+    }
+  ],
+  "skills": [
+    {
+      "name": "sklls-contributing",
+      "category": "meta",
+      "description": "kosj/sklls 저장소에 새 스킬을 추가하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. add a skill, absorb a site into a skill, reorganize categories.",
+      "tags": [
+        "skill-authoring",
+        "스킬추가",
+        "흡수",
+        "catalog",
+        "repository"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/meta/sklls-contributing",
+      "skill_md": "skills/meta/sklls-contributing/SKILL.md"
+    }
+  ]
+}
