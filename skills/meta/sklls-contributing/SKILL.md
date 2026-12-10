@@ -1,6 +1,6 @@
 ---
 name: sklls-contributing
-description: kosj/sklls 저장소에 새 스킬을 추가하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. add a skill, absorb a site into a skill, reorganize categories.
+description: kosj/sklls 저장소에 새 스킬을 추가·업로드하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. add a skill, absorb a site into a skill, reorganize categories.
 metadata:
   category: meta
   tags: [skill-authoring, 스킬추가, 흡수, catalog, repository]
