@@ -49,7 +49,9 @@ python3 scripts/build_index.py      # 검사 + 목록 갱신
 git add -A && git commit -m "feat(art-animation): add live2d-workflow"
 ```
 
-GitHub Actions가 푸시할 때마다 `build_index.py --check`로 형식과 목록이 최신인지 검사합니다.
+GitHub Actions가 푸시할 때마다 형식을 검사하고, main에서 목록 파일이 최신이 아니면 자동으로 다시 만들어 커밋합니다.
+그래서 어느 세션·도구(GitHub 웹 편집 포함)에서 올려도 같은 규칙과 같은 목록이 유지됩니다.
+여러 세션이 함께 올릴 때의 규칙은 [AGENTS.md](AGENTS.md)의 4장에 있습니다.
 
 ## Claude에서 쓰기
 

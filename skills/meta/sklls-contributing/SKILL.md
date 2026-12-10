@@ -17,6 +17,8 @@ metadata:
 
 ## 작업 순서
 
+0. **최신 상태 받기.** `git pull --rebase`로 main을 최신으로 맞추고 `AGENTS.md`를 읽습니다.
+   다른 세션이 그사이에 스킬이나 카테고리를 추가했을 수 있습니다.
 1. **자료 확보.** 흡수할 원본(사이트, 문서, 대화 내용)을 끝까지 읽습니다.
    원본을 읽지 못했으면 내용을 지어내지 말고 사용자에게 자료를 요청합니다.
 2. **카테고리 결정.** `categories.yaml`을 읽고, 스킬이 **주로 만들어 내는 결과물** 기준으로 하나를 고릅니다.
@@ -44,8 +46,17 @@ metadata:
    ```
    오류가 나면 메시지대로 고친 뒤 다시 실행합니다.
 8. **커밋.** 스킬 폴더와 생성 파일(`catalog.json`, `INDEX.md`, `skills/<category>/README.md`)을 한 커밋에 넣습니다.
-   메시지 예: `feat(art-animation): add live2d-workflow skill`
-9. (선택) Claude에 올릴 파일이 필요하면 `python3 scripts/package_skill.py <name>` → `dist/<name>.skill`.
+   메시지 형식: `feat(<category>): add <name>` / `fix(<category>): update <name>` / `chore: ...`
+   예: `feat(art-animation): add live2d-workflow`
+9. **푸시.** `main`에 올립니다.
+   ```bash
+   git pull --rebase            # 생성 파일 충돌 시: python3 scripts/build_index.py && git add -A && git rebase --continue
+   python3 scripts/build_index.py --check
+   git push origin main
+   ```
+10. **검사 확인.** `gh run list -R kosj/sklls -L 1`로 `validate-skills`가 success인지 봅니다.
+    실패하면 `gh run view <id> --log-failed`로 원인을 보고 고쳐 다시 올립니다.
+11. (선택) Claude에 올릴 파일이 필요하면 `python3 scripts/package_skill.py <name>` → `dist/<name>.skill`.
 
 ## 확인 목록
 
@@ -53,3 +64,4 @@ metadata:
 - [ ] `description`이 "언제 쓰는지"를 말하고 1024자 이하, 꺾쇠 없음
 - [ ] `build_index.py`가 OK로 끝남
 - [ ] 생성 파일을 직접 고치지 않음
+- [ ] main에 푸시했고 `validate-skills` 검사가 success

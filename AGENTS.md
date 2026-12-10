@@ -47,3 +47,18 @@ scripts/package_skill.py     dist/<name>.skill 묶음 만들기 (Claude 업로�
 - 고친 뒤 `python3 scripts/build_index.py`를 실행하고, 생성 파일(`catalog.json`, `INDEX.md`, 카테고리 `README.md`)도 같은 커밋에 넣습니다.
 - 생성 파일은 직접 고치지 않습니다.
 - 새 카테고리는 기존 카테고리에 맞지 않는 스킬이 생겼을 때만 `categories.yaml`에 추가합니다.
+
+## 4. 다른 세션·여러 세션에서 올릴 때
+
+이 저장소의 규칙은 **이 파일과 `skills/meta/sklls-contributing/SKILL.md`가 유일한 기준**입니다.
+다른 곳(개인 스킬, 대화 메모)에 적힌 규칙과 다르면 이 저장소의 규칙을 따릅니다.
+
+- 작업 시작 전: 최신 main을 받고(`git pull --rebase`), 이 파일과 `sklls-contributing`을 읽습니다.
+- 올리는 곳: `main`에 바로 커밋·푸시합니다.
+- 푸시 전: `python3 scripts/build_index.py`가 OK인지 확인하고, 다시 `git pull --rebase` 합니다.
+  여러 세션이 동시에 올리면 생성 파일(`catalog.json`, `INDEX.md`, 카테고리 `README.md`)에서 충돌이 날 수 있습니다.
+  이때는 충돌을 손으로 풀지 말고 `python3 scripts/build_index.py` → `git add -A` → `git rebase --continue`로 다시 만듭니다.
+  `categories.yaml`에서 충돌이 나면 양쪽 변경을 모두 살려 손으로 합칩니다.
+- 푸시 후: `gh run list -R kosj/sklls -L 1`로 `validate-skills` 검사가 통과했는지 확인합니다. 실패하면 로그(`gh run view <id> --log-failed`)를 보고 고쳐 다시 올립니다.
+- 스크립트를 돌릴 수 없는 환경(셸이 없는 곳, GitHub 웹 편집)에서도 스킬 폴더만 규칙대로 올리면 됩니다.
+  main 푸시 때 GitHub Actions가 목록 파일을 자동으로 다시 만들어 커밋합니다. 그 뒤 로컬에서는 `git pull`을 먼저 하세요.
