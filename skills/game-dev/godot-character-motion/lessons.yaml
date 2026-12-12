@@ -1,0 +1,114 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump godot-character-motion <id>
+
+validated_on:
+  - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 4.7.2, VARCO 3D 캐릭터)"
+
+lessons:
+  - id: turn-swivel
+    problem: 돌아설 때 몸 전체가 발바닥째 빙글 돌아 발이 미끄러짐. 발걸음을 넣은 뒤에도 0.25초 만에 머리·어깨·골반·칼이 한 덩어리로 돌아 어색함(사용자가 두 번 지적)
+    cause: 루트를 목표 방향으로 빠르게 보간만 함. 발은 몸과 함께 돌고, 상체가 앞장서지 않음
+    fix: 몸은 임계 감쇠 스프링(상한 2 rad/s), 남은 각을 turn_lead로 넘겨 고개·가슴이 앞장, step_turns로 발을 고정했다가 내다보고 디딤
+    scope: general
+    level: structure
+    where: assets/idle_life.gd
+    count: 2
+
+  - id: attack-held-start
+    problem: 적이 달려와 멈춘 뒤에야 휘두르고, 수비자는 칠 때마다 굳었다가 움직임
+    cause: VARCO 공격 클립이 첫 자세로 0.43초(유닛에 따라 0.9~19.6초) 정지
+    fix: 움직임 직전부터 재생(play_from_motion), 오래 정지하는 클립은 shift_motion. clip_audit가 경고
+    scope: general
+    level: structure
+    where: assets/clip_fixes.gd
+    count: 1
+
+  - id: death-clip-stands-up
+    problem: 쓰러진 적이 환호하는 영웅 앞에서 팔을 벌리고 다시 섬(전투에서도 가라앉는 동안)
+    cause: VARCO 사망 클립의 끝 0.06초가 첫(선) 자세로 돌아감
+    fix: 불러올 때 마지막으로 누운 키에서 자름(trim_fall). clip_audit가 일어서는 사망 클립을 실패로 알림
+    scope: general
+    level: check
+    where: scripts/clip_audit.gd
+    count: 1
+
+  - id: one-shot-rest-pose
+    problem: 공격이 끝나고 다음 동작 전 한두 프레임 팔 벌린 휴지 자세가 보임
+    cause: 반복하지 않는 클립이 끝나면 플레이어가 멈추고 스켈레톤이 휴지 자세로 돌아감
+    fix: animation_finished에서 지연 호출로 마지막 프레임에 멈춰 둠(hold_last)
+    scope: general
+    level: structure
+    where: assets/clip_fixes.gd
+    count: 1
+
+  - id: run-foot-sliding
+    problem: 달리는 고블린의 발이 땅에서 미끄러짐
+    cause: 클립을 1.15배로 재생하며 초속 2.6m 이동(보폭의 약 3배)
+    fix: 보폭을 재고(clip_audit) 이동 속도에서 클립 속도를 계산(locomotion_speed)
+    scope: general
+    level: structure
+    where: assets/clip_fixes.gd
+    count: 1
+
+  - id: idle-statue-feet-float
+    problem: 대기 자세가 동상 같고, 움직임을 더하자 발이 바닥에서 떠 보임
+    cause: VARCO 대기 클립이 10초 동안 몇 도만 움직임. 골반을 움직이면 발이 같이 움직임
+    fix: 대기 모디파이어로 숨쉬기·체중 이동을 더하고 두 마디 IK로 발을 클립 자리에 되돌림
+    scope: general
+    level: structure
+    where: assets/idle_life.gd
+    count: 1
+
+  - id: wrist-flip-in-blend
+    problem: 대기로 천천히 돌아갈 때 칼날이 팔보다 먼저 뒤집힘
+    cause: 손목 자세가 고정 0.14초로 들어옴(클립 블렌드는 0.45초)
+    fix: set_idle에 클립의 블렌드 시간을 넘겨 같은 속도로
+    scope: general
+    level: structure
+    where: assets/idle_life.gd
+    count: 1
+
+  - id: no-reaction-to-block
+    problem: 공격과 피격 반응이 자연스럽게 이어지지 않음(사용자 지적). 막힌 공격에 수비자가 반응 없고 반격이 갑자기 나옴
+    cause: 막힘에 반응 박자가 없고 위치·자세 변화가 없음
+    fix: 막힘(튕김·밀림·움찔) → 반격 → 맞음(밀림·기울어짐) 박자, 스프링 걷어차기
+    scope: general
+    level: guide
+    where: references/fight-choreography.md
+    count: 1
+
+  - id: empty-follow-through
+    problem: 반격 뒤 칼을 다시 머리 위로 드는 빈 휘두름이 보이고 대기로 툭 돌아감
+    cause: 공격 클립을 끝까지 재생(마지막 0.3초가 다음 휘두름 준비)
+    fix: 임팩트 0.12초 뒤 0.45초 블렌드로 대기
+    scope: general
+    level: guide
+    where: references/fight-choreography.md
+    count: 1
+
+  - id: hit-flash-ghost
+    problem: 맞은 고블린이 흰 유령처럼 보임
+    cause: 흰 오버레이 0.55를 0.12초 켰다 끔, 카메라가 가까움
+    fix: 세기를 낮추고(0.2) 서서히 사라지게
+    scope: general
+    level: guide
+    where: references/fight-choreography.md
+    count: 1
+
+  - id: corner-snap
+    problem: 길 모퉁이에서 달리던 적의 방향이 한 프레임에 꺾임
+    cause: 경로 구간 방향을 그대로 대입
+    fix: 경로 위 점을 조금 뒤에서 쫓고 실제 속도 방향을 봄
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: stare-offscreen
+    problem: 수비자가 화면 밖 적을 몇 초씩 옆으로 서서 쳐다봄
+    cause: 적이 멀리 있을 때부터 돌아섬
+    fix: 3.5m 안에 들어오면 돌아섬
+    scope: project
+    level: guide
+    where: references/fight-choreography.md
+    count: 1

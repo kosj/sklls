@@ -1,0 +1,69 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump godot-title-diorama <id>
+
+validated_on:
+  - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 4.7.2 웹 타이틀)"
+
+lessons:
+  - id: particle-scale-dropped
+    problem: 타이틀에서 불꽃·마법 폭발이 영웅을 덮는 흰 안개가 됨. 파티클 크기를 바꿔도 그대로
+    cause: Godot 4.7.2 빌보드 파티클이 billboard_keep_scale 없이는 scale_amount를 버리고 1m 쿼드로 그림
+    fix: fx_scale_probe로 확인. 타이틀 FX만 keep_scale을 켜고 값을 다시 맞춤(전투는 그 크기로 조정돼 있어 그대로)
+    scope: general
+    level: check
+    where: scripts/fx_scale_probe.gd
+    count: 1
+
+  - id: hero-behind-menu
+    problem: 해상도에 따라 영웅이 게임 시작 버튼 뒤에 가림
+    cause: 카메라가 장면 가운데를 봄. 로고·버튼이 왼쪽 절반을 덮음
+    fix: 렌즈 시프트(화면 높이의 0.3)로 장면을 오른쪽으로, 리그를 영웅 축으로 돌려 영웅이 화면 같은 자리에 머물게
+    scope: general
+    level: structure
+    where: assets/title_camera.gd
+    count: 1
+
+  - id: backdrop-strip-upright
+    problem: 폰 세로에서 배경 그림 오른쪽에 검은 띠, 그림과 3D가 어긋남
+    cause: 그림은 가로 시프트로 렌더링. rect를 옮기자 덮을 영역이 비었음
+    fix: 시프트 차이만큼 rect를 왼쪽으로 넓힘(place_backdrop)
+    scope: general
+    level: structure
+    where: assets/title_camera.gd
+    count: 1
+
+  - id: entrance-not-seen
+    problem: 타이틀이 시작하자마자 연출이 재생되지 않음(사용자 지적)
+    cause: 웹 첫 프레임들이 셰이더 컴파일로 길어, 보기 전에 애니메이션이 끝남. 3D 입장은 짓는 중에 진행됨
+    fix: 짧은 프레임 3번 뒤에 로고 등장, 3D는 그림 아래에서 멈춰 짓고 몇 프레임 그린 뒤 교차 페이드·활강
+    scope: general
+    level: guide
+    where: references/backdrop-handoff.md
+    count: 1
+
+  - id: flat-static-title
+    problem: 타이틀 애니메이션·연출 품질이 떨어짐(사용자 지적). 느린 궤도뿐, 단색 하늘, 작은 영웅
+    cause: 넓고 먼 고정 구도, 사건 없음
+    fix: 영웅 눈높이 근접 구도, 입장 인사, 싸움 때 다가가기, 하늘 곡선·구름, 그림자 옅게
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: bright-bolt-bloom
+    problem: 마법 볼트가 날아가며 1m 넘는 흰 공으로 번짐
+    cause: 가까운 카메라 + 발광 2.2 + 글로
+    fix: 발광을 0.6으로, 궤적을 가늘게, 위로 떠오르지 않게
+    scope: general
+    level: guide
+    where: references/sky-light-vfx.md
+    count: 1
+
+  - id: stale-backdrop
+    problem: 디오라마를 바꿨는데 웹에서 옛 배경 그림이 나옴
+    cause: 그림을 다시 렌더링하지 않았거나 JPG를 바꾸고 다시 임포트하지 않음
+    fix: 디오라마를 바꾸면 렌더 스크립트 → 임포트. 관문 6
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1

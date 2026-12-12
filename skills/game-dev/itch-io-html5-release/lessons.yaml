@@ -4,6 +4,7 @@
 validated_on:
   - "가위바위비트 (https://github.com/kosj/gawibawi-beat)"
   - "우리 아빠 (https://github.com/kosj/novel-farther, https://cozyloop.itch.io/my-dad)"
+  - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 웹 청크 빌드)"
 
 lessons:
   - id: rfn-font-modified
@@ -73,6 +74,33 @@ lessons:
     problem: Claude 브라우저 도구로 itch.io를 쓸 수 없음
     cause: 사이트 정책
     fix: 입력과 클릭은 사람이 하고, Claude는 클립보드·화면 확인·파일 넣기로 도움
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: itch-cdn-double-gzip
+    problem: gzip 파트로 나눈 Godot 웹 빌드를 itch에 올리면 엔진이 시작하지 않을 수 있음
+    cause: itch CDN이 gzip처럼 생긴 파일에 Content-Encoding gzip을 붙여 브라우저가 먼저 풂. iframe 안에서는 서비스 워커도 맞지 않음
+    fix: 엔진·팩은 원래 파일로, 서비스 워커는 빼고 zip을 만들고, 다른 출처 iframe + CDN gzip 흉내로 시험
+    scope: general
+    level: check
+    where: skills/game-dev/godot-web-performance/scripts/itch_frame_test.py
+    count: 1
+
+  - id: ci-artifact-blocked
+    problem: CI가 만든 빌드 아티팩트를 작업 환경에서 받을 수 없음(blob 호스트 막힘)
+    cause: 네트워크 허용 목록
+    fix: 배포 브랜치(gh-pages)를 git archive로 받아 zip을 만듦
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: device-commit-overwrite
+    problem: 사용자 PC 폴더의 기존 zip을 새 zip으로 덮어쓰지 못함
+    cause: 읽지 않은 파일은 덮어쓰기를 거부함
+    fix: 날짜를 붙인 새 이름으로 넣음
     scope: general
     level: guide
     where: SKILL.md

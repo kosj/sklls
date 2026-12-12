@@ -1,0 +1,51 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump godot-movie-review <id>
+
+validated_on:
+  - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, 타이틀 동작 검토)"
+
+lessons:
+  - id: xvfb-gone
+    problem: 녹화 폴더에 프레임이 1장뿐이고 Unable to create DisplayServer
+    cause: 세션이 다시 시작되며 Xvfb가 죽음
+    fix: 녹화 스크립트가 화면 서버가 없으면 띄움
+    scope: general
+    level: structure
+    where: scripts/record.sh
+    count: 2
+
+  - id: headless-anim-frozen
+    problem: 디버그 출력에서 사망 클립 재생 위치가 계속 0이라 원인을 잘못 짚음
+    cause: 헤드리스에서는 화면 밖 비활성화 노드가 늘 화면 밖이라 애니메이션이 멈춤
+    fix: 동작 디버그 출력은 Xvfb 화면이 있는 실행에서 찍음
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: stills-miss-motion
+    problem: 정지 화면으로는 돌기·미끄러짐이 괜찮아 보였는데 사용자는 어색하다고 함(두 번)
+    cause: 동작 문제는 프레임 사이에 있음
+    fix: 고정 fps 녹화를 한 프레임씩, 부위를 잘라 봄
+    scope: general
+    level: structure
+    where: scripts/strip.py
+    count: 2
+
+  - id: dark-feet
+    problem: 발이 그늘이라 디딤·미끄러짐이 안 보임
+    cause: 화면 아래쪽, 성 그림자
+    fix: 잘라서 밝기 보정(--bright)
+    scope: general
+    level: structure
+    where: scripts/strip.py
+    count: 1
+
+  - id: slow-recording
+    problem: 20초 녹화에 15분, 기다리는 동안 아무것도 못 함
+    cause: 소프트웨어 GL
+    fix: 배경으로 녹화(--bg)하고 그동안 다른 검사를 돌림. 해상도를 목적에 맞게
+    scope: general
+    level: structure
+    where: scripts/record.sh
+    count: 1

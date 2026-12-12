@@ -1,0 +1,105 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump godot-web-performance <id>
+
+validated_on:
+  - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 4.7.2 웹)"
+
+lessons:
+  - id: shader-compile-in-play
+    problem: 첫 타워를 지을 때, 적이 처음 나올 때마다 화면이 멈칫함(2레벨 판 중 GL 프로그램 108개 컴파일)
+    cause: WebGL2에는 프로그램 바이너리 캐시가 없어 처음 그리는 순간 컴파일함
+    fix: 로딩 화면 뒤에서 조명을 켠 프레임·끈 프레임으로 모두 한 번씩 그리는 워밍업. 판 중 컴파일 수를 세어 0인지 확인
+    scope: general
+    level: check
+    where: scripts/shader_compiles.sh
+    count: 1
+
+  - id: unused-default-specialization
+    problem: 워밍업이 길고, 워밍업에 없는 재질이 처음 나올 때 멈춤이 큼
+    cause: Godot 4.7.2 GLES3가 셰이더를 처음 쓸 때 쓰이지 않는 기본 특수화 4개를 먼저 컴파일함(컴파일 시간의 74%)
+    fix: 엔진 패치로 웹에서 건너뜀. 웹 셰이더 캐시 설정(enabled.web=false)도 함께 꺼야 효과가 있음
+    scope: general
+    level: structure
+    where: assets/engine/patches/gles3-lazy-shader-variants.patch
+    count: 1
+
+  - id: disabled-class-used
+    problem: 경량 템플릿으로 낸 웹 빌드에서 오디오 스크립트가 컴파일되지 않음
+    cause: 뺀 모듈의 클래스(AudioStreamMP3)를 스크립트가 이름으로만 참조함
+    fix: 빌드 전에 뺀 기능의 클래스를 쓰는 곳을 검사해 있으면 멈춤
+    scope: general
+    level: check
+    where: scripts/check_classes.py
+    count: 1
+
+  - id: mobile-pack-missing-textures
+    problem: 폰용 팩에서 일부 모델의 텍스처가 빠짐
+    cause: 데스크톱과 내용이 같은 GLB는 임포트 해시가 같아 다시 추출되지 않음
+    fix: .godot/imported/<이름>.glb-* 까지 지우고 다시 임포트. 두 팩의 텍스처 목록을 비교해 다르면 빌드를 멈춤(split_pck.py --texture-gaps)
+    scope: general
+    level: check
+    where: assets/chunked-loader/split_pck.py
+    count: 1
+
+  - id: multimesh-whole-map-aabb
+    problem: 화면에 보이는 것보다 삼각형이 훨씬 많음(나무 40그루가 184만 중 126만, 그림자 패스 83만)
+    cause: MultiMesh 하나의 경계 상자가 맵 전체라 카메라·모든 캐스케이드에 늘 전부 들어감
+    fix: 큰 소품은 20m 칸마다 MultiMesh를 나눔. 무엇이 삼각형을 쓰는지 그룹별로 숨겨 재고 고침
+    scope: general
+    level: guide
+    where: references/quality.md
+    count: 1
+
+  - id: texture-halving-blur
+    problem: 노멀·ORM·건물 albedo를 절반으로 줄이자 금장식 하이라이트가 뭉개짐
+    cause: 용량만 보고 줄임
+    fix: 가장 가까운 줌·고해상도에서 전후를 찍어 50dB, 8단계 변화 0.1% 기준으로 판단
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: throttle-bypassed-by-sw
+    problem: 회선을 제한했는데 청크가 비현실적으로 빨리 옴
+    cause: 서비스 워커가 보낸 요청은 CDP 회선 제한을 받지 않음
+    fix: 회선 제한 측정은 서비스 워커를 끄고 함
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: headless-sleep-in-frame-time
+    problem: 헤드리스로 잰 프레임 시간 대부분이 대기 시간이었음
+    cause: 창이 없으면 Godot가 매 프레임 low_processor_usage_mode_sleep_usec만큼 쉼
+    fix: --fixed-fps와 함께 대기를 끄고 잼. 삼각형·드로우는 Xvfb에서 잼
+    scope: general
+    level: guide
+    where: references/measurement.md
+    count: 1
+
+  - id: await-after-scene-change
+    problem: 비동기로 짓는 중 다른 화면으로 가면 오류를 수십만 번 찍으며 멈춤
+    cause: await 뒤 get_tree()가 null
+    fix: await 뒤에 is_inside_tree()와 씬 전환 중 플래그를 확인하고 그만둠
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: depth-prepass-on-mobile-web
+    problem: 폰 브라우저에서 불투명 메시를 두 번 그림
+    cause: WebGL이 GPU 이름을 가려 Godot가 모바일 GPU를 못 알아보고 깊이 프리패스를 켬
+    fix: project.godot에서 depth_prepass enable.web_android, .web_ios를 false로
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: theme-material-drops-maps
+    problem: 테마 맵 10개 중 6개의 소품이 평평하고 잎 뒷면이 비어 보임
+    cause: 테마별 재질을 새로 만들며 노멀맵·ORM·양면 설정을 옮기지 않음
+    fix: 재질을 바꿀 때 원래 재질의 맵과 양면 여부를 그대로 씀
+    scope: project
+    level: guide
+    where: references/quality.md
+    count: 1
