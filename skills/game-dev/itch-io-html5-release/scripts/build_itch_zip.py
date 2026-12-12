@@ -17,7 +17,7 @@ import zipfile
 
 SKIP_NAMES = {'.DS_Store', 'Thumbs.db', 'desktop.ini'}
 LIMITS = {'files': 1000, 'file_mb': 200, 'total_mb': 500, 'path': 240}
-STORED = ('.mp3', '.ogg', '.m4a', '.jpg', '.jpeg', '.png', '.webp', '.woff', '.woff2', '.gif', '.mp4', '.webm')
+STORED = ('.mp3', '.ogg', '.m4a', '.jpg', '.jpeg', '.png', '.webp', '.avif', '.woff', '.woff2', '.gif', '.mp4', '.webm')
 
 
 def collect(root, include):
