@@ -67,3 +67,12 @@ lessons:
     level: checklist
     where: SKILL.md
     count: 1
+
+  - id: backdrop-render-stale-temp
+    problem: 배경 그림을 다시 렌더링했는데 한 주인공 그림만 옛 장면(활 없는 궁수)
+    cause: 그 렌더가 실패했는데 스크립트가 지난번 임시 PNG를 그대로 변환함
+    fix: 렌더 전에 임시 PNG를 지워, 실패하면 스크립트가 멈추게 함
+    scope: general
+    level: structure
+    where: assets/render_backdrops.example.sh
+    count: 1

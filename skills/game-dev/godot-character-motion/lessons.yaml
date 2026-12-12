@@ -112,3 +112,21 @@ lessons:
     level: guide
     where: references/fight-choreography.md
     count: 1
+
+  - id: idle-arms-a-pose
+    problem: 주인공 대기 동작에서 팔이 부자연스러움(사용자 지적). 팔이 몸에서 20~25도 벌어져 뻣뻣함
+    cause: VARCO 대기 클립이 팔을 마네킹 A자처럼 벌리고, 대기 모디파이어는 팔꿈치만 굽혔음
+    fix: 위팔을 몸 쪽으로 14도(칼 든 팔 70%) 모으는 회전을 대기 모디파이어에 넣음
+    scope: general
+    level: structure
+    where: assets/idle_life.gd
+    count: 1
+
+  - id: unit-missing-weapon
+    problem: 궁수 탑 궁수가 활 없이 시위를 당김(타이틀과 전투 모두)
+    cause: 활은 캐릭터 메시에 없고 따로 붙이는데, 궁수 유닛 생성 코드가 무기를 넘기지 않음. 손도 쥔 손이 아니었음
+    fix: 활을 붙이고, 원본 GLB에서 왼손을 쥔 손으로 다시 만들어 손잡이 위치를 활 쥠 표에 넣음. 활을 첫 판 청크로
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
