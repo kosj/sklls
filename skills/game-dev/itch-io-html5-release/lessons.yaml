@@ -46,7 +46,7 @@ lessons:
   - id: internal-files-in-release
     problem: 공개 폴더에 기획서·프롬프트·메모 같은 내부 자료가 들어감
     cause: 개발용 파일을 가려내지 않고 올림
-    fix: zip_check.py folder로 내부 자료처럼 보이는 파일을 확인. index.html 안에 들어간 자료는 따로 봄
+    fix: zip_check.py folder가 내부 자료처럼 보이는 파일이 있으면 실패함. 확인한 파일만 --allow로 받아들임. index.html 안에 들어간 자료는 따로 봄
     scope: general
     level: check
     where: scripts/zip_check.py

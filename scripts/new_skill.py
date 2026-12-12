@@ -41,7 +41,7 @@ def main() -> int:
         return 1
 
     target = ROOT / "skills" / category / name
-    (target / "references").mkdir(parents=True)
+    target.mkdir(parents=True)
     template = (ROOT / "templates" / "SKILL.template.md").read_text(encoding="utf-8")
     title = name.replace("-", " ").title()
     desc_yaml = yaml.safe_dump(description, allow_unicode=True, width=10_000).strip()
@@ -52,7 +52,6 @@ def main() -> int:
             .replace("{{category}}", category)
             .replace("{{title}}", title))
     (target / "SKILL.md").write_text(text, encoding="utf-8")
-    (target / "references" / ".gitkeep").write_text("", encoding="utf-8")
     print(f"만들었습니다: {target.relative_to(ROOT)}/SKILL.md")
     requires = next(c.get("requires") or [] for c in cat_docs if c["id"] == category)
     if "lessons" in requires:

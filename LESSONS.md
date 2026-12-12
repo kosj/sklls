@@ -78,7 +78,7 @@
 | 회선을 제한했는데 청크가 비현실적으로 빨리 옴 | 서비스 워커가 보낸 요청은 CDP 회선 제한을 받지 않음 | 회선 제한 측정은 서비스 워커를 끄고 함 | 확인 목록 | `SKILL.md` | 공통 | 1 |
 | 비동기로 짓는 중 다른 화면으로 가면 오류를 수십만 번 찍으며 멈춤 | await 뒤 get_tree()가 null | await 뒤에 is_inside_tree()와 씬 전환 중 플래그를 확인하고 그만둠 | 확인 목록 | `SKILL.md` | 공통 | 1 |
 | 폰 브라우저에서 불투명 메시를 두 번 그림 | WebGL이 GPU 이름을 가려 Godot가 모바일 GPU를 못 알아보고 깊이 프리패스를 켬 | project.godot에서 depth_prepass enable.web_android, .web_ios를 false로 | 확인 목록 | `SKILL.md` | 공통 | 1 |
-| 첫 타워를 지을 때, 적이 처음 나올 때마다 화면이 멈칫함(2레벨 판 중 GL 프로그램 108개 컴파일) | WebGL2에는 프로그램 바이너리 캐시가 없어 처음 그리는 순간 컴파일함 | 로딩 화면 뒤에서 조명을 켠 프레임·끈 프레임으로 모두 한 번씩 그리는 워밍업. 판 중 컴파일 수를 세어 0인지 확인 | 자동 검사 | `scripts/shader_compiles.sh` | 공통 | 1 |
+| 첫 타워를 지을 때, 적이 처음 나올 때마다 화면이 멈칫함(2레벨 판 중 GL 프로그램 108개 컴파일) | WebGL2에는 프로그램 바이너리 캐시가 없어 처음 그리는 순간 컴파일함 | 로딩 화면 뒤에서 조명을 켠 프레임·끈 프레임으로 모두 한 번씩 그리는 워밍업. 판 중 컴파일 수를 세어 0인지 확인(워밍업 뒤에 하나라도 있으면 스크립트가 실패) | 자동 검사 | `scripts/shader_compiles.sh` | 공통 | 1 |
 | 경량 템플릿으로 낸 웹 빌드에서 오디오 스크립트가 컴파일되지 않음 | 뺀 모듈의 클래스(AudioStreamMP3)를 스크립트가 이름으로만 참조함 | 빌드 전에 뺀 기능의 클래스를 쓰는 곳을 검사해 있으면 멈춤 | 자동 검사 | `scripts/check_classes.py` | 공통 | 1 |
 | 폰용 팩에서 일부 모델의 텍스처가 빠짐 | 데스크톱과 내용이 같은 GLB는 임포트 해시가 같아 다시 추출되지 않음 | .godot/imported/<이름>.glb-* 까지 지우고 다시 임포트. 두 팩의 텍스처 목록을 비교해 다르면 빌드를 멈춤(split_pck.py --texture-gaps) | 자동 검사 | `assets/chunked-loader/split_pck.py` | 공통 | 1 |
 | 워밍업이 길고, 워밍업에 없는 재질이 처음 나올 때 멈춤이 큼 | Godot 4.7.2 GLES3가 셰이더를 처음 쓸 때 쓰이지 않는 기본 특수화 4개를 먼저 컴파일함(컴파일 시간의 74%) | 엔진 패치로 웹에서 건너뜀. 웹 셰이더 캐시 설정(enabled.web=false)도 함께 꺼야 효과가 있음 | 구조 | `assets/engine/patches/gles3-lazy-shader-variants.patch` | 공통 | 1 |
@@ -96,7 +96,7 @@
 | Claude 브라우저 도구로 itch.io를 쓸 수 없음 | 사이트 정책 | 입력과 클릭은 사람이 하고, Claude는 클립보드·화면 확인·파일 넣기로 도움 | 지침 | `SKILL.md` | 공통 | 1 |
 | CI가 만든 빌드 아티팩트를 작업 환경에서 받을 수 없음(blob 호스트 막힘) | 네트워크 허용 목록 | 배포 브랜치(gh-pages)를 git archive로 받아 zip을 만듦 | 지침 | `SKILL.md` | 공통 | 1 |
 | 사용자 PC 폴더의 기존 zip을 새 zip으로 덮어쓰지 못함 | 읽지 않은 파일은 덮어쓰기를 거부함 | 날짜를 붙인 새 이름으로 넣음 | 지침 | `SKILL.md` | 공통 | 1 |
-| 공개 폴더에 기획서·프롬프트·메모 같은 내부 자료가 들어감 | 개발용 파일을 가려내지 않고 올림 | zip_check.py folder로 내부 자료처럼 보이는 파일을 확인. index.html 안에 들어간 자료는 따로 봄 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |
+| 공개 폴더에 기획서·프롬프트·메모 같은 내부 자료가 들어감 | 개발용 파일을 가려내지 않고 올림 | zip_check.py folder가 내부 자료처럼 보이는 파일이 있으면 실패함. 확인한 파일만 --allow로 받아들임. index.html 안에 들어간 자료는 따로 봄 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |
 | 고친 빌드를 올렸는데 지운 파일이 zip에 남거나 새 파일이 빠짐 | 폴더와 zip이 같은지 확인하지 않음 (그림 형식을 바꾸면 옛 파일이 남음) | zip_check.py diff가 same인지 확인한 뒤 올림 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |
 | gzip 파트로 나눈 Godot 웹 빌드를 itch에 올리면 엔진이 시작하지 않을 수 있음 | itch CDN이 gzip처럼 생긴 파일에 Content-Encoding gzip을 붙여 브라우저가 먼저 풂. iframe 안에서는 서비스 워커도 맞지 않음 | 엔진·팩은 원래 파일로, 서비스 워커는 빼고 zip을 만들고, 다른 출처 iframe + CDN gzip 흉내로 시험 | 자동 검사 | `skills/game-dev/godot-web-performance/scripts/itch_frame_test.py` | 공통 | 1 |
 | 원본 그림·녹음(WAV 등)이 배포 zip에 들어감 | 게임 폴더 전체를 그대로 묶음 | --include에 적은 파일·폴더만 담는 스크립트로 zip을 만들고, 원본은 개발 폴더에 둠 | 구조 | `scripts/build_itch_zip.py` | 공통 | 1 |

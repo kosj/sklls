@@ -458,7 +458,7 @@
         "측정"
       ],
       "status": "stable",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/kosj/rune-bastion-defence (docs/PERFORMANCE.md)",
       "path": "skills/game-dev/godot-web-performance",
       "skill_md": "skills/game-dev/godot-web-performance/SKILL.md",
@@ -486,7 +486,7 @@
         "visual-novel"
       ],
       "status": "stable",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "source": "https://itch.io/docs/creators/html5",
       "path": "skills/game-dev/itch-io-html5-release",
       "skill_md": "skills/game-dev/itch-io-html5-release/SKILL.md",
@@ -557,7 +557,7 @@
         "관문"
       ],
       "status": "stable",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "source": "",
       "path": "skills/meta/sklls-contributing",
       "skill_md": "skills/meta/sklls-contributing/SKILL.md"

@@ -25,6 +25,10 @@
 
 단계를 고르는 물음: "이 교훈을 아무도 읽지 않아도 실수가 잡히는가?" 그렇다면 `check` 이상이다.
 
+`check`인지 확인하는 법: 일부러 틀린 입력으로 스크립트를 돌린다. 종료 코드가 0이 아니거나 `ok: false`가 나와야 `check`다.
+숫자나 경고를 출력만 하고 정상 종료하면 사람이 읽어야 하므로 `checklist`다. 이때는 단계를 낮추지 말고
+스크립트가 기준을 넘으면 실패하게 고친다(재기만 할 때를 위한 `--no-fail` 같은 옵션을 함께 둔다).
+
 ## lessons.yaml 형식
 
 ```yaml
@@ -51,6 +55,7 @@ lessons:
 
 - SKILL.md에 적은 `scripts/…`, `references/…`, `assets/…` 경로와 마크다운 링크가 가리키는 파일이 실제로 있다.
 - 파이썬 스크립트에 문법 오류가 없다.
+- 파일이 들어온 폴더에 `.gitkeep`이 남아 있지 않다.
 - `카테고리/스킬이름`으로 가리킨 다른 스킬이 있다.
 - `lessons.yaml`이 있으면 형식이 맞고, `where` 파일이 있고, `check`·`structure`의 `where`는 `scripts/`나 `assets/` 안이다.
 - **`count`가 2 이상인데 `guide`·`checklist`이면 실패한다.** `check`·`structure`로 올리거나 `manual_reason`을 적어야 한다.

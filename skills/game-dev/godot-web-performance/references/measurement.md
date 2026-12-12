@@ -4,7 +4,7 @@
 
 ## 로딩 (브라우저)
 
-- 헤드리스 크롬(Playwright)으로 페이지를 열고, 게임이 `console.log("MARK <이름>")` 같은 표시를 찍게 해 시각을 모은다.
+- 헤드리스 크롬(Playwright)으로 페이지를 열고, 게임이 `console.log("MARK <이름>")` 같은 표시를 찍게 해 시각을 모은다. 참고 구현은 `assets/chunked-loader/browser_test.py`(`--throttle`, `--nosw`, `--revisit`, `--glcount`, `--cpu`, `--smoke`).
   찍을 표시: 메뉴 첫 프레임, 청크마다 도착, 3D 타이틀 완성, 판 첫 프레임, 워밍업 끝.
 - CDP 회선 제한(예: 20Mbps)을 걸어 잰다. **서비스 워커를 끈다**: 워커가 보내는 요청은 CDP 제한을 받지 않아 청크가 비현실적으로 빨리 온다.
 - 두 번째 방문(캐시)은 같은 브라우저 컨텍스트로 다시 열어 따로 잰다.

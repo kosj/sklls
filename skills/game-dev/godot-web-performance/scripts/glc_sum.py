@@ -7,15 +7,20 @@ are counted against the last NEWTHING line before them. "In battle" is everythin
 warm-up (after-warmup), or after loading when the run had no warm-up.
 
 usage: glc_sum.py <log> [<GLSHIM_DUMP dir>]
+Exit code 1 if the run had a warm-up and more than MAX_IN_BATTLE programs (default 0) were
+compiled after it. A run without a warm-up (the "before" measurement) only reports.
+MAX_IN_BATTLE=-1 only reports as well.
 With the shader sources (GLSHIM_DUMP), it also counts the programs compiled with the default
 specialization: the native editor compiles them when a shader is first bound, the game's web
 engine does not (tools/engine/patches/gles3-lazy-shader-variants.patch), so the web pays only for
 the rest.
 """
+import os
 import re
 import sys
 
 log = sys.argv[1]
+limit = int(os.environ.get("MAX_IN_BATTLE", "0"))
 cur = "load"
 agg = {"load": [0, 0.0]}
 order = ["load"]
@@ -49,7 +54,6 @@ for line in open(log, errors="ignore"):
     if "RB_WARMUP" in line or line.startswith("RESULT"):
         print(line.strip())
 if len(sys.argv) > 2:
-    import os
     d = sys.argv[2]
     srcs, progs = [], []
     for line in open(log, errors="ignore"):
@@ -67,3 +71,6 @@ if len(sys.argv) > 2:
         if {"BASE_PASS", "USE_RADIANCE_MAP", "APPLY_TONEMAPPING", "DISABLE_REFLECTION_PROBE"} <= defs and not defs & {"DISABLE_LIGHTMAP", "DISABLE_FOG", "RENDER_SHADOWS", "DISABLE_LIGHT_OMNI"}:
             default += 1
     print("default-specialization programs (not compiled by the web engine): %d of %d" % (default, len(progs)))
+if warm and limit >= 0 and n > limit:
+    sys.exit("FAIL: %d GL programs compiled in battle after the warm-up (allowed %d). Add what was first "
+             "drawn there to the warm-up, or set MAX_IN_BATTLE=-1 to only report." % (n, limit))

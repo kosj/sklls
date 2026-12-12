@@ -74,6 +74,15 @@ def check_python(skill_dir: Path, rel: str) -> list[str]:
     return errors
 
 
+def check_leftovers(skill_dir: Path, rel: str) -> list[str]:
+    """파일이 들어온 폴더에 남은 .gitkeep (빈 폴더를 올리려고 둔 자리표시)."""
+    errors = []
+    for keep in sorted(skill_dir.rglob(".gitkeep")):
+        if any(p.name != ".gitkeep" for p in keep.parent.iterdir()):
+            errors.append(f"{rel}/{keep.relative_to(skill_dir).as_posix()}: 폴더에 파일이 생겼으니 .gitkeep을 지우세요")
+    return errors
+
+
 def check_gates(skill_dir: Path, rel: str) -> list[str]:
     """`## 관문` 아래에 단계·통과 기준·확인 방법 표가 한 줄 이상 있는지."""
     m = GATES_RE.search((skill_dir / "SKILL.md").read_text(encoding="utf-8"))

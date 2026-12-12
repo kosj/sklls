@@ -110,6 +110,7 @@ def collect():
                 enforce = status == "stable"
                 errors += quality.check_file_refs(ROOT, skill_dir, rel)
                 errors += quality.check_python(skill_dir, rel)
+                errors += quality.check_leftovers(skill_dir, rel)
                 if enforce and "gates" in requires[cat_dir.name]:
                     errors += quality.check_gates(skill_dir, rel)
                 ledger, ledger_errors = quality.load_lessons(

@@ -8,7 +8,7 @@ lessons:
   - id: shader-compile-in-play
     problem: 첫 타워를 지을 때, 적이 처음 나올 때마다 화면이 멈칫함(2레벨 판 중 GL 프로그램 108개 컴파일)
     cause: WebGL2에는 프로그램 바이너리 캐시가 없어 처음 그리는 순간 컴파일함
-    fix: 로딩 화면 뒤에서 조명을 켠 프레임·끈 프레임으로 모두 한 번씩 그리는 워밍업. 판 중 컴파일 수를 세어 0인지 확인
+    fix: 로딩 화면 뒤에서 조명을 켠 프레임·끈 프레임으로 모두 한 번씩 그리는 워밍업. 판 중 컴파일 수를 세어 0인지 확인(워밍업 뒤에 하나라도 있으면 스크립트가 실패)
     scope: general
     level: check
     where: scripts/shader_compiles.sh

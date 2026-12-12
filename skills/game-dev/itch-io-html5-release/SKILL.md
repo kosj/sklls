@@ -4,7 +4,7 @@ description: HTML5 웹 게임(리듬 게임, 비주얼 노벨 등)을 itch.io나
 metadata:
   category: game-dev
   tags: [itch.io, html5, release, 출시, 배포, github-pages, monetization, 수익화, license, 라이선스, zip, update, banner, devlog, visual-novel]
-  version: 1.3.0
+  version: 1.4.0
   status: stable
   source: https://itch.io/docs/creators/html5
 ---
@@ -30,7 +30,7 @@ itch.io 규칙은 공식 문서(https://itch.io/docs/creators/html5, https://itc
 ## 작업 순서
 
 1. **경로·공개 자료 점검.** 모든 경로를 상대 경로로(`/assets/…` 금지), 파일 이름 대소문자 정확히(서버가 구분), 외부 요청은 HTTPS만, 폴더 주소(`…/`) 요청 금지.
-   `python3 scripts/zip_check.py folder <게임폴더>`로 index.html이 가리키는데 없는 파일과 내부 자료처럼 보이는 파일(기획서·프롬프트·메모·.env)을 본다.
+   `python3 scripts/zip_check.py folder <게임폴더>`로 index.html이 가리키는데 없는 파일과 내부 자료처럼 보이는 파일(기획서·프롬프트·메모·.env)을 본다. 하나라도 있으면 종료 코드 1로 끝난다. 확인해 보니 괜찮은 파일은 `--allow <패턴>`으로 받아들인다.
    게임 안의 '제작 자료'·디버그 화면처럼 index.html에 들어간 내부 자료는 화면과 그 화면만 쓰던 데이터(생성 프롬프트 문자열 등)까지 빌드에서 뺀다. 소스 보기로 다 보인다.
 2. **zip 만들기.** `python3 scripts/build_itch_zip.py --root . --out dist/game-itch.zip --include index.html js assets THIRD_PARTY_NOTICES.md`
    - **Godot 웹 빌드를 gzip 파트로 나눠 올리는 구성이면**(청크 로더): itch CDN이 .wasm·.pck·.js·.html을 스스로 gzip하고, gzip처럼 생긴 파일에 `Content-Encoding: gzip`을 붙여 브라우저가 먼저 풀어 버린다.
@@ -79,7 +79,7 @@ itch.io 규칙은 공식 문서(https://itch.io/docs/creators/html5, https://itc
 
 | 단계 | 통과 기준 | 확인 방법 |
 |---|---|---|
-| 1 점검 | 없는 파일 경고와 내부 자료 경고가 없다. index.html 안의 제작 자료 화면도 뺐다 | `scripts/zip_check.py folder`, 화면 직접 확인 |
+| 1 점검 | 없는 파일 경고와 내부 자료 경고가 없다. index.html 안의 제작 자료 화면도 뺐다 | `scripts/zip_check.py folder`가 `ok`(종료 코드 0), 화면 직접 확인 |
 | 2 zip | itch.io 제한을 통과하고 루트에 `index.html`이 있다 | `scripts/build_itch_zip.py` (걸리면 zip을 만들지 않고 끝남) |
 | 5 라이선스 | 모든 에셋이 목록에 있고 AI 생성물을 표시했다. 약관은 원문을 다시 읽었다 | [references/license-audit.md](references/license-audit.md), `THIRD_PARTY_NOTICES.md` |
 | 8 업데이트 | 새 zip이 폴더와 `same` | `scripts/zip_check.py diff` |

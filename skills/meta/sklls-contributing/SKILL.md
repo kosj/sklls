@@ -4,7 +4,7 @@ description: kosj/sklls 저장소에 새 스킬을 추가·업로드하거나, �
 metadata:
   category: meta
   tags: [skill-authoring, 스킬추가, 흡수, catalog, repository, lessons, 교훈, 회고, 사전부검, 관문]
-  version: 1.1.0
+  version: 1.2.0
   status: stable
   source: ""
 ---
@@ -67,6 +67,7 @@ metadata:
    ```
    - `validated_on`에 이 스킬을 검증한 작품을 적습니다.
    - `level`은 지금 실제로 반영된 단계를 정직하게 적습니다. 스크립트가 없는데 `check`로 적지 않습니다.
+     `check`는 틀린 입력을 주면 스크립트가 실패(종료 코드 1, `ok: false`)해야 합니다. 출력만 하고 사람이 읽어야 하면 실패하게 고칩니다.
    - `where`는 반영한 파일입니다. 다른 스킬의 파일이면 `skills/<category>/<skill>/…` 경로로 적습니다.
    - 한 사건은 장부 한 곳에만 적습니다. 출시에서 겪은 문제는 출시 스킬의 장부에 둡니다.
    - 다 쓰면 `metadata.status`를 `draft`에서 `stable`로 바꿉니다. `stable`부터 필수 검사가 적용됩니다.
@@ -120,6 +121,8 @@ python3 scripts/lessons.py premortem web-visual-novel itch-io-html5-release   # 
 - [ ] 본문에서 부른 스크립트·템플릿이 스킬 폴더에 들어 있음
 - [ ] 수치·개수에 어느 작품 기준인지 적혀 있고, 규칙에 이유가 있음
 - [ ] (필수 카테고리) `## 관문` 표와 `lessons.yaml`이 있고, 장부의 `level`이 실제 반영 단계와 같음
+- [ ] `check`로 적은 스크립트를 틀린 입력으로 돌려 실패하는 것을 확인함
+- [ ] 관문의 확인 방법에 적은 도구가 이름(파일 경로)으로 적혀 있고 스킬 폴더에 들어 있음
 - [ ] 다시 겪은 문제는 문장을 늘리지 않고 횟수를 올린 뒤 검사·도구로 옮김
 - [ ] `build_index.py`가 OK로 끝남
 - [ ] 생성 파일을 직접 고치지 않음

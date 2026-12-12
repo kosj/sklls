@@ -1,6 +1,6 @@
 """공개할 게임 폴더를 점검하고, 업로드한(할) zip이 그 폴더와 같은지 비교합니다. zip은 build_itch_zip.py로 만듭니다.
 
-  python3 zip_check.py folder 게임폴더 [--exclude tools --exclude README.md]
+  python3 zip_check.py folder 게임폴더 [--exclude tools --exclude README.md] [--allow 패턴] [--no-fail]
   python3 zip_check.py diff   게임폴더 game-itch.zip [--exclude ...]
 
 folder
@@ -9,6 +9,9 @@ folder
     (그림은 같은 이름의 다른 형식이 있으면 있는 것으로 봅니다. 엔진이 경로를 바꿔 쓰는 코드에서 나온 경고는 무시해도 됩니다)
   - 내부 자료처럼 보이는 파일(기획서, 프롬프트, 메모, .env 등, 그림·소리 제외)이 들어가면 경고합니다.
     index.html 안에 들어간 내부 자료(제작 노트 화면, 생성 프롬프트 문자열)는 이 검사로 못 찾으니 따로 봅니다.
+  - itch.io 한도 초과, 없는 파일, 내부 자료 중 하나라도 있으면 종료 코드 1. 모두 없으면 'ok'.
+    확인해 보니 괜찮은 파일은 --allow 로 하나씩 받아들입니다 (예: --allow 'js/notes.js' --allow 'images/tmp_*').
+    --no-fail 은 알려 주기만 하고 종료 코드 0으로 끝납니다.
 diff
   - zip에만 있는 파일(지웠는데 zip에 남은 것), 폴더에만 있는 파일(새로 생겼는데 zip에 없는 것),
     내용이 다른 파일을 보여 줍니다. 모두 비어 있으면 'same'. 다르면 종료 코드 1.
@@ -31,6 +34,8 @@ ap.add_argument('cmd', choices=['folder', 'diff'])
 ap.add_argument('folder')
 ap.add_argument('zip', nargs='?')
 ap.add_argument('--exclude', action='append', default=[], help='더 뺄 파일·폴더 이름이나 패턴')
+ap.add_argument('--allow', action='append', default=[], help='folder: 확인을 마친 파일의 경로 패턴 (경고에서 뺌)')
+ap.add_argument('--no-fail', action='store_true', help='folder: 경고가 있어도 종료 코드 0')
 a = ap.parse_args()
 excl = DEFAULT_EXCLUDE + a.exclude
 
@@ -67,20 +72,24 @@ if a.cmd == 'folder':
     total = sum(sizes.values())
     big = [r for r, s in sizes.items() if s > LIMIT_ONE]
     print('파일 %d개, 전체 %.1fMB, 가장 큰 파일 %s (%.1fMB)' % (len(F), total / 1024 ** 2, max(sizes, key=sizes.get), max(sizes.values()) / 1024 ** 2))
-    if len(F) > LIMIT_FILES or total > LIMIT_TOTAL or big:
+    over = len(F) > LIMIT_FILES or total > LIMIT_TOTAL or bool(big)
+    if over:
         print('itch.io 한도를 넘습니다 (파일 %d/%d, 전체 %.0f/%.0fMB, 200MB 넘는 파일 %s)' % (len(F), LIMIT_FILES, total / 1024 ** 2, LIMIT_TOTAL / 1024 ** 2, big))
     html = open(F['index.html'], encoding='utf-8', errors='ignore').read()
     refs = set(re.findall(r'''["'(]((?:images|audio|i18n|fonts|js|css|assets)/[^"'()\s?#]+)''', html))
     refs = {r for r in refs if '+' not in r and '${' not in r and os.path.splitext(r)[1]}
     stems = {os.path.splitext(r)[0] for r in F}
     # 그림은 같은 이름의 다른 형식(JPG 대신 AVIF·WebP)이 있으면 있는 것으로 봅니다
-    missing = sorted(r for r in refs if r not in F and not (r.lower().endswith(MEDIA) and os.path.splitext(r)[0] in stems))
+    allowed = lambda r: any(fnmatch.fnmatch(r, pat) for pat in a.allow)
+    missing = sorted(r for r in refs if r not in F and not allowed(r) and not (r.lower().endswith(MEDIA) and os.path.splitext(r)[0] in stems))
     if missing:
         print('경고: index.html 이 가리키는데 폴더에 없는 파일 %d개: %s' % (len(missing), missing[:10]))
-    sus = sorted(r for r in F if not r.lower().endswith(MEDIA) and SUSPECT.search(os.path.basename(r)))
+    sus = sorted(r for r in F if not r.lower().endswith(MEDIA) and SUSPECT.search(os.path.basename(r)) and not allowed(r))
     if sus:
         print('경고: 공개 zip에 들어가도 되는지 확인할 파일:', sus[:10])
-    print('ok' if not (missing or sus) else '확인할 것이 있습니다')
+    bad = over or bool(missing) or bool(sus)
+    print('ok' if not bad else '확인할 것이 있습니다 (괜찮은 파일은 --allow 패턴으로 받아들입니다)')
+    sys.exit(1 if bad and not a.no_fail else 0)
 else:
     z = zipfile.ZipFile(a.zip)
     Z = {n: n for n in z.namelist() if not n.endswith('/')}

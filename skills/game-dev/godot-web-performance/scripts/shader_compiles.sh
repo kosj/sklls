@@ -9,6 +9,8 @@
 # (~/.local/share/godot/app_userdata/<project name>/shader_cache) and it is removed first.
 # The game should print "NEWTHING t=<s> <what>" when something shows for the first time and a
 # NEWTHING line containing "after-warmup" when its warm-up is done (glc_sum.py groups by them).
+# Exit code 1 if programs were compiled after the warm-up (more than MAX_IN_BATTLE, default 0;
+# MAX_IN_BATTLE=-1 only reports). A run without a warm-up only reports.
 # From Rune Bastion (https://github.com/kosj/rune-bastion-defence, tools/perf/shader_compiles.sh).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
