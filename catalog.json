@@ -402,8 +402,8 @@
         "github-pages"
       ],
       "status": "stable",
-      "version": "1.0.0",
-      "source": "https://github.com/kosj/novel-farther (완성작), https://github.com/kosj/game-skills/tree/main/genres/visual-novel (엔진·빌드 도구 전체)",
+      "version": "1.1.0",
+      "source": "https://github.com/kosj/novel-farther (완성작, 엔진 원본)",
       "path": "skills/game-dev/web-visual-novel",
       "skill_md": "skills/game-dev/web-visual-novel/SKILL.md"
     },

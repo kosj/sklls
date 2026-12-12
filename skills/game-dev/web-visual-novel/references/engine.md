@@ -1,7 +1,7 @@
 # 엔진 (단일 HTML)
 
-참고 구현: `kosj/game-skills`의 `genres/visual-novel/tools/build/tpl2.html`(엔진 템플릿)과 `build2.py`(데이터 주입).
-완성작은 `kosj/novel-farther`다. 새 작품은 그 `tools/`를 새 게임 저장소에 복사해 시작하고, 바꿀 곳은 그 폴더의 `tools/README.md` '새 작품에 쓸 때 바꿀 곳'을 따른다.
+시작 키트 `assets/starter/`의 `tools/engine.html`이 이 엔진이다. 작품 데이터는 `tools/build.py`가 `game.json`, `script/`, `i18n/`으로 만들어 넣는다.
+원본은 '우리 아빠'(kosj/novel-farther)의 `tools/build/tpl2.html`이고, 키트는 거기서 작품 전용 부분(엔딩 문구, 인물 목록, 나이 표기, 저장 키, 앨범 사진, 크레딧 인물)을 설정으로 뺀 것이다.
 
 ## 구조
 
@@ -44,6 +44,22 @@
 - 소리는 첫 클릭에서 켠다. 빗소리·천둥은 Web Audio로 합성한다.
 - 페이지가 숨겨지면 소리·자동 넘김을 멈추고, 돌아오면 듣던 곡만 다시 튼다. 소리를 내는 모든 길(`fadeTo`, `sfx`, AudioContext 깨우기, 자동 넘김 타이머)에 `away` 검사를 넣는다. 모듈과 검사 도구는 `web-frontend/web-game-mobile-polish` 1번.
 - `localStorage`는 모두 `try/catch`로 감싼다(itch.io iframe, 사생활 모드).
+
+## 키트에서 설정으로 뺀 것
+
+| 원본에 박혀 있던 것 | 키트 |
+| --- | --- |
+| 저장 키 `uri-appa-*` | `game.json` `id` |
+| 엔딩 4개의 문구·그림·음악 | `endings` |
+| 속마음·선택지 얼굴의 주인공 '정우' | `protagonist` |
+| '책' 화자 | `book_speaker` |
+| 장 카드의 나이 표기 | `chapters` |
+| 자존감 공식(책을 읽은 뒤 +2 포함) | `heart` (`start`, `range`, `high`, `show`) |
+| 앨범 사진 10장, 크레딧 인물 8명 | `album`, `endings.*.photo`, `cast` |
+| 효과음별 크기, 셔터·책장·전화 연출 | `sfx.*.vol`, `sfx.*.fx` |
+| 기본 배경음 'warm', 타이틀 그림 | `default_bgm`, `cover` |
+| 한·영·일 고정 | `langs` (첫 언어가 원문) |
+| 대사에 표정이 없으면 한국어 낱말로 추측 | 표정이 없으면 `n` (대본에 직접 적는다) |
 
 ## 테스트용 전역
 

@@ -1,0 +1,266 @@
+[
+ {
+  "kind": "ch",
+  "who": "",
+  "at": "s10.txt:2",
+  "ko": "시든 잎",
+  "en": "Wilted Leaves",
+  "ja": "しおれた葉"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s10.txt:3",
+  "ko": "창가의 작은 화분이 사흘째 고개를 숙이고 있다.",
+  "en": "The little pot on the windowsill has been drooping for three days.",
+  "ja": "窓辺の小さな鉢が、三日も首をうなだれている。"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s10.txt:4",
+  "ko": "또 잊어버렸네. 미안, 물을 깜빡했어.",
+  "en": "I forgot again. Sorry, I missed your water.",
+  "ja": "また忘れちゃった。ごめん、水をあげ忘れた。"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s10.txt:5",
+  "ko": "(마감 끝나면 꼭 챙길게. …이 말도 벌써 세 번째다.)",
+  "en": "(I'll take care of you once this deadline's over. …That's the third time I've said that.)",
+  "ja": "(締め切りが終わったら、ちゃんと世話するから。…これでもう三回目だ。)"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s10.txt:7",
+  "ko": "휴대폰이 짧게 울렸다.",
+  "en": "My phone buzzed briefly.",
+  "ja": "スマホが短く鳴った。"
+ },
+ {
+  "kind": "line",
+  "who": "엄마",
+  "at": "s10.txt:8",
+  "ko": "(문자) 밥은 먹고 다니니? 화분은 살아 있고?",
+  "en": "(text) Are you eating properly? Is your plant still alive?",
+  "ja": "(メッセージ) ちゃんとご飯食べてる？ 鉢植えは生きてる？"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s10.txt:9",
+  "ko": "(들켰다.)",
+  "en": "(Busted.)",
+  "ja": "(ばれた。)"
+ },
+ {
+  "kind": "q",
+  "who": "",
+  "at": "s10.txt:11",
+  "ko": "화분을 어떻게 할까?",
+  "en": "What should I do about the plant?",
+  "ja": "鉢をどうしよう？"
+ },
+ {
+  "kind": "opt",
+  "who": "",
+  "at": "s10.txt:12",
+  "ko": "꽃집에 데려가서 물어본다",
+  "en": "Take it to the flower shop and ask",
+  "ja": "花屋に連れていって聞いてみる"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s10.txt:13",
+  "ko": "좋아. 모르면 물어보면 되지.",
+  "en": "Okay. If I don't know, I can just ask.",
+  "ja": "よし。わからないなら聞けばいいんだ。"
+ },
+ {
+  "kind": "opt",
+  "who": "",
+  "at": "s10.txt:14",
+  "ko": "인터넷에서 방법을 찾아본다",
+  "en": "Look it up online",
+  "ja": "ネットで調べる"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s10.txt:15",
+  "ko": "검색하면 다 나오겠지, 뭐.",
+  "en": "It'll all be online somewhere, right?",
+  "ja": "検索すれば全部出てくるよね、たぶん。"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s10.txt:16",
+  "ko": "작은 잎 하나가 아직 초록색이었다.",
+  "en": "One small leaf was still green.",
+  "ja": "小さな葉が一枚、まだ緑色だった。"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s10.txt:17",
+  "ko": "잎 끝이 바스락 소리를 냈다.",
+  "en": "The tip of a leaf crackled.",
+  "ja": "葉の先がかさりと音を立てた。"
+ },
+ {
+  "kind": "ch",
+  "who": "",
+  "at": "s20.txt:2",
+  "ko": "다시 물 주기",
+  "en": "Watering Again",
+  "ja": "もう一度、水を"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s20.txt:3",
+  "ko": "딸랑. 문에 달린 종이 울렸다.",
+  "en": "Ding-a-ling. The bell on the door rang.",
+  "ja": "チリン。ドアのベルが鳴った。"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:4",
+  "ko": "어서 오세요. 아, 그 화분… 많이 목말랐겠네요.",
+  "en": "Welcome. Oh, that pot… it must be really thirsty.",
+  "ja": "いらっしゃいませ。あ、その鉢… ずいぶん喉が渇いてたでしょうね。"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s20.txt:5",
+  "ko": "티 나요?",
+  "en": "Is it that obvious?",
+  "ja": "わかります？"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:6",
+  "ko": "잎이 다 말해 줘요. 걱정 마세요, 살 수 있어요.",
+  "en": "The leaves tell you everything. Don't worry, it'll pull through.",
+  "ja": "葉っぱが全部教えてくれます。大丈夫、まだ助かりますよ。"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:8",
+  "ko": "흙이 마르면 그때 듬뿍 주세요. 매일 조금씩이 아니라요.",
+  "en": "Water it deeply when the soil dries out. Not a little every day.",
+  "ja": "土が乾いたら、そのときにたっぷり。毎日少しずつ、じゃなくて。"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s20.txt:9",
+  "ko": "매일 주는 게 좋은 줄 알았어요!",
+  "en": "I thought watering every day was good!",
+  "ja": "毎日あげるのがいいと思ってました！"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:12",
+  "ko": "직접 데려와 주셔서 다행이에요. 다음 주에 어떻게 지내는지 보여 줄래요?",
+  "en": "I'm glad you brought it in yourself. Will you show me how it's doing next week?",
+  "ja": "自分で連れてきてくれてよかった。来週、元気か見せてくれます？"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:14",
+  "ko": "그래도 이렇게 와 주셨으니 다행이에요.",
+  "en": "Still, I'm glad you came by.",
+  "ja": "それでも、こうして来てくれてよかったです。"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s20.txt:17",
+  "ko": "일주일 뒤 저녁, 옥상. 화분에 새순이 올라왔다.",
+  "en": "A week later, on the rooftop in the evening. A new shoot had come up.",
+  "ja": "一週間後の夕方、屋上。鉢に新しい芽が出ていた。"
+ },
+ {
+  "kind": "line",
+  "who": "하나",
+  "at": "s20.txt:18",
+  "ko": "봐요, 새 잎이에요!",
+  "en": "Look, a new leaf!",
+  "ja": "見て、新しい葉っぱ！"
+ },
+ {
+  "kind": "line",
+  "who": "메모",
+  "at": "s20.txt:19",
+  "ko": "화분에게. 목마르게 해서 미안해. 이번엔 같이 자라 보자.",
+  "en": "Dear plant. Sorry I let you go thirsty. Let's grow together this time.",
+  "ja": "鉢へ。喉を渇かせてごめんね。今度はいっしょに育とう。"
+ },
+ {
+  "kind": "q",
+  "who": "",
+  "at": "s20.txt:20",
+  "ko": "도윤에게 뭐라고 할까?",
+  "en": "What should I say to Doyun?",
+  "ja": "ドユンに何て言おう？"
+ },
+ {
+  "kind": "opt",
+  "who": "",
+  "at": "s20.txt:21",
+  "ko": "같이 키워 볼래요?",
+  "en": "Want to grow it with me?",
+  "ja": "いっしょに育ててみません？"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:22",
+  "ko": "…저야 좋죠.",
+  "en": "…I'd like that.",
+  "ja": "…喜んで。"
+ },
+ {
+  "kind": "opt",
+  "who": "",
+  "at": "s20.txt:23",
+  "ko": "고마웠어요. 이제 혼자 해 볼게요",
+  "en": "Thank you for everything. I'll try on my own now",
+  "ja": "ありがとうございました。これからはひとりでやってみます"
+ },
+ {
+  "kind": "line",
+  "who": "도윤",
+  "at": "s20.txt:24",
+  "ko": "언제든 물어보러 오세요.",
+  "en": "Come ask anytime.",
+  "ja": "いつでも聞きに来てください。"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s20.txt:26",
+  "ko": "하나는 혼자서도 물 주는 날을 달력에 적었다.",
+  "en": "Even on her own, Hana marked watering days on her calendar.",
+  "ja": "ひとりでも、ハナは水やりの日をカレンダーに書いた。"
+ },
+ {
+  "kind": "line",
+  "who": "",
+  "at": "s20.txt:30",
+  "ko": "비 오는 날에도, 둘은 번갈아 화분을 들여다봤다.",
+  "en": "Even on rainy days, the two of them took turns checking on the pot.",
+  "ja": "雨の日も、ふたりは代わる代わる鉢をのぞきこんだ。"
+ }
+]

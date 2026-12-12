@@ -1,0 +1,70 @@
+{
+  "_doc": "작품마다 바꾸는 설정을 모두 여기 둡니다. 설명은 README.md '설정 파일'에 있습니다.",
+  "id": "little-pot",
+  "langs": ["ko", "en", "ja"],
+  "protagonist": "하나",
+  "book_speaker": "메모",
+  "cover": "rooftop",
+  "default_bgm": "calm",
+  "heart": {"start": 3, "range": 7, "high": 6, "show": true},
+  "chapter_label": {"ko": "제{n}장", "en": "Chapter {n}", "ja": "第{n}章"},
+  "jpg_fallback": "",
+  "theme": {},
+
+  "ui": {
+    "title": {"ko": "작은 화분", "en": "The Little Pot", "ja": "小さな鉢"},
+    "tagline": {"ko": "물 주는 걸 자꾸 잊는 하나와, 꽃집의 도윤. 전 2장, 고른 길에 따라 엔딩 둘.",
+                "en": "Hana keeps forgetting to water her plant; Doyun works at the flower shop. Two chapters, two endings.",
+                "ja": "水やりをつい忘れるハナと、花屋のドユン。全2章、選んだ道でエンディングは二つ。"},
+    "bookLab": {"ko": "하나의 메모", "en": "Hana’s note", "ja": "ハナのメモ"},
+    "bookName": {"ko": "메모", "en": "Note", "ja": "メモ"},
+    "rollArtV": {"ko": "자리표시 그림 (tools/placeholders.py)", "en": "Placeholder art (tools/placeholders.py)", "ja": "仮の絵（tools/placeholders.py）"},
+    "rollSoundV": {"ko": "자리표시 소리", "en": "Placeholder sound", "ja": "仮の音"},
+    "rollTransV": {"ko": "", "en": "English translation", "ja": "日本語訳"},
+    "rollLast": {"ko": "오늘 물 줬어?", "en": "Did you water it today?", "ja": "今日、水あげた？"},
+    "ph_seed": {"ko": "처음 데려온 날 · 잎 세 장", "en": "The day I brought it home · three leaves", "ja": "連れて帰った日・葉っぱ三枚"},
+    "ph_endA": {"ko": "옥상 화분 · 물조리개 두 개", "en": "Rooftop pots · two watering cans", "ja": "屋上の鉢・じょうろ二つ"}
+  },
+
+  "characters": {
+    "하나": {"names": {"en": "Hana", "ja": "ハナ"}, "faces": [{"set": "hana"}]},
+    "도윤": {"names": {"en": "Doyun", "ja": "ドユン"}, "faces": [{"set": "doyun"}]},
+    "엄마": {"names": {"en": "Mom", "ja": "ママ"}}
+  },
+  "cast": [{"who": "하나", "set": "hana"}, {"who": "도윤", "set": "doyun"}],
+
+  "scenes": {
+    "room":    {"name": {"ko": "하나의 방", "en": "Hana’s Room", "ja": "ハナの部屋"}, "fx": "motes", "bgm": "calm"},
+    "shop":    {"name": {"ko": "골목 꽃집", "en": "The Corner Flower Shop", "ja": "路地の花屋"}, "fx": "petal", "bgm": "warm", "sfx": "bell"},
+    "rooftop": {"name": {"ko": "저녁의 옥상", "en": "The Rooftop at Dusk", "ja": "夕方の屋上"}, "fx": "star", "bgm": "warm"},
+    "street":  {"name": {"ko": "비 오는 골목", "en": "A Rainy Alley", "ja": "雨の路地"}, "fx": "rain", "bgm": "calm"}
+  },
+
+  "bgm": {
+    "calm": {"file": "audio/calm.wav", "name": {"ko": "창가의 오후", "en": "Afternoon by the Window", "ja": "窓辺の午後"}},
+    "warm": {"file": "audio/warm.wav", "name": {"ko": "꽃집의 종", "en": "The Shop Bell", "ja": "花屋のベル"}}
+  },
+  "sfx": {
+    "choice":  {"file": "audio/choice.wav", "vol": 0.9},
+    "chapter": {"file": "audio/chapter.wav", "vol": 0.7},
+    "bell":    {"file": "audio/bell.wav", "vol": 0.7},
+    "phone":   {"file": "audio/phone.wav", "vol": 0.8, "fx": "sms"}
+  },
+
+  "chapters": {
+    "1": {"ko": "봄 · 하나 27세", "en": "Spring · Hana, 27", "ja": "春・ハナ27歳"},
+    "2": {"ko": "그해 여름", "en": "That Summer", "ja": "その年の夏"}
+  },
+
+  "endings": {
+    "A": {"img": "rooftop", "fx": "confetti", "bgm": "warm", "photo": true,
+          "t":    {"ko": "같이 피운 꽃", "en": "A Flower We Grew Together", "ja": "いっしょに咲かせた花"},
+          "got":  {"ko": "모르는 건 묻고, 같이 키우자고 말한 길.", "en": "You asked for help, and asked him to grow it with you.", "ja": "わからないことは聞いて、いっしょに育てようと言った道。"},
+          "hint": {"ko": "혼자 하지 않아도 되는 일도 있어요.", "en": "Some things don’t have to be done alone.", "ja": "ひとりでしなくていいこともあります。"}},
+    "B": {"img": "room", "fx": "motes", "bgm": "calm",
+          "t":    {"ko": "혼자 피운 꽃", "en": "A Flower I Grew Alone", "ja": "ひとりで咲かせた花"},
+          "got":  {"ko": "고맙다고 말하고, 혼자 해 보기로 한 길.", "en": "You said thank you and chose to try on your own.", "ja": "ありがとうと言って、ひとりでやってみることにした道。"},
+          "hint": {"ko": "옥상에서 한 번 더 용기를 내 보세요.", "en": "Try being a little braver on the rooftop.", "ja": "屋上でもう少しだけ勇気を出してみて。"}}
+  },
+  "album": ["seed"]
+}

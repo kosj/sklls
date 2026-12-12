@@ -4,9 +4,9 @@ description: 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀�
 metadata:
   category: game-dev
   tags: [visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
-  source: "https://github.com/kosj/novel-farther (완성작), https://github.com/kosj/game-skills/tree/main/genres/visual-novel (엔진·빌드 도구 전체)"
+  source: "https://github.com/kosj/novel-farther (완성작, 엔진 원본)"
 ---
 
 # 웹 비주얼 노벨 만들기
@@ -28,7 +28,7 @@ metadata:
 
 ## 준비물
 
-- 엔진·빌드 도구: `kosj/game-skills`의 `genres/visual-novel/tools/`(엔진 템플릿 `tpl2.html`, 변환기 `conv2.py`, 빌드 `build2.py`, 번역 도구, 예제 대본). 새 게임 저장소에 `tools/`로 복사하고, 그 폴더 `README.md`의 '새 작품에 쓸 때 바꿀 곳'을 고친다.
+- **시작 키트 `assets/starter/`**: 엔진(`tools/engine.html`), 빌드(`tools/build.py`), 자리표시 그림·소리(`tools/placeholders.py`), 설정 `game.json`, 예제 대본(2장, 엔딩 2개, 한·영·일 번역). 작품마다 바뀌는 것은 모두 `game.json`·`script/`·`i18n/strings.json`에 있다. 사용법은 `assets/starter/README.md`.
 - 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/scene_sheet.py`(장면 순서 대조표)
 - 그림: 원본 + 레퍼런스를 받는 이미지 편집 도구(VARCO 등). 절차는 `art-animation/ai-character-consistency`
 - 소리: ElevenLabs 등. `references/sound.md`
@@ -48,6 +48,15 @@ pip install pillow numpy opencv-python-headless playwright pillow-avif-plugin &&
 
 ## 작업 순서
 
+### 0. 새 작품 시작
+
+```bash
+cp -r assets/starter ~/내게임 && cd ~/내게임 && git init
+python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.py   # 예제가 끝까지 도는지 먼저 확인
+```
+
+그다음 `game.json`의 `id`, `ui.title`·`tagline`, 인물, 장면, 엔딩을 새 작품으로 바꾸고 `script/`의 예제 대본을 지운다. 예제 그림·소리는 자리표시라 지워도 된다(빌드 뒤 `placeholders.py`가 다시 만든다).
+
 ### 1. 먼저 정할 것
 
 1. 화풍 하나, 해상도 1280×720(16:9).
@@ -63,7 +72,9 @@ pip install pillow numpy opencv-python-headless playwright pillow-avif-plugin &&
 ### 3. 엔진과 빌드
 
 - 엔진은 `index.html` 한 파일이다. 넣을 기능, 연출, 그림 불러오기, 테스트용 전역은 `references/engine.md`.
-- 빌드 순서와 번역 다시 연결은 `references/build-i18n.md`. 빌드 뒤 `git status`로 의도한 파일만 바뀌었는지 본다.
+- `python3 tools/build.py`가 대본 문법, 설정과의 일치(없는 장면·엔딩·효과음·라벨), 번역 빈칸과 형식, 빠진 그림·소리를 검사하고 `index.html`과 `i18n/<언어>.js`를 만든다. 출시 전에는 `--strict`로 경고 0을 확인한다. 자세한 것은 `references/build-i18n.md`.
+- 빌드 뒤 `git status`로 의도한 파일만 바뀌었는지 본다. 같은 입력이면 결과가 한 글자도 바뀌지 않는다.
+- 엔진 자체를 고칠 때는 `tools/engine.html`을 고친다. 원본 작품의 엔진(작품 전용 기능 포함)은 kosj/novel-farther의 `tools/build/tpl2.html`이다.
 - 휴대폰에서 백그라운드 소리, 유리 흐림 깜박임, 저장 오류는 `web-frontend/web-game-mobile-polish`를 따른다.
 - 공개 빌드에는 제작 노트·프롬프트 화면과 그 데이터를 넣지 않는다.
 
@@ -76,7 +87,7 @@ pip install pillow numpy opencv-python-headless playwright pillow-avif-plugin &&
 - 엔딩 사진(앨범)은 `images/photo/`.
 - 나이 이어짐 확인: 빌드 뒤 장면 순서 대조표를 만들어 그 장의 캐릭터 시트와 나란히 본다. 얼굴 세트가 바뀌는 장(엔진 `FACE` 표의 경계)으로 범위를 나눈다.
   ```bash
-  python3 scripts/scene_sheet.py --game 게임폴더 --script tools/build/S.gen.js --from 5 --to 9 --out /tmp/sheets
+  python3 scripts/scene_sheet.py --game 게임폴더 --script 게임폴더/build/S.gen.js --from 5 --to 9 --out /tmp/sheets
   ```
 - 그림 내용만 바꿨으면 빌드는 필요 없다. 형식을 바꿨으면(AVIF ↔ JPG) 옛 파일을 지우고 빌드한다.
 
@@ -86,7 +97,7 @@ pip install pillow numpy opencv-python-headless playwright pillow-avif-plugin &&
 
 ### 6. 번역
 
-`references/build-i18n.md`의 다국어 절차. 말투표 → 이름 고정 → 장 단위 번역과 검사 → 화면 문구 표.
+`i18n/strings.json`의 빈 칸을 채운다. 번역은 '종류 + 화자 + 원문'으로 찾으므로 대본 순서가 바뀌어도 이어진다. 말투표 → 이름 고정(`characters.names`) → 장 단위 번역 → `build.py`로 검사. 자세한 것은 `references/build-i18n.md`.
 
 ### 7. 테스트
 
@@ -121,6 +132,7 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 ## 참고 자료
 
 - `references/script-grammar.md` — 대본 문법, 표정 키, 점수·플래그, 컷 나누기, 변환 오류
+- `assets/starter/README.md` — 시작 키트 사용법, 대본 문법, `game.json` 키 전체
 - `references/engine.md` — 폴더 구조, 기능, 연출, 그림 불러오기, 테스트용 전역
 - `references/build-i18n.md` — 빌드 순서, 번역 다시 연결, 다국어 규칙
 - `references/sound.md` — 소리 목록, 라이선스
