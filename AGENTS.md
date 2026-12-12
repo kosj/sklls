@@ -22,15 +22,18 @@
 categories.yaml              카테고리 정의 (유일한 기준. 사람이 고침)
 catalog.json                 기계용 전체 목록 (자동 생성)
 INDEX.md                     사람용 전체 목록 (자동 생성)
+LESSONS.md                   모든 스킬의 교훈 장부 모음 (자동 생성)
 skills/<category>/README.md  카테고리별 목록 (자동 생성)
 skills/<category>/<skill>/
-  SKILL.md                   스킬 본문 (프런트매터 + 지침)
+  SKILL.md                   스킬 본문 (프런트매터 + 지침 + 관문 표)
+  lessons.yaml               교훈 장부: 겪은 문제, 반영한 곳, 겪은 횟수
   references/                긴 참고 자료 (필요할 때만 읽기)
   scripts/                   실행 코드
   assets/                    템플릿·이미지 등
-templates/SKILL.template.md  새 스킬 틀
+templates/                   새 스킬 틀 (SKILL.template.md, lessons.template.yaml)
 scripts/build_index.py       검사 + 목록 재생성 (--check: CI용)
 scripts/new_skill.py         새 스킬 폴더 만들기
+scripts/lessons.py           교훈 장부 도구 (premortem: 시작 전 점검표, add: 새 교훈, bump: 다시 겪음)
 scripts/package_skill.py     dist/<name>.skill 묶음 만들기 (Claude 업로드용)
 ```
 
@@ -44,11 +47,22 @@ scripts/package_skill.py     dist/<name>.skill 묶음 만들기 (Claude 업로�
 - `description`은 "언제 쓰는지"를 사용자가 말할 법한 한국어·영어 단어로 씁니다. 1024자 이하, 꺾쇠 금지.
 - `SKILL.md` 본문은 500줄 이하로, 긴 자료는 `references/`로 나눕니다.
 - 외부 사이트·문서를 흡수했다면 `metadata.source`에 원본 주소를 적고, 내용은 원문 복사가 아닌 작업 지침으로 다시 씁니다.
-- 고친 뒤 `python3 scripts/build_index.py`를 실행하고, 생성 파일(`catalog.json`, `INDEX.md`, 카테고리 `README.md`)도 같은 커밋에 넣습니다.
+- 본문에서 이름을 부른 스크립트·템플릿은 스킬 폴더(`scripts/`, `assets/`)에 함께 올립니다. 가리킨 파일이 없으면 검사가 실패합니다.
+- `categories.yaml`에서 `requires`가 걸린 카테고리(지금은 `game-dev`)의 `stable` 스킬은 `## 관문` 표와 `lessons.yaml`이 있어야 합니다.
+- 겪은 문제는 본문에 문장으로 늘리지 않고 `lessons.yaml`에 적습니다. **같은 문제를 다시 겪으면 `python3 scripts/lessons.py bump <skill> <id>`로
+  횟수를 올립니다. 2회부터는 검사 스크립트(`check`)나 템플릿·도구(`structure`)로 옮겨야 검사를 통과합니다.**
+- 고친 뒤 `python3 scripts/build_index.py`를 실행하고, 생성 파일(`catalog.json`, `INDEX.md`, `LESSONS.md`, 카테고리 `README.md`)도 같은 커밋에 넣습니다.
 - 생성 파일은 직접 고치지 않습니다.
 - 새 카테고리는 기존 카테고리에 맞지 않는 스킬이 생겼을 때만 `categories.yaml`에 추가합니다.
 
-## 4. 다른 세션·여러 세션에서 올릴 때
+## 4. 작품을 시작할 때와 끝낼 때
+
+- **시작할 때:** 쓸 스킬을 고른 뒤 `python3 scripts/lessons.py premortem <카테고리 또는 스킬…>`로 지난 교훈 점검표를 뽑아 사용자와 훑습니다.
+  스크립트를 돌릴 수 없으면 `LESSONS.md`에서 그 스킬 부분을 읽습니다.
+- **하는 동안:** 스킬의 `## 관문` 표에서 앞 단계 기준을 통과한 뒤 다음 단계로 갑니다.
+- **끝냈거나 문제를 겪었을 때:** `skills/meta/sklls-contributing/SKILL.md`의 '회고' 절차로 장부에 반영하고 올립니다.
+
+## 5. 다른 세션·여러 세션에서 올릴 때
 
 이 저장소의 규칙은 **이 파일과 `skills/meta/sklls-contributing/SKILL.md`가 유일한 기준**입니다.
 다른 곳(개인 스킬, 대화 메모)에 적힌 규칙과 다르면 이 저장소의 규칙을 따릅니다.
@@ -56,7 +70,7 @@ scripts/package_skill.py     dist/<name>.skill 묶음 만들기 (Claude 업로�
 - 작업 시작 전: 최신 main을 받고(`git pull --rebase`), 이 파일과 `sklls-contributing`을 읽습니다.
 - 올리는 곳: `main`에 바로 커밋·푸시합니다.
 - 푸시 전: `python3 scripts/build_index.py`가 OK인지 확인하고, 다시 `git pull --rebase` 합니다.
-  여러 세션이 동시에 올리면 생성 파일(`catalog.json`, `INDEX.md`, 카테고리 `README.md`)에서 충돌이 날 수 있습니다.
+  여러 세션이 동시에 올리면 생성 파일(`catalog.json`, `INDEX.md`, `LESSONS.md`, 카테고리 `README.md`)에서 충돌이 날 수 있습니다.
   이때는 충돌을 손으로 풀지 말고 `python3 scripts/build_index.py` → `git add -A` → `git rebase --continue`로 다시 만듭니다.
   `categories.yaml`에서 충돌이 나면 양쪽 변경을 모두 살려 손으로 합칩니다.
 - 푸시 후: `gh run list -R kosj/sklls -L 1`로 `validate-skills` 검사가 통과했는지 확인합니다. 실패하면 로그(`gh run view <id> --log-failed`)를 보고 고쳐 다시 올립니다.

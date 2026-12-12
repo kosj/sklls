@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Validate every skill and regenerate the catalog files.
 
-Reads  : categories.yaml, skills/<category>/<skill>/SKILL.md
-Writes : catalog.json, INDEX.md, skills/<category>/README.md
+Reads  : categories.yaml, skills/<category>/<skill>/SKILL.md, skills/<category>/<skill>/lessons.yaml
+Writes : catalog.json, INDEX.md, LESSONS.md, skills/<category>/README.md
 
 Usage:
   python3 scripts/build_index.py          # validate + regenerate
@@ -19,6 +19,8 @@ try:
     import yaml
 except ImportError:  # pragma: no cover
     sys.exit("PyYAML이 필요합니다: pip install pyyaml")
+
+import quality
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
@@ -55,10 +57,16 @@ def collect():
     errors: list[str] = []
     skills: list[dict] = []
     seen_names: dict[str, str] = {}
+    ledgers: list[tuple[str, dict]] = []
+    skill_dirs: list[tuple[Path, str]] = []
+    requires = {c["id"]: set(c.get("requires") or []) for c in categories}
 
     for c in categories:
         if not NAME_RE.match(c["id"]):
             errors.append(f"카테고리 id 형식 오류: {c['id']}")
+        unknown = requires[c["id"]] - quality.REQUIREMENTS
+        if unknown:
+            errors.append(f"{c['id']}: requires에 쓸 수 없는 값 {sorted(unknown)} (가능: {sorted(quality.REQUIREMENTS)})")
 
     if SKILLS_DIR.exists():
         for cat_dir in sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir()):
@@ -97,6 +105,18 @@ def collect():
                 if name in seen_names:
                     errors.append(f"{rel}: 스킬 이름 '{name}'이 {seen_names[name]}와 겹칩니다")
                 seen_names[name] = rel
+                skill_dirs.append((skill_dir, rel))
+                # 품질 검사: 가리킨 파일이 들어 있는지, 스크립트 문법, 관문 표, 교훈 장부
+                enforce = status == "stable"
+                errors += quality.check_file_refs(ROOT, skill_dir, rel)
+                errors += quality.check_python(skill_dir, rel)
+                if enforce and "gates" in requires[cat_dir.name]:
+                    errors += quality.check_gates(skill_dir, rel)
+                ledger, ledger_errors = quality.load_lessons(
+                    ROOT, skill_dir, rel, required=enforce and "lessons" in requires[cat_dir.name])
+                errors += ledger_errors
+                if ledger is not None:
+                    ledgers.append((rel, ledger))
                 skills.append({
                     "name": skill_dir.name,
                     "category": cat_dir.name,
@@ -107,16 +127,22 @@ def collect():
                     "source": meta.get("source", ""),
                     "path": rel,
                     "skill_md": f"{rel}/SKILL.md",
+                    **({"lessons": f"{rel}/lessons.yaml"} if ledger is not None else {}),
                 })
 
     for c in categories:
         for planned in (c.get("planned") or {}):
             if planned in seen_names:
                 errors.append(f"{c['id']}: planned '{planned}'은 이미 올라왔으니 categories.yaml에서 지우세요")
-    return categories, skills, errors
+
+    known = {f"{s['category']}/{s['name']}" for s in skills}
+    known |= {f"{c['id']}/{planned}" for c in categories for planned in (c.get("planned") or {})}
+    for skill_dir, rel in skill_dirs:
+        errors += quality.check_skill_refs(skill_dir, rel, cat_ids, known)
+    return categories, skills, ledgers, errors
 
 
-def render(categories, skills):
+def render(categories, skills, ledgers):
     by_cat = {c["id"]: [s for s in skills if s["category"] == c["id"]] for c in categories}
 
     catalog = {
@@ -132,6 +158,7 @@ def render(categories, skills):
                 "path": f"skills/{c['id']}",
                 "skills": [s["name"] for s in by_cat[c["id"]]],
                 "planned": list((c.get("planned") or {}).keys()),
+                **({"requires": sorted(c["requires"])} if c.get("requires") else {}),
             }
             for c in categories
         ],
@@ -194,18 +221,19 @@ def render(categories, skills):
             body += ["## 예정", ""] + [f"- `{k}`: {v}" for k, v in planned.items()] + [""]
         cat_readmes[SKILLS_DIR / c["id"] / "README.md"] = "\n".join(body)
 
-    return {ROOT / "catalog.json": catalog_text, ROOT / "INDEX.md": index_text, **cat_readmes}
+    return {ROOT / "catalog.json": catalog_text, ROOT / "INDEX.md": index_text,
+            ROOT / "LESSONS.md": quality.render_ledger(ledgers), **cat_readmes}
 
 
 def main() -> int:
     check = "--check" in sys.argv
-    categories, skills, errors = collect()
+    categories, skills, ledgers, errors = collect()
     if errors:
         print("검사 실패:")
         for e in errors:
             print(f"  - {e}")
         return 1
-    outputs = render(categories, skills)
+    outputs = render(categories, skills, ledgers)
     stale = []
     for path, text in outputs.items():
         current = path.read_text(encoding="utf-8") if path.exists() else None

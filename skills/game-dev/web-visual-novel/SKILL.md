@@ -4,7 +4,7 @@ description: 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀�
 metadata:
   category: game-dev
   tags: [visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages]
-  version: 1.1.0
+  version: 1.2.0
   status: stable
   source: "https://github.com/kosj/novel-farther (완성작, 엔진 원본)"
 ---
@@ -93,7 +93,7 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
 
 ### 5. 소리
 
-`references/sound.md`. 배경음 8곡, 효과음 8종, 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
+`references/sound.md`. 배경음 8곡, 효과음 8종('우리 아빠' 기준 값이다. 작품의 분위기 수에 맞춰 정한다), 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
 
 ### 6. 번역
 
@@ -118,6 +118,21 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 - itch.io: `game-dev/itch-io-html5-release`. 화면 크기가 고정이면 Embed in page 1280×720(그 스킬의 `assets/example-page-visual-novel.md`). 고친 빌드는 zip을 새로 묶고 `zip_check.py diff`로 폴더와 같은지 본 뒤 올린다.
 - 같은 게임 폴더를 두 곳(저장소, itch용 폴더)에 두고 있다면 바뀐 파일을 양쪽에 똑같이 넣고, zip이 폴더와 같은지 확인한다.
 
+## 관문
+
+앞 단계의 관문을 통과하기 전에는 다음 단계로 넘어가지 않는다. 통과하지 못했으면 무엇이 걸렸는지 사용자에게 알린다.
+
+| 단계 | 통과 기준 | 확인 방법 |
+| --- | --- | --- |
+| 0 시작 | 시작 키트의 예제가 끝까지 빌드되고 브라우저에서 열린다 | `tools/build.py` 오류 0 |
+| 1 결정 | 화풍 하나, 해상도, 인물 × 나이대 시트, 점수 축과 엔딩 조건, 언어가 정해졌다. 나이대 시트는 상대역과 함께 나오는 장면으로 시험했다 | 사용자 확인 |
+| 2 대본 | 1장이 오류 없이 빌드되어 브라우저에서 실행된다 | `tools/build.py` 오류 0 |
+| 3 빌드 | 의도한 파일만 바뀌었다 | 빌드 뒤 `git status` |
+| 4 그림 | 전후 비교표와 장면 순서 대조표를 검수 목록으로 모두 훑었다 | `scripts/scene_sheet.py`, `art-animation/ai-character-consistency` 6번 |
+| 6 번역 | 빈 번역과 형식(속마음 괄호, 문자 표식) 경고가 없다 | `tools/build.py --strict` 경고 0 |
+| 7 테스트 | 전략마다 의도한 엔딩에 도착하고 `errors`, `missing_files`, `broken_scene_images`가 비어 있다 | `scripts/playtest.py` |
+| 8 출시 | 빠진 그림·소리가 없다. 숨겨지면 소리가 멈춘다. 공개 폴더에 내부 자료가 없다. zip이 폴더와 같다 | `tools/build.py --strict`, `web-frontend/web-game-mobile-polish`의 `check_background_audio.py`, `game-dev/itch-io-html5-release`의 `zip_check.py` |
+
 ## 확인 목록
 
 - [ ] 모든 엔딩에 자동 플레이로 도착, 오류·빠진 파일 0
@@ -136,4 +151,5 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 - `references/engine.md` — 폴더 구조, 기능, 연출, 그림 불러오기, 테스트용 전역
 - `references/build-i18n.md` — 빌드 순서, 번역 다시 연결, 다국어 규칙
 - `references/sound.md` — 소리 목록, 라이선스
-- `references/lessons.md` — 겪은 문제와 해결, 다음 프로젝트 체크리스트
+- `lessons.yaml` — 겪은 문제, 반영한 곳, 겪은 횟수. 새 작품을 시작할 때 먼저 훑고, 같은 문제를 다시 겪으면 횟수를 올린다
+- `references/lessons.md` — 가장 큰 교훈과 다음 프로젝트 체크리스트

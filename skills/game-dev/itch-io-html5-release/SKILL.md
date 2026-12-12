@@ -4,7 +4,7 @@ description: HTML5 웹 게임(리듬 게임, 비주얼 노벨 등)을 itch.io나
 metadata:
   category: game-dev
   tags: [itch.io, html5, release, 출시, 배포, github-pages, monetization, 수익화, license, 라이선스, zip, update, banner, devlog, visual-novel]
-  version: 1.1.0
+  version: 1.2.0
   status: stable
   source: https://itch.io/docs/creators/html5
 ---
@@ -70,6 +70,18 @@ itch.io 규칙은 공식 문서(https://itch.io/docs/creators/html5, https://itc
 - zip·그림은 사용자 PC 폴더에 바로 넣는다(`device_commit_files`). 25MB가 넘는 파일은 먼저 대화에 파일로 보낸 뒤 그 파일 id로 넣는다. PC가 연결되지 않았으면 대화의 파일 카드로 받게 하고, 연결되면 다시 넣는다.
 - 공개(Publish), 가격, 정산 정보는 사용자가 직접 한다.
 
+## 관문
+
+앞 단계의 관문을 통과하기 전에는 다음 단계로 넘어가지 않는다.
+
+| 단계 | 통과 기준 | 확인 방법 |
+|---|---|---|
+| 1 점검 | 없는 파일 경고와 내부 자료 경고가 없다. index.html 안의 제작 자료 화면도 뺐다 | `scripts/zip_check.py folder`, 화면 직접 확인 |
+| 2 zip | itch.io 제한을 통과하고 루트에 `index.html`이 있다 | `scripts/build_itch_zip.py` (걸리면 zip을 만들지 않고 끝남) |
+| 5 라이선스 | 모든 에셋이 목록에 있고 AI 생성물을 표시했다. 약관은 원문을 다시 읽었다 | [references/license-audit.md](references/license-audit.md), `THIRD_PARTY_NOTICES.md` |
+| 8 업데이트 | 새 zip이 폴더와 `same` | `scripts/zip_check.py diff` |
+| 공개 전 | 폰과 PC에서 페이지 안·전체 화면 모두 실행된다 | Draft로 저장해 직접 실행 |
+
 ## 확인 목록
 
 - [ ] zip 검사 통과, 루트에 `index.html`, 상대 경로만
@@ -86,3 +98,4 @@ itch.io 규칙은 공식 문서(https://itch.io/docs/creators/html5, https://itc
 - `assets/PAGE.template.md`, `assets/THIRD_PARTY_NOTICES.template.md`
 - `assets/example-page-visual-novel.md` — 고정 화면 비주얼 노벨 페이지 실제 값(설정, 테마 색, 3개 국어 설명문)
 - `assets/devlog-launch.md` — 출시 데브로그 칸별 값과 본문 예시
+- `lessons.yaml` — 겪은 문제, 반영한 곳, 겪은 횟수. 새 작품을 시작할 때 먼저 훑고, 같은 문제를 다시 겪으면 횟수를 올린다

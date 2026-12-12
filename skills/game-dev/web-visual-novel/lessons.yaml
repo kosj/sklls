@@ -1,0 +1,141 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump web-visual-novel <id>
+
+validated_on:
+  - "우리 아빠 (https://github.com/kosj/novel-farther)"
+
+lessons:
+  - id: character-drift
+    problem: 장면마다 인물이 달라 보임
+    cause: 레퍼런스 없이 생성
+    fix: 인물 × 나이대 캐릭터 시트를 모든 생성·편집에 레퍼런스로 연결
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/SKILL.md
+    count: 1
+
+  - id: age-words-only
+    problem: 30대 장면의 아빠가 너무 늙음
+    cause: 나이를 말로만 적음
+    fix: 해당 나이 시트를 레퍼런스로 다시 그림. 나이는 숫자로 적음
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/SKILL.md
+    count: 1
+
+  - id: age-drift-from-base-scene
+    problem: 5장 이후 아빠가 젊어졌다 늙었다 함 (47장)
+    cause: 대화 컷을 30대 기준 장면에서 만들어 30대 모습이 옮겨 감
+    fix: 장 순서 대조표를 그 장의 캐릭터 시트와 나란히 보고, 40대 시트로 머리·얼굴만 편집해 합성
+    scope: general
+    level: checklist
+    where: scripts/scene_sheet.py
+    count: 1
+
+  - id: age-by-gray-hair
+    problem: 젊은 얼굴에 흰머리만 있음, 장면마다 나이가 흔들림
+    cause: 흰머리로만 나이를 표현하고 장 범위마다 단계를 다르게 줌
+    fix: 나이대마다 시트 하나(얼굴형·피부·머리색 명시), 모든 장면에 같은 시트·같은 문장
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/SKILL.md
+    count: 1
+
+  - id: age-vs-partner
+    problem: 연인보다 지나치게 늙어 보임
+    cause: 한 인물만 보고 나이를 정함
+    fix: 상대역과 함께 나오는 장면으로 시험한 뒤 시트 확정
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/SKILL.md
+    count: 1
+
+  - id: mirror-reflection-missed
+    problem: 거울에 비친 인물만 안 고쳐짐
+    cause: 합성이 가장 큰 변화 한 곳만 잡음
+    fix: 전후 비교표의 전체 그림에서 빠진 곳을 찾고, 두 번째 곳은 상자 합성
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/scripts/review_pairs.py
+    count: 1
+
+  - id: truncated-download
+    problem: 내려받은 그림 합성 실패
+    cause: 다운로드가 중간에 끊김
+    fix: 받은 그림을 끝까지 열어 보고 잘렸으면 다시 받는 스크립트로 내려받음
+    scope: general
+    level: check
+    where: skills/art-animation/ai-character-consistency/scripts/varco_results.py
+    count: 1
+
+  - id: one-image-too-long
+    problem: 한 그림으로 대사가 너무 오래 이어짐
+    cause: 장면당 그림 1장
+    fix: 대사 10~15줄마다 컷이나 표정 변형으로 화면을 바꿈 (컷 115장 추가)
+    scope: general
+    level: guide
+    where: references/script-grammar.md
+    count: 1
+
+  - id: two-art-styles
+    problem: 화풍 두 가지를 같이 유지
+    cause: 처음에 결정을 미룸
+    fix: 화풍 하나로 정리하고 쓰지 않는 그림 삭제. 시작할 때 화풍·해상도를 먼저 확정
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: prop-logic
+    problem: 손잡이 두 개인 컵, 뒤에서 화면이 보이는 노트북
+    cause: 생성 그림의 소품 오류
+    fix: 그림 검수 목록으로 확인하고 부분 수정
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/SKILL.md
+    count: 1
+
+  - id: wrong-hand
+    problem: 왼팔 끝에 오른손 모양
+    cause: 손 방향 오류
+    fix: 화면 기준으로 쓴 편집 프롬프트 두 개를 동시에 돌려 고르고 그 영역만 합성
+    scope: general
+    level: guide
+    where: skills/art-animation/ai-character-consistency/references/prompts.md
+    count: 1
+
+  - id: brand-logo
+    problem: 실제 브랜드 로고가 그림에 들어감
+    cause: 생성 그림에 섞여 나옴
+    fix: 검수 항목에 넣고 지워서 수정
+    scope: general
+    level: checklist
+    where: skills/art-animation/ai-character-consistency/SKILL.md
+    count: 1
+
+  - id: blur-flicker
+    problem: 말하는 사람이 바뀔 때 얼굴 창 흐림이 늦게 켜지며 깜박임
+    cause: 얼굴 창의 조상에 opacity 애니메이션
+    fix: 시작 키트 엔진에 고친 구조(조상은 transform만, 페이드는 흐림 요소 자신이)가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_blur_flicker.py로 확인
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
+    count: 1
+
+  - id: background-audio
+    problem: 휴대폰에서 백그라운드로 가도 소리가 계속 남
+    cause: 숨겨진 페이지 처리 없음
+    fix: 시작 키트 엔진에 숨김·복귀 처리가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_background_audio.py로 확인
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
+    count: 1
+
+  - id: dev-menu-in-release
+    problem: 공개 게임에 제작 자료 메뉴(기획서·프롬프트)가 있음
+    cause: 개발용 화면을 그대로 둠
+    fix: 출시 전 화면과 그 화면만 쓰던 데이터를 함께 뺌
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1

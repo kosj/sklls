@@ -4,7 +4,7 @@ description: 브라우저(HTML5 캔버스)로 2D 리듬 게임을 만들거나 �
 metadata:
   category: game-dev
   tags: [rhythm-game, 리듬게임, html5, canvas, web-audio, beat-detection, 채보, 판정, juice, 타격감, playwright, mobile]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: https://github.com/kosj/gawibawi-beat
 ---
@@ -75,6 +75,19 @@ metadata:
 - 게이지 50%에서 시작, 전부 PERFECT면 곡의 40% 지점에서 가득, 70% 이상으로 끝나면 클리어.
 - 콤보 고지 10·25·50·75·100·150…, 피버 단계 10/25/50/100.
 
+## 관문
+
+앞 단계의 관문을 통과하기 전에는 다음 단계로 넘어가지 않는다.
+
+| 단계 | 통과 기준 | 확인 방법 |
+|---|---|---|
+| 3 채보 | 쉬움 첫 30초에 동시 노트와 빠른 전환이 없다 | `scripts/bake.mjs` 출력의 curve |
+| 4 게임 루프 | 모든 시간 계산이 오디오 시계 기준이고, 입력 지연 보정값과 자동 보정이 있다 | 코드에서 rAF 시간·Date 사용 찾기, 보정 판 자동 연주([references/testing.md](references/testing.md)) |
+| 7 화면 | 폰 세로·가로·데스크톱에서 모든 버튼이 화면 안에 있다 | Playwright 화면 크기 테스트 |
+| 8 성능 | CPU 4배 느리게에서 30fps 이상, 곡을 여러 개 넘겨도 메모리는 한 곡 분량 | Playwright 성능·메모리 테스트 |
+| 9 테스트 | 자동 연주로 연출과 결과 화면이 겹치지 않고 순서대로 나온다 | `?auto=1` + Playwright 스크린샷 |
+| 10 배포 | 쓴 라이브러리·글꼴·음원·이미지가 모두 목록에 있다 | `THIRD_PARTY_NOTICES.md`, `game-dev/itch-io-html5-release`의 관문 |
+
 ## 확인 목록
 
 - [ ] 모든 시간 계산이 오디오 시계 기준(rAF 시간·Date 금지)
@@ -94,3 +107,4 @@ metadata:
 - [references/performance-mobile.md](references/performance-mobile.md) — 렌더링·메모리·로딩 최적화, 모바일 화면
 - [references/audio-and-music.md](references/audio-and-music.md) — 오디오 엔진, 음악·효과음·음성 만들기(VARCO Sound 포함), 라이선스
 - [references/testing.md](references/testing.md) — 자동 연주 훅, Playwright 테스트 패턴, 성능 측정
+- `lessons.yaml` — 겪은 문제, 반영한 곳, 겪은 횟수. 새 작품을 시작할 때 먼저 훑고, 같은 문제를 다시 겪으면 횟수를 올린다

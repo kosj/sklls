@@ -2,6 +2,9 @@
 # - id: skills/<id>/ 폴더 이름과 같아야 합니다. 영문 소문자와 하이픈만 씁니다.
 # - keywords: AI가 작업 내용과 맞춰 볼 단어들. 한국어와 영어를 같이 적습니다.
 # - planned: 아직 올라오지 않았지만 자리를 잡아 둔 스킬 (이름: 메모)
+# - requires: 이 카테고리의 stable 스킬이 꼭 갖춰야 하는 것. 없으면 검사가 실패합니다.
+#     lessons = lessons.yaml (겪은 문제, 반영한 곳, 겪은 횟수)
+#     gates   = SKILL.md의 '## 관문' 표 (단계 | 통과 기준 | 확인 방법)
 # 이 파일을 고친 뒤에는 `python3 scripts/build_index.py`를 실행하세요.
 
 categories:
@@ -14,6 +17,7 @@ categories:
     name: 게임 개발
     description: 게임 기획, 엔진 작업, 비주얼 노벨, 레벨·밸런스 설계, 출시와 스토어 등록.
     keywords: [게임, game, 비주얼노벨, visual novel, unity, unreal, godot, itch.io, steam, 레벨, 밸런스]
+    requires: [lessons, gates]
 
   - id: media-audio-video
     name: 영상·오디오

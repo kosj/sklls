@@ -31,9 +31,11 @@
 ```
 categories.yaml              카테고리 정의 (직접 고침)
 catalog.json · INDEX.md      전체 목록 (자동 생성)
+LESSONS.md                   모든 스킬의 교훈 장부 모음 (자동 생성)
 skills/<category>/README.md  카테고리별 목록 (자동 생성)
 skills/<category>/<skill>/
-  SKILL.md                   스킬 본문
+  SKILL.md                   스킬 본문 (관문 표 포함)
+  lessons.yaml               교훈 장부 (겪은 문제, 반영한 곳, 겪은 횟수)
   references/ scripts/ assets/
 templates/SKILL.template.md  새 스킬 틀
 scripts/                     검사·생성·묶음 도구
@@ -51,7 +53,21 @@ git add -A && git commit -m "feat(art-animation): add live2d-workflow"
 
 GitHub Actions가 푸시할 때마다 형식을 검사하고, main에서 목록 파일이 최신이 아니면 자동으로 다시 만들어 커밋합니다.
 그래서 어느 세션·도구(GitHub 웹 편집 포함)에서 올려도 같은 규칙과 같은 목록이 유지됩니다.
-여러 세션이 함께 올릴 때의 규칙은 [AGENTS.md](AGENTS.md)의 4장에 있습니다.
+여러 세션이 함께 올릴 때의 규칙은 [AGENTS.md](AGENTS.md)의 5장에 있습니다.
+
+## 교훈이 다음 작품에 쓰이게 하는 장치
+
+지침 문장만으로는 같은 실수가 반복되므로, 교훈을 도구와 검사로 옮기도록 저장소가 강제합니다.
+
+- **교훈 장부 `lessons.yaml`:** 겪은 문제마다 반영한 단계(지침 → 확인 목록 → 자동 검사 → 구조)와 파일, 겪은 횟수를 적습니다.
+  두 번 겪은 교훈이 아직 지침·확인 목록이면 검사가 실패합니다.
+- **관문 표:** 스킬 본문의 `## 관문`에 단계별 통과 기준과 확인 방법을 적습니다.
+- **동봉 검사:** 본문에서 가리킨 스크립트·템플릿이 실제로 올라와 있는지 검사합니다.
+- **시작 전 점검표:** `python3 scripts/lessons.py premortem game-dev`
+- **전체 현황:** [LESSONS.md](LESSONS.md)
+
+게임 개발(`game-dev`) 카테고리는 관문 표와 교훈 장부가 필수입니다. 자세한 설명은
+[lessons-ledger.md](skills/meta/sklls-contributing/references/lessons-ledger.md)에 있습니다.
 
 ## Claude에서 쓰기
 

@@ -1,0 +1,15 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump web-rhythm-game <id>
+
+validated_on:
+  - "가위바위비트 (https://github.com/kosj/gawibawi-beat)"
+
+lessons:
+  - id: camera-downscale
+    problem: 인식이 느린 폰에서 카메라 프레임을 640 → 480px로 줄였더니 손 인식이 아예 안 됨
+    cause: 폰을 손에 들고 찍으면 손이 너무 작아지는데, 입력 품질을 낮추는 최적화를 실제 기기 확인 없이 넣음
+    fix: 입력 품질을 떨어뜨리는 최적화는 실제 기기에서 확인하기 전에는 넣지 않음
+    scope: general
+    level: guide
+    where: references/performance-mobile.md
+    count: 1

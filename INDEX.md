@@ -114,4 +114,4 @@ _아직 스킬이 없습니다._
 
 | 스킬 | 설명 | 태그 | 상태 |
 |---|---|---|---|
-| [sklls-contributing](skills/meta/sklls-contributing/SKILL.md) | kosj/sklls 저장소에 새 스킬을 추가·업로드하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. add a skill, absorb a site into a skill, reorganize categories. | skill-authoring, 스킬추가, 흡수, catalog, repository | stable |
+| [sklls-contributing](skills/meta/sklls-contributing/SKILL.md) | kosj/sklls 저장소에 새 스킬을 추가·업로드하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. 게임·작품을 만들며 얻은 교훈을 스킬에 반영(회고)하거나, 새 작품을 시작하기 전에 지난 교훈을 점검(사전 부검)할 때도 사용. add a skill, absorb a site into a skill, reorganize categories, lessons learned, retrospective, premortem, quality gates. | skill-authoring, 스킬추가, 흡수, catalog, repository, lessons, 교훈, 회고, 사전부검, 관문 | stable |

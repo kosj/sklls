@@ -52,7 +52,11 @@
         "web-rhythm-game",
         "web-visual-novel"
       ],
-      "planned": []
+      "planned": [],
+      "requires": [
+        "gates",
+        "lessons"
+      ]
     },
     {
       "id": "media-audio-video",
@@ -356,10 +360,11 @@
         "visual-novel"
       ],
       "status": "stable",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "source": "https://itch.io/docs/creators/html5",
       "path": "skills/game-dev/itch-io-html5-release",
-      "skill_md": "skills/game-dev/itch-io-html5-release/SKILL.md"
+      "skill_md": "skills/game-dev/itch-io-html5-release/SKILL.md",
+      "lessons": "skills/game-dev/itch-io-html5-release/lessons.yaml"
     },
     {
       "name": "web-rhythm-game",
@@ -380,10 +385,11 @@
         "mobile"
       ],
       "status": "stable",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/kosj/gawibawi-beat",
       "path": "skills/game-dev/web-rhythm-game",
-      "skill_md": "skills/game-dev/web-rhythm-game/SKILL.md"
+      "skill_md": "skills/game-dev/web-rhythm-game/SKILL.md",
+      "lessons": "skills/game-dev/web-rhythm-game/lessons.yaml"
     },
     {
       "name": "web-visual-novel",
@@ -402,24 +408,30 @@
         "github-pages"
       ],
       "status": "stable",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "source": "https://github.com/kosj/novel-farther (완성작, 엔진 원본)",
       "path": "skills/game-dev/web-visual-novel",
-      "skill_md": "skills/game-dev/web-visual-novel/SKILL.md"
+      "skill_md": "skills/game-dev/web-visual-novel/SKILL.md",
+      "lessons": "skills/game-dev/web-visual-novel/lessons.yaml"
     },
     {
       "name": "sklls-contributing",
       "category": "meta",
-      "description": "kosj/sklls 저장소에 새 스킬을 추가·업로드하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. add a skill, absorb a site into a skill, reorganize categories.",
+      "description": "kosj/sklls 저장소에 새 스킬을 추가·업로드하거나, 웹사이트·문서 내용을 스킬로 흡수하거나, 기존 스킬을 고치고 카테고리를 정리할 때 사용. 게임·작품을 만들며 얻은 교훈을 스킬에 반영(회고)하거나, 새 작품을 시작하기 전에 지난 교훈을 점검(사전 부검)할 때도 사용. add a skill, absorb a site into a skill, reorganize categories, lessons learned, retrospective, premortem, quality gates.",
       "tags": [
         "skill-authoring",
         "스킬추가",
         "흡수",
         "catalog",
-        "repository"
+        "repository",
+        "lessons",
+        "교훈",
+        "회고",
+        "사전부검",
+        "관문"
       ],
       "status": "stable",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "",
       "path": "skills/meta/sklls-contributing",
       "skill_md": "skills/meta/sklls-contributing/SKILL.md"

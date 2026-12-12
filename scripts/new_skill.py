@@ -24,7 +24,8 @@ def main() -> int:
         print(__doc__)
         return 2
     category, name, description = sys.argv[1], sys.argv[2], sys.argv[3].strip()
-    cats = [c["id"] for c in yaml.safe_load((ROOT / "categories.yaml").read_text(encoding="utf-8"))["categories"]]
+    cat_docs = yaml.safe_load((ROOT / "categories.yaml").read_text(encoding="utf-8"))["categories"]
+    cats = [c["id"] for c in cat_docs]
     if category not in cats:
         print(f"없는 카테고리입니다: {category}\n가능한 값: {', '.join(cats)}")
         return 1
@@ -53,6 +54,13 @@ def main() -> int:
     (target / "SKILL.md").write_text(text, encoding="utf-8")
     (target / "references" / ".gitkeep").write_text("", encoding="utf-8")
     print(f"만들었습니다: {target.relative_to(ROOT)}/SKILL.md")
+    requires = next(c.get("requires") or [] for c in cat_docs if c["id"] == category)
+    if "lessons" in requires:
+        ledger = (ROOT / "templates" / "lessons.template.yaml").read_text(encoding="utf-8")
+        (target / "lessons.yaml").write_text(ledger, encoding="utf-8")
+        print(f"만들었습니다: {target.relative_to(ROOT)}/lessons.yaml (겪은 문제를 적는 곳)")
+    if requires:
+        print(f"이 카테고리는 status를 stable로 바꿀 때 {', '.join(requires)} 검사를 통과해야 합니다.")
     return subprocess.call([sys.executable, str(ROOT / "scripts" / "build_index.py")])
 
 
