@@ -190,6 +190,7 @@
       ],
       "path": "skills/web-frontend",
       "skills": [
+        "web-game-mobile-polish",
         "webcam-hand-gesture"
       ],
       "planned": []
@@ -349,6 +350,30 @@
       "source": "",
       "path": "skills/meta/sklls-contributing",
       "skill_md": "skills/meta/sklls-contributing/SKILL.md"
+    },
+    {
+      "name": "web-game-mobile-polish",
+      "category": "web-frontend",
+      "description": "브라우저 게임·비주얼 노벨·인터랙티브 페이지를 휴대폰에서 다듬을 때 사용. 앱 전환이나 화면 잠금 뒤에도 소리가 계속 남(background audio, visibilitychange, pagehide), 첫 터치 전에 소리가 안 남(autoplay unlock), backdrop-filter 유리 흐림이 애니메이션 중 깜박임(blur flicker), iframe·사생활 모드에서 저장 오류가 날 때.",
+      "tags": [
+        "mobile",
+        "audio",
+        "web-audio",
+        "visibilitychange",
+        "pagehide",
+        "autoplay",
+        "backdrop-filter",
+        "blur",
+        "flicker",
+        "playwright",
+        "game",
+        "visual-novel"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "https://github.com/kosj/novel-farther (tools/build/tpl2.html의 goAway·comeBack, 얼굴 창 흐림 수정)",
+      "path": "skills/web-frontend/web-game-mobile-polish",
+      "skill_md": "skills/web-frontend/web-game-mobile-polish/SKILL.md"
     },
     {
       "name": "webcam-hand-gesture",

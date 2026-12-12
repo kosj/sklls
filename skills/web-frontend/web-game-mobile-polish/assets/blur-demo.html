@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>backdrop-filter 깜박임 예제</title>
+<!--
+  ?mode=bad  : 흐림 창을 감싼 부모를 opacity로 페이드 → 페이드 동안 흐림이 꺼짐 (깜박임)
+  ?mode=good : 부모는 transform만 움직이고, 페이드는 흐림 창 자신의 opacity로 → 흐림 유지
+  pop() 을 부르면 창이 다시 튀어 오릅니다.
+-->
+<style>
+  html,body{margin:0;height:100%}
+  body{background:repeating-linear-gradient(45deg,#1d2742 0 3px,#f4b740 3px 6px)}
+  .wrap{position:absolute;left:60px;top:60px}
+  .glass{width:240px;height:240px;border-radius:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(255,255,255,.18)}
+  /* 나쁜 예: 조상에 opacity 애니메이션 */
+  .bad .wrap.pop{animation:fadeAncestor .6s ease-out}
+  @keyframes fadeAncestor{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+  /* 좋은 예: 조상은 transform만, 페이드는 흐림 요소 자신 */
+  .good .wrap.pop{animation:popOnly .6s ease-out}
+  .good .wrap.pop .glass{animation:fadeSelf .6s ease-out}
+  @keyframes popOnly{from{transform:scale(.85)}to{transform:none}}
+  @keyframes fadeSelf{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"><div class="glass" id="glass"></div></div>
+<script>
+document.body.className = new URLSearchParams(location.search).get('mode') === 'good' ? 'good' : 'bad';
+function pop(){ const w = document.getElementById('wrap'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
+</script>
+</body>
+</html>

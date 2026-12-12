@@ -3,7 +3,7 @@
 > 이 파일은 `scripts/build_index.py`가 만듭니다. 직접 고치지 마세요.
 > AI는 기계용 목록인 [`catalog.json`](catalog.json)을 먼저 읽는 편이 빠릅니다.
 
-전체 스킬 4개 · 카테고리 12개
+전체 스킬 5개 · 카테고리 12개
 
 | 카테고리 | 설명 | 스킬 수 |
 |---|---|---|
@@ -14,7 +14,7 @@
 | [문서·오피스](#documents-office) `documents-office` | 보고서, 제안서, 스프레드시트, 슬라이드, PDF 같은 문서 산출물. | 0 |
 | [데이터·분석](#data-analysis) `data-analysis` | 데이터 수집과 정리, 통계, 시각화, 대시보드, 분석 리포트. | 0 |
 | [개발·코딩](#dev-coding) `dev-coding` | 코드 작성, 리뷰, 테스트, 디버깅, 배포, 저장소 관리. | 0 |
-| [웹·디자인](#web-frontend) `web-frontend` | 웹사이트와 랜딩 페이지, UI/UX, 디자인 시스템, 프런트엔드 구현. | 1 |
+| [웹·디자인](#web-frontend) `web-frontend` | 웹사이트와 랜딩 페이지, UI/UX, 디자인 시스템, 프런트엔드 구현. | 2 |
 | [자동화·워크플로](#automation-workflow) `automation-workflow` | 반복 업무 자동화, 앱 연동, 예약 작업, 에이전트 파이프라인. | 0 |
 | [리서치·학습](#research-learning) `research-learning` | 자료 조사, 요약, 비교 분석, 학습 노트와 퀴즈. | 0 |
 | [비즈니스·운영](#business-ops) `business-ops` | 사업 기획, 마케팅, 영업, 고객 응대, 일정·프로젝트 관리. | 0 |
@@ -81,6 +81,7 @@ _아직 스킬이 없습니다._
 
 | 스킬 | 설명 | 태그 | 상태 |
 |---|---|---|---|
+| [web-game-mobile-polish](skills/web-frontend/web-game-mobile-polish/SKILL.md) | 브라우저 게임·비주얼 노벨·인터랙티브 페이지를 휴대폰에서 다듬을 때 사용. 앱 전환이나 화면 잠금 뒤에도 소리가 계속 남(background audio, visibilitychange, pagehide), 첫 터치 전에 소리가 안 남(autoplay unlock), backdrop-filter 유리 흐림이 애니메이션 중 깜박임(blur flicker), iframe·사생활 모드에서 저장 오류가 날 때. | mobile, audio, web-audio, visibilitychange, pagehide, autoplay, backdrop-filter, blur, flicker, playwright, game, visual-novel | stable |
 | [webcam-hand-gesture](skills/web-frontend/webcam-hand-gesture/SKILL.md) | 웹페이지·웹 게임에 웹캠 손동작 인식(가위바위보, 손가락 펴짐, 손 위치)을 넣거나, 손 인식이 안 되거나 느리거나 타이밍이 안 맞을 때 사용. MediaPipe Hand Landmarker를 웹 워커로 돌리고 GPU 이상 시 CPU로 바꾸며, 21개 관절로 동작을 분류하고 바뀐 순간을 프레임 사이로 보간한다. webcam hand tracking, gesture recognition, mediapipe hands, rock paper scissors, motion input, gesture.live style. | mediapipe, hand-tracking, 손인식, 제스처, webcam, 웹캠, gesture, web-worker, wasm, game-input, 카메라 | stable |
 
 <a id="automation-workflow"></a>
