@@ -3,11 +3,11 @@
 > 이 파일은 `scripts/build_index.py`가 만듭니다. 직접 고치지 마세요.
 > AI는 기계용 목록인 [`catalog.json`](catalog.json)을 먼저 읽는 편이 빠릅니다.
 
-전체 스킬 5개 · 카테고리 12개
+전체 스킬 6개 · 카테고리 12개
 
 | 카테고리 | 설명 | 스킬 수 |
 |---|---|---|
-| [아트·애니메이션](#art-animation) `art-animation` | 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름. | 0 |
+| [아트·애니메이션](#art-animation) `art-animation` | 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름. | 1 |
 | [게임 개발](#game-dev) `game-dev` | 게임 기획, 엔진 작업, 비주얼 노벨, 레벨·밸런스 설계, 출시와 스토어 등록. | 2 |
 | [영상·오디오](#media-audio-video) `media-audio-video` | 영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일. | 0 |
 | [글쓰기·콘텐츠](#writing-content) `writing-content` | 블로그와 SNS 글, 대본, 카피, 번역, 교정, 브랜드 말투. | 0 |
@@ -25,7 +25,9 @@
 
 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름.
 
-_아직 스킬이 없습니다._
+| 스킬 | 설명 | 태그 | 상태 |
+|---|---|---|---|
+| [ai-character-consistency](skills/art-animation/ai-character-consistency/SKILL.md) | AI 이미지 생성·편집(VARCO, gpt-image 등)으로 여러 장면에 같은 인물을 그릴 때 사용. 캐릭터 시트, 장면마다 얼굴이 달라짐, 시간이 흐르며 나이 들어 보이게(나이 이어짐, aging), 한 군데만 고치는 부분 수정과 원본 합성(inpaint, composite), 수십 장 일괄 편집, 손·소품·글자 오류 검수, 수정 전후 비교표. | ai-image, character-sheet, consistency, aging, partial-edit, composite, varco, gpt-image, review, visual-novel, opencv | stable |
 
 예정: `live2d-workflow` (https://live2d-workflow.pages.dev/ 내용을 흡수할 예정 (사이트 접근 허용 후))
 

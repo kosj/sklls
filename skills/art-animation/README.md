@@ -8,7 +8,9 @@
 
 ## 스킬
 
-_아직 스킬이 없습니다._
+| 스킬 | 설명 | 태그 | 상태 |
+|---|---|---|---|
+| [ai-character-consistency](ai-character-consistency/SKILL.md) | AI 이미지 생성·편집(VARCO, gpt-image 등)으로 여러 장면에 같은 인물을 그릴 때 사용. 캐릭터 시트, 장면마다 얼굴이 달라짐, 시간이 흐르며 나이 들어 보이게(나이 이어짐, aging), 한 군데만 고치는 부분 수정과 원본 합성(inpaint, composite), 수십 장 일괄 편집, 손·소품·글자 오류 검수, 수정 전후 비교표. | ai-image, character-sheet, consistency, aging, partial-edit, composite, varco, gpt-image, review, visual-novel, opencv | stable |
 
 ## 예정
 

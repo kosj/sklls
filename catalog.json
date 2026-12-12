@@ -23,7 +23,9 @@
         "vtuber"
       ],
       "path": "skills/art-animation",
-      "skills": [],
+      "skills": [
+        "ai-character-consistency"
+      ],
       "planned": [
         "live2d-workflow"
       ]
@@ -283,6 +285,29 @@
     }
   ],
   "skills": [
+    {
+      "name": "ai-character-consistency",
+      "category": "art-animation",
+      "description": "AI 이미지 생성·편집(VARCO, gpt-image 등)으로 여러 장면에 같은 인물을 그릴 때 사용. 캐릭터 시트, 장면마다 얼굴이 달라짐, 시간이 흐르며 나이 들어 보이게(나이 이어짐, aging), 한 군데만 고치는 부분 수정과 원본 합성(inpaint, composite), 수십 장 일괄 편집, 손·소품·글자 오류 검수, 수정 전후 비교표.",
+      "tags": [
+        "ai-image",
+        "character-sheet",
+        "consistency",
+        "aging",
+        "partial-edit",
+        "composite",
+        "varco",
+        "gpt-image",
+        "review",
+        "visual-novel",
+        "opencv"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "https://github.com/kosj/novel-farther (장면 그림 129장, 컷 115장, 표정 14세트 × 16종을 만들고 고친 과정)",
+      "path": "skills/art-animation/ai-character-consistency",
+      "skill_md": "skills/art-animation/ai-character-consistency/SKILL.md"
+    },
     {
       "name": "itch-io-html5-release",
       "category": "game-dev",
