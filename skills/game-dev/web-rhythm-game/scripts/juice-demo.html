@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>juice.js demo</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0720;overflow:hidden;font-family:sans-serif}
+  canvas{display:block;width:100%;height:100%}
+  #ui{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  button{font:14px sans-serif;padding:6px 10px;border-radius:8px;border:0;background:#2a1a5c;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <button data-a="perfect">PERFECT</button><button data-a="great">GREAT</button><button data-a="miss">MISS</button>
+  <button data-a="mile">50 COMBO</button><button data-a="streak">25 PERFECT</button><button data-a="break">COMBO BREAK</button>
+  <button data-a="ap">ALL PERFECT</button>
+</div>
+<script type="module">
+// 로컬 서버로 여세요(모듈은 file://에서 안 됨): python3 -m http.server → http://localhost:8000/juice-demo.html
+import { Juice } from './juice.js';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const fx = new Juice(ctx, { unit: 40, onArrive: () => { punch = 1; } });
+let W = 0, H = 0, DPR = 1, score = 0, combo = 0, punch = 0;
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; fx.resize(W, H); }
+addEventListener('resize', resize); resize();
+const lanes = () => [{ x: W * 0.35, y: H * 0.72, w: 120 }, { x: W * 0.65, y: H * 0.72, w: 120 }];
+const act = {
+  perfect() { const l = lanes()[Math.random() < 0.5 ? 0 : 1]; combo++; fx.hit(l.x, l.y, '#35e0ff', 'perfect', { combo, laneW: l.w }); fx.text(l.x, l.y - 80, 'PERFECT', '#fff', { size: 1.25, shine: true, sub: combo >= 3 ? '×' + combo : '', chain: combo }); fx.flyScore(l.x, l.y - 120, '+5,128', '#ffe27a', { x: W - 80, y: 30 }, true); score += 5128; },
+  great() { const l = lanes()[0]; combo++; fx.hit(l.x, l.y, '#5dffa9', 'great', { combo, laneW: l.w }); fx.text(l.x, l.y - 80, 'GREAT', '#5dffa9'); },
+  miss() { combo = 0; fx.miss(); },
+  mile() { fx.milestone(W / 2, H * 0.34, 50); },
+  streak() { fx.streak(25, lanes()); },
+  break() { fx.comboBreak(W / 2, H * 0.34, 37); combo = 0; },
+  ap() { fx.finale('allperfect'); },
+};
+document.querySelectorAll('button').forEach((b) => b.onclick = () => act[b.dataset.a]());
+window.__act = act;
+let last = performance.now();
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  fx.begin(dt);
+  ctx.fillStyle = '#140c34'; ctx.fillRect(-20, -20, W + 40, H + 40);
+  for (const l of lanes()) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(l.x, l.y, 40, 0, 7); ctx.stroke(); }
+  fx.draw(dt, ts / 1000);
+  fx.end();
+  ctx.font = `${28 * (1 + 0.22 * punch)}px sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = punch > 0.3 ? '#ffe27a' : '#fff';
+  ctx.fillText(score.toLocaleString(), W - 12, 40); punch = Math.max(0, punch - dt * 5);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
