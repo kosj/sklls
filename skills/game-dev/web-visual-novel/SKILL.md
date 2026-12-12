@@ -1,0 +1,127 @@
+---
+name: web-visual-novel
+description: 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀티 엔딩 스토리 게임)을 기획부터 출시까지 만들거나 고칠 때 사용. 대본 문법과 변환, 단일 HTML 엔진, 한·영·일 번역과 줄 번호 다시 연결, AI 장면·표정 그림, 배경음·효과음, 처음부터 엔딩까지 자동 플레이 테스트, 장면 순서 대조표, GitHub Pages·itch.io 출시.
+metadata:
+  category: game-dev
+  tags: [visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages]
+  version: 1.0.0
+  status: stable
+  source: "https://github.com/kosj/novel-farther (완성작), https://github.com/kosj/game-skills/tree/main/genres/visual-novel (엔진·빌드 도구 전체)"
+---
+
+# 웹 비주얼 노벨 만들기
+
+'우리 아빠'(17장, 선택지 72개, 엔딩 4개, 장면 129장 + 컷 115장, 표정 14세트 × 16종, 한·영·일)를 만들고 출시하며 검증한 절차다.
+대본 한 벌로 웹 게임, 3개 국어, 그림, 소리, 자동 테스트, itch.io 출시까지 이어진다.
+
+```
+대본(작가) ─ 변환·검사 ─ 번역 ┐
+캐릭터 시트 ─ 장면·컷 ─ 검수 ├─ 빌드(index.html 하나) ─ 자동 플레이 ─ GitHub Pages · itch.io
+소리 목록 ─ 음악·효과음      ┘
+```
+
+## 언제 쓰나
+
+- 새 웹 비주얼 노벨을 시작한다.
+- 진행 중인 작품의 대본·그림·번역·엔진을 고친다.
+- 출시 전 점검, 출시 후 수정 빌드를 올린다.
+
+## 준비물
+
+- 엔진·빌드 도구: `kosj/game-skills`의 `genres/visual-novel/tools/`(엔진 템플릿 `tpl2.html`, 변환기 `conv2.py`, 빌드 `build2.py`, 번역 도구, 예제 대본). 새 게임 저장소에 `tools/`로 복사하고, 그 폴더 `README.md`의 '새 작품에 쓸 때 바꿀 곳'을 고친다.
+- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/scene_sheet.py`(장면 순서 대조표)
+- 그림: 원본 + 레퍼런스를 받는 이미지 편집 도구(VARCO 등). 절차는 `art-animation/ai-character-consistency`
+- 소리: ElevenLabs 등. `references/sound.md`
+- 출시: `game-dev/itch-io-html5-release`, 모바일 다듬기: `web-frontend/web-game-mobile-polish`
+
+```bash
+pip install pillow numpy opencv-python-headless playwright pillow-avif-plugin && playwright install chromium
+```
+
+## 작업 원칙
+
+- 사용자 언어로 답한다.
+- 이야기와 연출 판단은 작가 몫이다. Claude는 엔진, 변환, 번역, 그림 생성·수정, 테스트, 출시 준비를 맡는다.
+- 그림을 고치면 항상 수정 전후 비교 이미지를 보여 준다.
+- 공개(Publish), 결제, 커밋·푸시는 사용자가 요청했을 때만 한다. 같은 흐름으로 요청받은 수정은 빌드·배포까지 이어서 한다.
+- 순서: 결정 → 대본 1장으로 엔진 검증 → 그림 → 번역 → 테스트 → 출시. 그림은 늦게 고칠수록 비싸다.
+
+## 작업 순서
+
+### 1. 먼저 정할 것
+
+1. 화풍 하나, 해상도 1280×720(16:9).
+2. 인물 × 나이대 캐릭터 시트(`jw30`, `sy7` …)와 고유 소품. 시간이 흐르는 이야기면 나이대마다 모습을 하나로 정하고 상대역과 어울리는지 시험한다(`art-animation/ai-character-consistency` 1~2번).
+3. 점수 축 하나(예: 자존감)와 엔딩을 가를 플래그, 엔딩 조건.
+4. 지원 언어와 이름 표기.
+
+### 2. 대본
+
+`references/script-grammar.md`의 문법으로 장마다 파일 하나를 쓴다. 모든 대사에 표정 키를 적고, 대사 10~15줄마다 컷이나 표정 변형으로 화면을 바꾼다.
+1장을 먼저 써서 변환 → 브라우저 실행까지 확인한 뒤 나머지를 쓴다.
+
+### 3. 엔진과 빌드
+
+- 엔진은 `index.html` 한 파일이다. 넣을 기능, 연출, 그림 불러오기, 테스트용 전역은 `references/engine.md`.
+- 빌드 순서와 번역 다시 연결은 `references/build-i18n.md`. 빌드 뒤 `git status`로 의도한 파일만 바뀌었는지 본다.
+- 휴대폰에서 백그라운드 소리, 유리 흐림 깜박임, 저장 오류는 `web-frontend/web-game-mobile-polish`를 따른다.
+- 공개 빌드에는 제작 노트·프롬프트 화면과 그 데이터를 넣지 않는다.
+
+### 4. 그림
+
+`art-animation/ai-character-consistency`를 따른다. 비주얼 노벨에서 더 할 일:
+
+- 장소마다 기준 장면 한 장, 대사에 맞춘 컷(`bg_장면_컷.jpg`)은 기준 장면을 원본으로 만든다.
+- 표정 얼굴은 인물 × 나이대마다 16종, 배경을 지운 투명 WebP(예: 300×336)로 만든다. 장면 속 모습을 바꾸면 그 나이대 얼굴 세트도 같은 시트로 다시 만든다.
+- 엔딩 사진(앨범)은 `images/photo/`.
+- 나이 이어짐 확인: 빌드 뒤 장면 순서 대조표를 만들어 그 장의 캐릭터 시트와 나란히 본다. 얼굴 세트가 바뀌는 장(엔진 `FACE` 표의 경계)으로 범위를 나눈다.
+  ```bash
+  python3 scripts/scene_sheet.py --game 게임폴더 --script tools/build/S.gen.js --from 5 --to 9 --out /tmp/sheets
+  ```
+- 그림 내용만 바꿨으면 빌드는 필요 없다. 형식을 바꿨으면(AVIF ↔ JPG) 옛 파일을 지우고 빌드한다.
+
+### 5. 소리
+
+`references/sound.md`. 배경음 8곡, 효과음 8종, 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
+
+### 6. 번역
+
+`references/build-i18n.md`의 다국어 절차. 말투표 → 이름 고정 → 장 단위 번역과 검사 → 화면 문구 표.
+
+### 7. 테스트
+
+```bash
+python3 scripts/playtest.py --url file:///게임폴더/index.html                    # first second low high B C
+python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick 'D=c.findIndex(o=>(o.f||[]).some(x=>x[0]==="love"))' D
+```
+
+- 엔진이 `references/engine.md` '테스트용 전역'을 내놓아야 한다.
+- 전략마다 의도한 엔딩에 도착하고 `errors`, `missing_files`, `broken_scene_images`가 비어야 한다. 엔딩 노림 전략 `B`, `C`는 예제 작품 기준이니 새 작품은 `--pick`으로 만든다.
+- 화면은 390×844, 움직임 줄이기로 돈다. 빠르게 넘길 때 취소된 미리 받기(ERR_ABORTED)는 빠진 파일로 세지 않는다. 선택지는 찾기와 누르기를 한 번의 `evaluate`로 한다.
+- 엔딩은 해시가 바뀌지 않는 겹친 화면이라, 캡처할 때 따로 열어 찍는다.
+- 자동 테스트는 그림이 말이 되는지 모른다. 장면 대조표를 그림 검수 목록으로 훑는다.
+
+### 8. 출시와 수정 배포
+
+- 웹: 게임 저장소를 GitHub Pages로 그대로 올린다. 커밋 메시지에는 무엇을 왜 바꿨는지 적는다.
+- itch.io: `game-dev/itch-io-html5-release`. 화면 크기가 고정이면 Embed in page 1280×720(그 스킬의 `assets/example-page-visual-novel.md`). 고친 빌드는 zip을 새로 묶고 `zip_check.py diff`로 폴더와 같은지 본 뒤 올린다.
+- 같은 게임 폴더를 두 곳(저장소, itch용 폴더)에 두고 있다면 바뀐 파일을 양쪽에 똑같이 넣고, zip이 폴더와 같은지 확인한다.
+
+## 확인 목록
+
+- [ ] 모든 엔딩에 자동 플레이로 도착, 오류·빠진 파일 0
+- [ ] 세 언어로 각각 한 장씩 직접 플레이, 언어를 바꿔도 보던 자리 유지
+- [ ] 휴대폰 세로 화면, 전체 화면, itch.io iframe에서 실행
+- [ ] 휴대폰에서 홈 버튼·화면 잠금 때 소리가 멈추고 돌아오면 이어짐
+- [ ] 저장 후 새로고침해서 이어하기
+- [ ] 장면 순서 대조표로 인물 나이·옷·소품이 이어짐
+- [ ] 크레딧과 스토어 페이지에 AI 사용과 도구 이름 표기
+- [ ] 공개 빌드에 제작 자료·프롬프트가 없음
+
+## 참고 자료
+
+- `references/script-grammar.md` — 대본 문법, 표정 키, 점수·플래그, 컷 나누기, 변환 오류
+- `references/engine.md` — 폴더 구조, 기능, 연출, 그림 불러오기, 테스트용 전역
+- `references/build-i18n.md` — 빌드 순서, 번역 다시 연결, 다국어 규칙
+- `references/sound.md` — 소리 목록, 라이선스
+- `references/lessons.md` — 겪은 문제와 해결, 다음 프로젝트 체크리스트
