@@ -9,8 +9,6 @@ categories:
     name: 아트·애니메이션
     description: 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름.
     keywords: [live2d, 리깅, rigging, 일러스트, illustration, 캐릭터, character, 애니메이션, animation, 3d, 모델링, psd, vtuber]
-    planned:
-      live2d-workflow: "https://live2d-workflow.pages.dev/ 내용을 흡수할 예정 (사이트 접근 허용 후)"
 
   - id: game-dev
     name: 게임 개발

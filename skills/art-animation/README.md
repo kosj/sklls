@@ -11,7 +11,4 @@
 | 스킬 | 설명 | 태그 | 상태 |
 |---|---|---|---|
 | [ai-character-consistency](ai-character-consistency/SKILL.md) | AI 이미지 생성·편집(VARCO, gpt-image 등)으로 여러 장면에 같은 인물을 그릴 때 사용. 캐릭터 시트, 장면마다 얼굴이 달라짐, 시간이 흐르며 나이 들어 보이게(나이 이어짐, aging), 한 군데만 고치는 부분 수정과 원본 합성(inpaint, composite), 수십 장 일괄 편집, 손·소품·글자 오류 검수, 수정 전후 비교표. | ai-image, character-sheet, consistency, aging, partial-edit, composite, varco, gpt-image, review, visual-novel, opencv | stable |
-
-## 예정
-
-- `live2d-workflow`: https://live2d-workflow.pages.dev/ 내용을 흡수할 예정 (사이트 접근 허용 후)
+| [live2d-workflow](live2d-workflow/SKILL.md) | 일러스트 한 장을 움직이는 Live2D 스타일 캐릭터로 만들 때 사용. Live2D Forge(live2d-forge CLI)로 파츠 분리, 레이어 PSD, 가려진 부분 채우기, 자동 리깅과 머리카락·팔 물리, 립싱크, 품질 검사, .k2d 출력, WebGPU 웹 플레이어 임베드까지. live2d, auto rig, psd layer split, vtuber avatar, single image to live2d. | live2d, live2d-forge, rigging, auto-rig, psd, layer-decomposition, k2d, webgpu, lip-sync, face-tracking, vtuber, nano-banana, see-through, gemini | stable |
