@@ -124,7 +124,7 @@ lessons:
     scope: general
     level: check
     where: scripts/kit_check.py
-    count: 2
+    count: 3
 
   - id: cover-title-language
     problem: 기본 언어가 영어인 페이지에 한국어 제목이 크게 들어간 표지

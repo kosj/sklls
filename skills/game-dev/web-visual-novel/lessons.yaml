@@ -176,3 +176,12 @@ lessons:
     level: structure
     where: scripts/store_shots.py
     count: 1
+
+  - id: store-shots-engine-format
+    problem: "출시 스크린샷 도구가 '우리 아빠'·시작 키트 엔진에서 대사를 하나도 찾지 못하고, 긴 대사는 반쯤 찍힌 채 찍힘"
+    cause: "도구가 다른 엔진('빛 없는 자')의 cur().x 형식만 읽었고, 글자가 다 찍혔는지 확인하지 않음"
+    fix: "store_shots.py가 배열 대사·{q,c} 선택지·{x,o} 형식을 모두 읽고, #text 글자가 다 찍힐 때까지 기다림. 타이틀(--title)과 선택지 화면도 찍음"
+    scope: general
+    level: structure
+    where: scripts/store_shots.py
+    count: 1
