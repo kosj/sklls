@@ -3,6 +3,7 @@
 
 validated_on:
   - "빛 없는 자(The Lightless) 체험판 — 6인 스탠딩 1152x1536, 회색 배경"
+  - "우리 아빠(https://github.com/kosj/novel-farther) — 대사창 얼굴 14세트 x 16표정 300x336, 위아래 밝기가 다른 회색 배경"
 
 lessons:
   - id: background-left-on-sprite
@@ -12,7 +13,7 @@ lessons:
     scope: general
     level: check
     where: scripts/gap_check.py
-    count: 2
+    count: 3
 
   - id: pocket-removal-punched-silver
     problem: 갇힌 배경을 지우다 은발과 은색 장갑에 구멍이 남
@@ -30,4 +31,40 @@ lessons:
     scope: general
     level: check
     where: scripts/gap_check.py
+    count: 1
+
+  - id: gradient-background-unseeded
+    problem: "작은 얼굴 그림 아래 구석에 회색 바탕 덩어리가 남음 ('우리 아빠' 대사창 얼굴)"
+    cause: "바탕 회색이 위아래로 밝기가 달라(156→182) 테두리 중간값 한 색으로는 아래쪽 바탕을 바탕으로 찾지 못함"
+    fix: "위쪽·좌우 테두리 회색으로 2차식 배경판을 맞춰 고르게 편 뒤 따고 색을 되돌림"
+    scope: general
+    level: structure
+    where: scripts/portrait_matte.py
+    count: 1
+
+  - id: frame-cut-gray-clothing-erased
+    problem: "아래가 틀에 잘린 회색 셔츠가 테두리부터 지워져 구멍이 남"
+    cause: "matte.py가 테두리에 닿은 바탕색 비슷한 곳을 바탕으로 번지게 함"
+    fix: "지워졌는데 모델이 캐릭터(0.6 이상)라 하고 그림 테두리에 닿는 덩어리를 통째로 되살림"
+    scope: general
+    level: structure
+    where: scripts/portrait_matte.py
+    count: 1
+
+  - id: face-box-pockets-kept
+    problem: "귀와 목 사이, 곱슬머리 사이에 회색 바탕 조각이 남음 (첫 일괄 결과를 확대해 보고 찾음)"
+    cause: "작은 그림에서는 얼굴 상자가 귀·목·옆머리까지 덮고, 상자 안에서는 matte.py가 작은 틈을 지우지 않음"
+    fix: "모델이 확실히 바탕(0.15 미만)이고 색이 바탕과 같거나 바탕보다 밝은 회색인 곳을 지움"
+    scope: general
+    level: structure
+    where: scripts/portrait_matte.py
+    count: 1
+
+  - id: rematte-needs-originals
+    problem: "이미 딴 스프라이트에서 회색 띠만 지우려 했으나 효과가 없음"
+    cause: "띠가 반투명 가장자리가 아니라 불투명하게 남은 바탕이라 색 보정으로는 지울 수 없음"
+    fix: "따기 전 원본을 git 기록(투명 처리 커밋의 부모)이나 표정 시트에서 꺼내 다시 땀"
+    scope: general
+    level: guide
+    where: SKILL.md
     count: 1

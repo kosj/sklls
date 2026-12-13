@@ -1,10 +1,10 @@
 ---
 name: anime-sprite-matting
-description: 회색·단색 배경 위에 그린 애니풍 캐릭터 스탠딩(AI 생성 등)을 게임용 투명 스프라이트로 만들거나, 스프라이트 가장자리에 흰 테·회색 띠가 보이거나, 팔과 몸통 사이·머리카락 끝 사이·턱과 머리카락 사이에 원래 배경이 남았을 때 사용. 배경 지우기, 누끼, 투명 처리, background removal, alpha matting, halo, fringe, character sprite cutout, anime segmentation, isnetis.
+description: 회색·단색 배경 위에 그린 애니풍 캐릭터 스탠딩이나 대사창 얼굴 그림(AI 생성 등)을 게임용 투명 스프라이트로 만들거나, 스프라이트 가장자리에 흰 테·회색 띠가 보이거나, 팔과 몸통 사이·머리카락 끝 사이·턱과 머리카락 사이에 원래 배경이 남았을 때, 이미 딴 얼굴 스프라이트를 한꺼번에 다시 딸 때 사용. 배경 지우기, 누끼, 투명 처리, 얼굴 창, 프로필 이미지, background removal, alpha matting, halo, fringe, portrait, character sprite cutout, anime segmentation, isnetis.
 metadata:
   category: art-animation
   tags: [matting, 누끼, 배경제거, 투명, sprite, 스프라이트, halo, anime-seg, onnx, visual-novel, character]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: "https://huggingface.co/skytnt/anime-seg (분할 모델, Apache-2.0)"
 ---
@@ -33,7 +33,8 @@ curl -L -o isnetis.onnx https://huggingface.co/skytnt/anime-seg/resolve/main/isn
 ```
 
 - 원본: 단색(또는 완만한 그라데이션) 바탕 위의 전신·상반신 그림. 테두리 6px이 모두 바탕이어야 한다(바탕색을 테두리에서 잰다).
-- 이 스킬의 `scripts/`: `animeseg.py`(캐릭터 마스크), `matte.py`(배경 지우기), `gap_check.py`(남은 배경 검사), `edge_sheet.py`(전후 비교)
+- 이 스킬의 `scripts/`: `animeseg.py`(캐릭터 마스크), `matte.py`(배경 지우기), `gap_check.py`(남은 배경 검사), `edge_sheet.py`(전후 비교),
+  `portrait_matte.py`(작은 얼굴·상반신 그림을 한꺼번에 따기; 아래 '대사창 얼굴' 절)
 
 ## 작업 순서
 
@@ -53,6 +54,27 @@ curl -L -o isnetis.onnx https://huggingface.co/skytnt/anime-seg/resolve/main/isn
    스프라이트는 화면에서 1.3배까지 커질 수 있어 원본에서 안 보이던 점이 보인다('빛 없는 자', 1543×933 화면).
 7. 표정·눈 깜박임·입 그림을 바탕 스프라이트에 덧붙이는 구조라면, 바탕 스프라이트만 다시 만들고 덧붙임 그림은 가장자리를 건드리지 않게 둔다.
 
+## 대사창 얼굴(작은 초상)을 한꺼번에 딸 때
+
+'우리 아빠'의 대사창 얼굴 224장(14세트 × 16표정, 300×336)에서 머리카락 둘레에 회색 띠가 남아 다시 딴 절차다.
+작은 초상은 아래가 화면 틀에 잘리고, 바탕 회색이 위아래로 밝기가 다르며(위 156 → 아래 182), 얼굴 상자가 귀·목·옆머리까지 덮는다.
+`matte.py`를 그대로 쓰면 아래 구석에 회색 덩어리가 남고, 바탕과 비슷한 회색 셔츠가 테두리부터 지워지고,
+귀와 목 사이·곱슬머리 사이에 회색 조각이 남는다. `portrait_matte.py`가 이 셋을 막는다.
+
+1. **원본 구하기.** 이미 딴 스프라이트로는 다시 딸 수 없다(띠가 불투명하게 굳어 있다). 바탕이 있는 따기 전 그림을 찾는다:
+   `git log --diff-filter=M -- images/anim/face_x_n.webp`로 투명 처리한 커밋을 찾고 `git show <커밋>~1:images/anim/face_x_n.webp > raw/face_x_n.png`.
+   기록에 없으면 표정 시트(4×2 등)에서 잘라 같은 크기로 맞춘다. 지금 스프라이트와 겹쳐 색 차이가 작은지(평균 5 이하) 확인한다.
+2. **일괄 따기.** `python3 scripts/portrait_matte.py --raw raw --out matte --old 지금스프라이트폴더 --model isnetis.onnx --work work`
+   - 2배로 키우고, 위쪽·좌우 테두리의 회색으로 2차식 배경판을 맞춰 바탕을 고르게 편 뒤 따고, 색을 되돌린다.
+   - 지워졌는데 모델이 캐릭터(0.6 이상)라고 하고 그림 테두리에 닿는 덩어리(틀에 잘린 옷)를 되살린다. `restored_px`로 나온다.
+   - 모델이 확실히 바탕(0.15 미만)이라 하고 색이 바탕과 같거나 바탕보다 밝은 회색(림 라이트)인 조각을 지운다. `pocket_px`로 나온다.
+   - 알파를 곱한 색으로 줄이고, 아래 6줄(틀에 잘린 부분)은 `--old`의 아래 줄을 그대로 쓴다(원본 맨 아래에 밝은 줄이 있는 일이 있다). 300×336 한 장 약 6초.
+3. **수치 확인.** 출력의 `area_vs_old`(지금 스프라이트 대비 면적)가 0.93보다 작으면 옷·머리가 지워졌을 수 있다(`area_drop_over_7pct`).
+   띠만 지워지면 0.95~0.99가 나온다. `restored_px`가 큰 세트(회색 옷)는 반드시 눈으로 본다.
+4. **눈·화면 확인.** 세트마다 몇 장씩 어두운·주황·밝은 바탕 위에 지금 것과 나란히 놓고 본다(흰머리·흰 옷·회색 옷 세트는 전부).
+   전체 축소판만 보지 말고 귀와 목 사이·옆머리 끝을 3배 이상 확대해 본다(첫 일괄에서 이 조각을 축소판으로는 놓쳤다).
+   게임에서는 얼굴 창을 2배 화면(device_scale_factor 2)으로 잘라 이전 캡처와 비교한다.
+
 ## 관문
 
 | 단계 | 통과 기준 | 확인 방법 |
@@ -61,6 +83,7 @@ curl -L -o isnetis.onnx https://huggingface.co/skytnt/anime-seg/resolve/main/isn
 | 배경 지우기 | 남은 배경 검사가 모두 ok | `scripts/gap_check.py --dir` (종료 코드 0) |
 | 눈 확인 | 은발·흰 옷·금속·눈 흰자가 뚫리지 않았다 | `scripts/edge_sheet.py` 비교 그림을 사람이 봄 |
 | 화면 확인 | 실제 장면, 큰 화면에서 팔 사이·머리끝에 바탕색이 없다 | 게임 화면 확대 캡처 |
+| 초상 일괄(해당 시) | `area_drop_over_7pct`가 비었고 회색 옷이 뚫리지 않았다 | `scripts/portrait_matte.py` 출력 + 비교 그림 |
 
 ## 확인 목록
 
