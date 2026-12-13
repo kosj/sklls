@@ -511,7 +511,7 @@
         "mobile"
       ],
       "status": "stable",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "source": "https://github.com/kosj/gawibawi-beat",
       "path": "skills/game-dev/web-rhythm-game",
       "skill_md": "skills/game-dev/web-rhythm-game/SKILL.md",
@@ -589,7 +589,7 @@
     {
       "name": "webcam-hand-gesture",
       "category": "web-frontend",
-      "description": "웹페이지·웹 게임에 웹캠 손동작 인식(가위바위보, 손가락 펴짐, 손 위치)을 넣거나, 손 인식이 안 되거나 느리거나 타이밍이 안 맞을 때 사용. MediaPipe Hand Landmarker를 웹 워커로 돌리고 GPU 이상 시 CPU로 바꾸며, 21개 관절로 동작을 분류하고 바뀐 순간을 프레임 사이로 보간한다. webcam hand tracking, gesture recognition, mediapipe hands, rock paper scissors, motion input, gesture.live style.",
+      "description": "웹페이지·웹 게임에 웹캠 손동작 인식(가위바위보, 손가락 펴짐, 손 위치)을 넣거나, 손 인식이 안 되거나 느리거나 타이밍이 안 맞거나 카메라 화면 때문에 FPS가 떨어질 때 사용. MediaPipe Hand Landmarker를 웹 워커로 돌리고 GPU 이상 시 CPU로 바꾸며, 빠른(lite 관절) 모델을 만들어 쓰고, 21개 관절로 동작을 분류하고 바뀐 순간을 프레임 사이로 보간한다. webcam hand tracking, gesture recognition, mediapipe hands, rock paper scissors, motion input, gesture.live style.",
       "tags": [
         "mediapipe",
         "hand-tracking",
@@ -601,13 +601,16 @@
         "web-worker",
         "wasm",
         "game-input",
-        "카메라"
+        "카메라",
+        "lite-model",
+        "성능"
       ],
       "status": "stable",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/kosj/gawibawi-beat",
       "path": "skills/web-frontend/webcam-hand-gesture",
-      "skill_md": "skills/web-frontend/webcam-hand-gesture/SKILL.md"
+      "skill_md": "skills/web-frontend/webcam-hand-gesture/SKILL.md",
+      "lessons": "skills/web-frontend/webcam-hand-gesture/lessons.yaml"
     }
   ]
 }

@@ -9,10 +9,16 @@
   canvas{display:block;width:100%;height:100%}
   #ui{position:fixed;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}
   button{font:14px sans-serif;padding:6px 10px;border-radius:8px;border:0;background:#2a1a5c;color:#fff}
+  /* 화면 번쩍임 레이어: 불투명도만 바뀐다(캔버스에 화면 전체를 다시 칠하지 않음) */
+  .fx{position:fixed;inset:0;pointer-events:none;opacity:0}
+  #fx-white{background:#fff}
+  #fx-gold{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,#ffc23f 100%)}
+  #fx-red{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,#ff2a55 100%)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div class="fx" id="fx-white"></div><div class="fx" id="fx-gold"></div><div class="fx" id="fx-red"></div>
 <div id="ui">
   <button data-a="perfect">PERFECT</button><button data-a="great">GREAT</button><button data-a="miss">MISS</button>
   <button data-a="mile">50 COMBO</button><button data-a="streak">25 PERFECT</button><button data-a="break">COMBO BREAK</button>
@@ -22,7 +28,10 @@
 // 로컬 서버로 여세요(모듈은 file://에서 안 됨): python3 -m http.server → http://localhost:8000/juice-demo.html
 import { Juice } from './juice.js';
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const fx = new Juice(ctx, { unit: 40, onArrive: () => { punch = 1; } });
+// ?canvas=1 이면 번쩍임을 캔버스에 그린다(레이어 방식과 비교용)
+const $ = (id) => document.getElementById(id);
+const overlay = new URLSearchParams(location.search).has('canvas') ? null : { white: $('fx-white'), gold: $('fx-gold'), red: $('fx-red') };
+const fx = new Juice(ctx, { unit: 40, overlay, onArrive: () => { punch = 1; } });
 let W = 0, H = 0, DPR = 1, score = 0, combo = 0, punch = 0;
 function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; fx.resize(W, H); }
 addEventListener('resize', resize); resize();

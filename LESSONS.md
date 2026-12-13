@@ -3,14 +3,14 @@
 > 이 파일은 `scripts/build_index.py`가 각 스킬의 `lessons.yaml`을 모아 만듭니다. 직접 고치지 마세요.
 > 새 작품을 시작할 때는 `python3 scripts/lessons.py premortem <카테고리 또는 스킬>`로 필요한 부분만 뽑아 보세요.
 
-교훈 65개 · 스킬 7개
+교훈 67개 · 스킬 8개
 
 | 단계 | 뜻 | 개수 |
 |---|---|---|
 | 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 18 |
-| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 9 |
+| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 10 |
 | 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 18 |
-| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 20 |
+| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 21 |
 
 ## 다시 겪은 것
 
@@ -111,6 +111,7 @@
 | 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
 |---|---|---|---|---|---|---|
 | 인식이 느린 폰에서 카메라 프레임을 640 → 480px로 줄였더니 손 인식이 아예 안 됨 | 폰을 손에 들고 찍으면 손이 너무 작아지는데, 입력 품질을 낮추는 최적화를 실제 기기 확인 없이 넣음 | 입력 품질을 떨어뜨리는 최적화는 실제 기기에서 확인하기 전에는 넣지 않음 | 지침 | `references/performance-mobile.md` | 공통 | 1 |
+| 카메라 모드에서 FPS가 크게 떨어지고 손 인식도 늦음(폰 흉내에서 6.5~17fps, 촬영→인식 결과 109~258ms) | 배경 사진·카메라 영상·스포트라이트·가장자리 발광·흰 섬광을 매 프레임 화면 전체 크기로 캔버스에 다시 그림. 메인 스레드가 꽉 차 워커의 인식 결과도 늦게 받음 | 화면 전체 그림은 DOM 레이어(배경 div, video, CSS 애니메이션 캔버스, 불투명도만 바뀌는 번쩍임 div)로 옮기고 게임 캔버스는 투명하게. juice.js의 overlay·shakeLayer 옵션 | 지침 | `references/performance-mobile.md` | 공통 | 1 |
 
 ## game-dev/web-visual-novel
 
@@ -133,3 +134,11 @@
 | 내려받은 그림 합성 실패 | 다운로드가 중간에 끊김 | 받은 그림을 끝까지 열어 보고 잘렸으면 다시 받는 스크립트로 내려받음 | 자동 검사 | `skills/art-animation/ai-character-consistency/scripts/varco_results.py` | 공통 | 1 |
 | 말하는 사람이 바뀔 때 얼굴 창 흐림이 늦게 켜지며 깜박임 | 얼굴 창의 조상에 opacity 애니메이션 | 시작 키트 엔진에 고친 구조(조상은 transform만, 페이드는 흐림 요소 자신이)가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_blur_flicker.py로 확인 | 구조 | `assets/starter/tools/engine.html` | 공통 | 1 |
 | 휴대폰에서 백그라운드로 가도 소리가 계속 남 | 숨겨진 페이지 처리 없음 | 시작 키트 엔진에 숨김·복귀 처리가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_background_audio.py로 확인 | 구조 | `assets/starter/tools/engine.html` | 공통 | 1 |
+
+## web-frontend/webcam-hand-gesture
+
+검증한 작품: 가위바위비트 (https://github.com/kosj/gawibawi-beat)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 폰에서 GPU 방식이 손을 못 찾아도 CPU로 바뀌지 않음(전환이 늘 실패, 오류 문구도 안 보임). 모델 바꾸기도 실패 | tasks-vision은 인식기를 만들 때마다 전역 ModuleFactory를 쓰고 지우는데, 모듈 워커 우회에서 wasm 로더를 처음 한 번만 실행함. 가짜 인식기가 이 동작을 흉내 내지 않아 시험에서 안 보임 | 워커 make()에서 ModuleFactory가 없으면 보관한 로더 본문을 다시 실행. 가짜 인식기가 ModuleFactory를 쓰고 지우게 하고 recreate_test.py로 전환·모델 바꾸기를 검사 | 자동 검사 | `scripts/test/recreate_test.py` | 공통 | 1 |

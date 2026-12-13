@@ -1,8 +1,11 @@
 // 테스트용 가짜 손 인식(직접 작성): 가짜 카메라 화면 왼쪽 위 픽셀에 칠한 '손가락 펴짐 정도'(0~1)를 읽어
 // 그만큼 접힌/펴진 자세 사이를 보간한 손 관절 좌표를 돌려준다. 손가락이 실제처럼 서서히 움직이는 전환을 흉내낸다.
 //   x=0~3 검지, 4~7 중지, 8~11 약지, 12~15 새끼 (빨강 채널 = 펴짐 정도), x=40~47 자홍 = 카메라 프레임 표시
+// 실제 MediaPipe처럼 인식기를 만들 때마다 전역 ModuleFactory(wasm 로더가 만든다)를 쓰고 지운다.
+// 그래서 워커가 로더를 한 번만 실행해 두면 두 번째 인식기(GPU→CPU 전환, 모델 바꾸기)에서 'ModuleFactory not set.'으로 실패한다.
 const COST_MS = __COST__;
-export const FilesetResolver = { forVisionTasks: async () => ({}) };
+const LOADER = 'data:text/javascript,' + encodeURIComponent('var ModuleFactory = async () => ({});');
+export const FilesetResolver = { forVisionTasks: async () => ({ wasmLoaderPath: LOADER, wasmBinaryPath: '' }) };
 const BASES = [[-3, 9], [-1, 10], [1, 9.6], [3, 8.5]];
 function hand3d(e) {
   const pts = Array.from({ length: 21 }, () => ({ x: 0, y: 0, z: 0 }));
@@ -26,7 +29,14 @@ function read(src) {
   return { marker: m[0] > 200 && m[1] < 60 && m[2] > 200, e: [1, 5, 9, 13].map((x) => px(x)[0] / 255), present: px(20)[1] > 200, ts };
 }
 export class HandLandmarker {
-  static async createFromOptions(fs, o) { const h = new HandLandmarker(); h.o = { ...o }; return h; }
+  static async createFromOptions(fs, o) {
+    // 로더 주소가 남아 있으면 라이브러리가 스스로 로더를 다시 불러온다(실제: importScripts 또는 script 태그)
+    if (fs && fs.wasmLoaderPath && !self.ModuleFactory) self.ModuleFactory = async () => ({});
+    if (!self.ModuleFactory) throw new Error('ModuleFactory not set.');
+    await self.ModuleFactory({});
+    self.ModuleFactory = self.Module = undefined;
+    const h = new HandLandmarker(); h.o = { ...o }; return h;
+  }
   async setOptions(o) { Object.assign(this.o, o); }
   close() {}
   detectForVideo(src) {

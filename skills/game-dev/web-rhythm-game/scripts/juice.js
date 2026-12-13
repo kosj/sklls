@@ -13,11 +13,16 @@
 //   fx.flyScore(x, y, '+5,128', color, target)         // 점수가 점수판으로 날아간다(target: {x, y}, 도착하면 onArrive)
 //   fx.finale(kind)                                    // 'allperfect' | 'fullcombo' | 'clear' | 'fail'
 //
+//   (권장) 화면 전체를 덮는 번쩍임은 캔버스 위 DOM 레이어로: 매 프레임 화면 전체를 다시 칠하지 않고 불투명도만 바꾼다.
+//   new Juice(ctx, { overlay: { white: elW, gold: elG, red: elR }, shakeLayer: elLayers })
+//     elW = 흰 배경 div, elG/elR = radial-gradient(가운데 투명 → 가장자리 색) div. 모두 position:fixed; inset:0; pointer-events:none; opacity:0
+//     shakeLayer = 캔버스 아래의 배경·카메라 레이어를 감싼 요소(흔들림·확대를 같이 받는다)
+//   가위바위비트에서 배경·카메라·스포트라이트·번쩍임을 레이어로 옮겨 콤보 연출 중 프레임당 28ms → 11.5ms(폰 흉내 측정)
 // 설계 원칙(레퍼런스: 리듬 게임 타격감)
 //   - 한 번의 타격 = 흰 섬광(0.16s) → 충격파 링 → 방사형 불꽃 + 튀는 파편 → 레인 빛기둥 + 흔들림·확대·진동
 //   - 판정이 좋을수록, 콤보 단계(피버)가 높을수록 입자 수·크기·흔들림이 커진다(feverTier)
 //   - 느린 기기는 quality(0.3~1)를 낮춰 입자 수를 줄인다. shadowBlur·filter는 쓰지 않는다(폰에서 매우 느림)
-//   - 화면 테두리 색 번쩍임(흰/빨강/금)은 미리 만든 비네트 캔버스를 drawImage로 겹친다
+//   - 화면 테두리 색 번쩍임(흰/빨강/금)은 overlay 레이어가 있으면 그 불투명도만, 없으면 미리 만든 비네트 캔버스를 drawImage로 겹친다
 //   - prefers-reduced-motion이면 흔들림·확대를 끈다(reduceMotion 옵션)
 
 export const PALETTE = ['#ff5c7a', '#ffd23f', '#35e0ff', '#8b5cff', '#5dffa9', '#ffffff'];
@@ -35,6 +40,9 @@ export class Juice {
     this.vibrate = opts.vibrate ?? true;
     this.font = opts.font || '"Russo One","Black Han Sans",sans-serif';
     this.onArrive = opts.onArrive || null; // 날아간 점수가 도착했을 때(점수판을 튕기는 데 쓴다)
+    this.overlay = opts.overlay || null;     // { white, gold, red }: 번쩍임을 그릴 DOM 요소(없으면 캔버스에 그린다)
+    this.shakeLayer = opts.shakeLayer || null; // 흔들림·확대를 같이 받을 DOM 요소(캔버스 아래 레이어)
+    this._st = new Map();
     this.W = 800; this.H = 600;
     this.reset();
   }
@@ -140,10 +148,16 @@ export class Juice {
 
   // ── 매 프레임 ──────────────────────────────────────────
   // 화면 흔들림·확대를 적용한다(배경·노트를 그리기 전에). end()와 짝으로 부른다
+  _css(el, prop, v) { // 값이 바뀔 때만 스타일을 쓴다
+    const m = this._st.get(el) || {}; if (m[prop] === v) return;
+    m[prop] = v; this._st.set(el, m); el.style[prop] = v;
+  }
   begin(dt) {
     const c = this.ctx; c.save();
-    if (this.shakeAmp > 0.2) c.translate((Math.random() - 0.5) * this.shakeAmp, (Math.random() - 0.5) * this.shakeAmp);
-    if (this.zoom > 0.0005) { const z = 1 + this.zoom; c.translate(this.W / 2, this.H / 2); c.scale(z, z); c.translate(-this.W / 2, -this.H / 2); }
+    let dx = 0, dy = 0, z = 1;
+    if (this.shakeAmp > 0.2) { dx = (Math.random() - 0.5) * this.shakeAmp; dy = (Math.random() - 0.5) * this.shakeAmp; c.translate(dx, dy); }
+    if (this.zoom > 0.0005) { z = 1 + this.zoom; c.translate(this.W / 2, this.H / 2); c.scale(z, z); c.translate(-this.W / 2, -this.H / 2); }
+    if (this.shakeLayer) this._css(this.shakeLayer, 'transform', dx || dy || z !== 1 ? `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${z.toFixed(4)})` : 'none');
     this.shakeAmp *= Math.exp(-dt * 14); this.zoom *= Math.exp(-dt * 9);
   }
   end() { this.ctx.restore(); }
@@ -240,9 +254,18 @@ export class Juice {
     }
     c.restore();
     // 화면 번쩍임(흰: 좋은 판정·고지, 금: PERFECT 연속·신기록, 빨강: 미스)
-    if (this.white > 0.004) { c.globalAlpha = this.white; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); this.white *= Math.exp(-dt * 10); }
-    if (this.gold > 0.004) { c.globalAlpha = Math.min(1, this.gold) * 0.8; c.drawImage(this.vignette('#ffc23f'), 0, 0, W, H); this.gold *= Math.exp(-dt * 3.2); }
-    if (this.red > 0.004) { c.globalAlpha = Math.min(1, this.red); c.drawImage(this.vignette('#ff2a55'), 0, 0, W, H); this.red *= Math.exp(-dt * 4); }
+    const O = this.overlay || {};
+    const flash = (kind, a, paint) => { // DOM 레이어가 있으면 불투명도만, 없으면 캔버스에 칠한다
+      const el = O[kind];
+      if (el) this._css(el, 'opacity', a > 0.004 ? Math.min(1, a).toFixed(3) : '0');
+      else if (a > 0.004) { c.globalAlpha = Math.min(1, a); paint(); }
+    };
+    flash('white', this.white, () => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); });
+    flash('gold', this.gold * 0.8, () => c.drawImage(this.vignette('#ffc23f'), 0, 0, W, H));
+    flash('red', this.red, () => c.drawImage(this.vignette('#ff2a55'), 0, 0, W, H));
+    if (this.white > 0.004) this.white *= Math.exp(-dt * 10);
+    if (this.gold > 0.004) this.gold *= Math.exp(-dt * 3.2);
+    if (this.red > 0.004) this.red *= Math.exp(-dt * 4);
     c.globalAlpha = 1;
   }
 }

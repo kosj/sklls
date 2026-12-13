@@ -4,7 +4,7 @@ description: 브라우저(HTML5 캔버스)로 2D 리듬 게임을 만들거나 �
 metadata:
   category: game-dev
   tags: [rhythm-game, 리듬게임, html5, canvas, web-audio, beat-detection, 채보, 판정, juice, 타격감, playwright, mobile]
-  version: 1.1.0
+  version: 1.2.0
   status: stable
   source: https://github.com/kosj/gawibawi-beat
 ---
@@ -35,7 +35,7 @@ metadata:
 | `chart.js` | 분석 결과 → 난이도별 노트(마디 셀 패턴·난이도 곡선·모티프·홀드·동시 노트·한 손 모드), 판정 범위·게이지·점수·랭크 표(`DIFFS`, `SCORE`, `rankOf`) |
 | `bake.mjs` | 곡 목록을 ffmpeg로 디코드해 분석·채보 통계를 `songs-data.js`로 굽는다(게임 시작 때 분석 대기 없음) |
 | `audio-engine.js` | Web Audio 시계(`now()`, `songTimeAt()`), 곡 재생·일시정지, 효과음 합성(타격·콤보 고지·도장·틱), 아나운서 음성(우선순위·음악 줄이기), 미리듣기 스트리밍 |
-| `juice.js` | 타격·콤보 고지·PERFECT 연속·콤보 끊김·점수 날리기·곡 끝 연출 모듈(캔버스 2D, 의존성 없음). `juice-demo.html`로 바로 확인 |
+| `juice.js` | 타격·콤보 고지·PERFECT 연속·콤보 끊김·점수 날리기·곡 끝 연출 모듈(캔버스 2D, 의존성 없음). 화면 전체 번쩍임은 `overlay` 옵션으로 DOM 레이어에(권장). `juice-demo.html`로 바로 확인(`?canvas=1`은 캔버스에 그리는 옛 방식) |
 | `synth.py` | 템포를 정확히 아는 자작곡 렌더러(킥·스네어·베이스·리드·패드) — 저작권 걱정 없는 기본 곡 |
 | `subset_fonts.py` | 한글 웹 글꼴을 화면에 쓰는 글자만 남겨 줄이기(700KB → 190KB) |
 | `range_server.py` | Range 요청을 지원하는 시험용 정적 서버(음원 미리듣기 건너뛰기 확인용) |
@@ -84,7 +84,7 @@ metadata:
 | 3 채보 | 쉬움 첫 30초에 동시 노트와 빠른 전환이 없다 | `scripts/bake.mjs` 출력의 curve |
 | 4 게임 루프 | 모든 시간 계산이 오디오 시계 기준이고, 입력 지연 보정값과 자동 보정이 있다 | 코드에서 rAF 시간·Date 사용 찾기, 보정 판 자동 연주([references/testing.md](references/testing.md)) |
 | 7 화면 | 폰 세로·가로·데스크톱에서 모든 버튼이 화면 안에 있다 | Playwright 화면 크기 테스트 |
-| 8 성능 | CPU 4배 느리게에서 30fps 이상, 곡을 여러 개 넘겨도 메모리는 한 곡 분량 | Playwright 성능·메모리 테스트 |
+| 8 성능 | CPU 4배 느리게에서 30fps 이상, 곡을 여러 개 넘겨도 메모리는 한 곡 분량, 배경·카메라·화면 전체 번쩍임을 캔버스에 매 프레임 그리지 않는다 | Playwright 성능·메모리 테스트, [references/performance-mobile.md](references/performance-mobile.md) '레이어로 나누기' |
 | 9 테스트 | 자동 연주로 연출과 결과 화면이 겹치지 않고 순서대로 나온다 | `?auto=1` + Playwright 스크린샷 |
 | 10 배포 | 쓴 라이브러리·글꼴·음원·이미지가 모두 목록에 있다 | `THIRD_PARTY_NOTICES.md`, `game-dev/itch-io-html5-release`의 관문 |
 

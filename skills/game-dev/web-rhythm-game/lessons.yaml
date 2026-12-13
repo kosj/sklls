@@ -13,3 +13,12 @@ lessons:
     level: guide
     where: references/performance-mobile.md
     count: 1
+
+  - id: fullscreen-canvas-layers
+    problem: "카메라 모드에서 FPS가 크게 떨어지고 손 인식도 늦음(폰 흉내에서 6.5~17fps, 촬영→인식 결과 109~258ms)"
+    cause: "배경 사진·카메라 영상·스포트라이트·가장자리 발광·흰 섬광을 매 프레임 화면 전체 크기로 캔버스에 다시 그림. 메인 스레드가 꽉 차 워커의 인식 결과도 늦게 받음"
+    fix: "화면 전체 그림은 DOM 레이어(배경 div, video, CSS 애니메이션 캔버스, 불투명도만 바뀌는 번쩍임 div)로 옮기고 게임 캔버스는 투명하게. juice.js의 overlay·shakeLayer 옵션"
+    scope: general
+    level: guide
+    where: references/performance-mobile.md
+    count: 1

@@ -7,12 +7,24 @@
 3. **랜드마크 모델**(2단계): 잘라 낸 손에서 관절 21개(손목 0, 손가락마다 4개)의 x·y(화면 비율), z(손목 기준 상대 깊이), 월드 좌표(미터, 손 중심 기준), 왼손·오른손, 손이 있다는 점수.
 4. **추적**: VIDEO 모드에서는 이번 관절로 다음 프레임의 손 위치를 예측해 2단계만 돈다. 점수가 기준 밑으로 떨어질 때만 1단계로 돌아간다 → 손이 없을 때가 오히려 더 느리다.
 
-설정: `runningMode:'VIDEO'`, `numHands` 1~2, 세 가지 confidence 모두 0.4(기본 0.5보다 낮춰 폰 카메라·역광에서 덜 놓침). 모델은 `hand_landmarker.task`(float16, 약 7.5MB), 라이브러리·모델 모두 Apache 2.0.
+설정: `runningMode:'VIDEO'`, `numHands` 1~2, 세 가지 confidence 모두 0.4(기본 0.5보다 낮춰 폰 카메라·역광에서 덜 놓침). 라이브러리·모델 모두 Apache 2.0.
+
+**두 손 모드에서 손이 하나만 보이면** 1단계가 매 프레임 돈다(나머지 손을 찾으려고). 진짜 MediaPipe CPU 측정(가위바위비트): 손 하나 추적만 약 31ms, 손 하나 + 1단계 약 60ms, 손 없음(1단계만) 약 34ms. 한 손으로 하는 상황이면 `numHands: 1`.
+
+### 모델 고르기: 빠름(기본) / 정밀
+
+- 공식 `hand_landmarker.task`(float16, 7.8MB)는 zip 안에 `hand_detector.tflite`(1단계)와 `hand_landmarks_detector.tflite`(2단계, full 크기)가 들어 있다.
+- `scripts/build_lite_task.py`는 2단계만 MediaPipe의 lite 관절 모델(`hand_landmark_lite.tflite`, mediapipe 0.10.18 파이썬 패키지)로 바꿔 다시 묶는다(4.4MB). 입력(224×224)·출력 4개·메타데이터 형식이 같아 tasks-vision 0.10.14가 그대로 읽는다.
+  - 1단계 lite(`palm_detection_lite.tflite`)는 이미지 정규화 메타데이터가 없어 tasks-vision이 거부한다. 1단계는 공식 것 그대로.
+- 측정(진짜 MediaPipe 0.10.14, CPU 방식, 2코어 시험 기계): 손 하나 추적 31ms → 15~21ms, 두 손 57ms → 29~45ms. 게임 안 인식 결과 초당 13회 → 21회.
+- 정확도 확인: 주먹·브이·편 손·검지·엄지 사진 8장 × 크기 3가지·회전 ±20° = 40장면에서 가위바위보 판정이 공식 모델과 모두 같았다. 손가락 펴짐 비율도 판정 경계(1.04~1.14)에서 멀었다(접힘 최대 0.82, 펴짐 최소 1.25). 시험 사진은 `storage.googleapis.com/mediapipe-assets/`의 fist.jpg, victory.jpg, left_hands.jpg 등.
+- `hand-tracker.js`: `init(..., { model: 'fast' | 'full' })`, 실행 중 `switchModel(kind)`. `MP.model`(빠름, 기본 `assets/models/hand_landmarker_lite.task`)을 못 받으면 `MP.modelFull`(공식)로 시작한다(반대도). 실제로 쓰는 모델은 `tracker.modelKind`.
 
 ## 2. 웹 워커에서 돌리기 (`hand-worker.js`)
 
 - 인식(특히 CPU 방식, 폰에서 30~80ms)이 그리기 스레드를 막지 않게 모듈 워커(`new Worker(url, { type: 'module' })`)에서 돌린다.
-- **wasm 로더 우회**: tasks-vision은 wasm 로더 스크립트를 `importScripts`로 부르는데 모듈 워커에는 `importScripts`가 없다. 로더를 `fetch`해서 `(0, eval)(text)`로 실행해 두고 `delete fileset.wasmLoaderPath` 하면 라이브러리가 다시 부르지 않는다.
+- **wasm 로더 우회**: tasks-vision은 wasm 로더 스크립트를 `importScripts`로 부르는데 모듈 워커에는 `importScripts`가 없다. 로더를 `fetch`해 본문을 보관하고 `delete fileset.wasmLoaderPath` 하면 라이브러리가 스스로 부르지 않는다.
+- **인식기를 만들 때마다 로더를 다시 실행한다**: tasks-vision은 인식기를 하나 만들 때마다 로더가 만든 전역 `ModuleFactory`를 쓰고 `self.ModuleFactory = undefined`로 지운다. 로더를 한 번만 실행해 두면 두 번째 인식기(GPU 실패 뒤 CPU, 처리 방식·모델 바꾸기)가 `ModuleFactory not set.`으로 실패한다 → `make()`에서 `if (!self.ModuleFactory) (0, eval)(loaderText)`. 가위바위비트에서 이 때문에 자가진단의 GPU→CPU 전환이 한 번도 성공하지 못했다. 검사: `scripts/test/recreate_test.py`(가짜 인식기가 같은 동작을 흉내 낸다).
 - **시각은 계속 커져야 한다**: `detectForVideo(frame, ts)`의 ts가 이전보다 작거나 같으면 오류. 워커 안에서 `max(performance.now(), last + 1)`로 만든다(촬영 시각은 따로 돌려준다).
 - 워커가 안 되면(구형 브라우저, 생성 실패) 같은 코드를 메인 스레드에서 돌린다.
 - GPU 방식은 워커 안 OffscreenCanvas WebGL을 쓴다. GPU 생성이 실패하면 CPU로 바로 바꾼다.
@@ -27,9 +39,12 @@
 ## 4. 카메라 프레임 넘기기
 
 - `video.requestVideoFrameCallback`(없으면 rAF + currentTime 변화 감지)으로 **새 프레임이 왔을 때만** 처리.
-- 프레임을 2D 캔버스(긴 변 640px)에 한 번 그린다. 이 캔버스를 화면 표시와 인식이 같이 쓴다. 일부 기기는 인식기가 비디오를 직접 읽으면 빈 화면이 되는데, 캔버스를 거치면 보이는 그대로 전달된다.
-- 워커로는 `createImageBitmap(canvas)` → `postMessage({op:'frame', bitmap, capT}, [bitmap])`(전송, 복사 없음).
+- 새 프레임이 오면 촬영 시각과 번호만 적는다. **인식기로 보낼 때만** 2D 캔버스(긴 변 640px)로 옮기고 `createImageBitmap(canvas)` → `postMessage({op:'frame', bitmap, capT}, [bitmap])`(전송, 복사 없음). 일부 기기는 인식기가 비디오를 직접 읽으면 빈 화면이 되는데, 캔버스를 거치면 보이는 그대로 전달된다.
+  - 예전에는 새 프레임마다 옮겨 화면 표시에도 썼는데, 인식이 카메라보다 느리면 옮긴 프레임 대부분이 버려졌다.
+  - `createImageBitmap(video, { resizeWidth, resizeHeight })`로 캔버스를 건너뛰어도 크롬에서 메인 스레드 시간이 줄지 않았다(측정). 검증된 캔버스 경로를 쓴다.
+- **화면에는 `<video>`를 그대로 띄운다**(CSS `transform:scaleX(-1)`로 거울, 불투명도·어둡게 덮기도 CSS). 카메라 영상을 매 프레임 게임 캔버스에 그리면 화면 전체를 한 번 더 칠한다: 가위바위비트에서 그리기 항목 중 가장 비쌌다(프레임당 약 3.7ms, 소프트웨어 래스터 측정). 게임 캔버스는 투명하게 두고 `<video>` 위에 겹친다. 화면 흔들림을 줄 때는 영상 레이어에도 같은 transform을 준다.
 - **쉬지 않게**: 워커가 처리 중이면 새 프레임은 보류만 하고, 결과가 오자마자 그때의 최신 프레임을 보낸다. (예전처럼 다음 카메라 프레임을 기다리면 인식 45ms 기기에서 초당 15장, 바로 보내면 21장)
+- **메인 스레드가 바쁘면 인식이 늦어진다**: 워커 결과 메시지는 메인 스레드가 그리기를 끝낸 뒤에야 처리된다. 가위바위비트에서 그리기를 레이어로 옮기자(폰 흉내, CPU 4배 느리게) 인식 결과 초당 2~7회 → 9~13회, 촬영→결과 109~258ms → 72~86ms. 인식이 늦다는 신고에는 화면 FPS도 함께 본다.
 - **프레임을 줄이지 않는다**: 640 → 480px로 줄이면 손에 든 폰 셀카에서 손이 너무 작아져 인식이 안 된다(실제로 겪은 문제).
 
 ## 5. 촬영 시각
@@ -41,5 +56,5 @@
 
 ## 6. 큰 파일 미리 받기
 
-- 모델·wasm 합계 약 17MB. 데스크톱에서는 카메라 권한 창이 떠 있는 동안(또는 첫 화면에서 잠시 뒤) `fetch`로 미리 받아 HTTP 캐시에 넣는다.
+- 모델·wasm 합계 약 14MB(빠른 모델) / 17MB(공식 모델). 데스크톱에서는 카메라 권한 창이 떠 있는 동안(또는 첫 화면에서 잠시 뒤) `fetch`로 미리 받아 HTTP 캐시에 넣는다.
 - 휴대폰에서는 하지 않는다: 브라우저에 따라 같은 파일을 두 번 받을 수 있다.
