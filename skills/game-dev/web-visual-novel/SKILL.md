@@ -29,7 +29,7 @@ metadata:
 ## 준비물
 
 - **시작 키트 `assets/starter/`**: 엔진(`tools/engine.html`), 빌드(`tools/build.py`), 자리표시 그림·소리(`tools/placeholders.py`), 설정 `game.json`, 예제 대본(2장, 엔딩 2개, 한·영·일 번역). 작품마다 바뀌는 것은 모두 `game.json`·`script/`·`i18n/strings.json`에 있다. 사용법은 `assets/starter/README.md`.
-- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도)
+- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/layout_check.py`(휴대폰 세로·가로 화면 배치 검사), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도)
 - 캐릭터 스탠딩을 투명하게: `art-animation/anime-sprite-matting`
 - 그림: 원본 + 레퍼런스를 받는 이미지 편집 도구(VARCO 등). 절차는 `art-animation/ai-character-consistency`
 - 소리: ElevenLabs 등. `references/sound.md`
@@ -114,6 +114,10 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 - 화면은 390×844, 움직임 줄이기로 돈다. 빠르게 넘길 때 취소된 미리 받기(ERR_ABORTED)는 빠진 파일로 세지 않는다. 선택지는 찾기와 누르기를 한 번의 `evaluate`로 한다.
 - 엔딩은 해시가 바뀌지 않는 겹친 화면이라, 캡처할 때 따로 열어 찍는다.
 - 자동 테스트는 그림이 말이 되는지 모른다. 장면 대조표를 그림 검수 목록으로 훑는다.
+- 화면 배치: `python3 scripts/layout_check.py --url file:///게임폴더/index.html --shots /tmp/layout`.
+  휴대폰 세로(390×844·375×667), 가로(844×390·844×340·667×375·667×320), 데스크톱(1280×720)에서 제목 잘림, 선택지와 얼굴 창·이름표 겹침,
+  대사 넘침, 엔딩의 올라가는 글 자리를 검사한다. 휴대폰 가로는 주소창 때문에 높이가 320~340px까지 줄어든다.
+  '우리 아빠'는 세로 배치만 있어 가로에서 이 네 가지가 모두 깨졌다. 시작 키트 엔진에는 가로(높이 500px 이하)·노치 배치가 들어 있다.
 
 ### 8. 출시와 수정 배포
 
@@ -134,14 +138,14 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 | 3 빌드 | 의도한 파일만 바뀌었다 | 빌드 뒤 `git status` |
 | 4 그림 | 전후 비교표와 장면 순서 대조표를 검수 목록으로 모두 훑었다 | `scripts/scene_sheet.py`, `art-animation/ai-character-consistency` 6번 |
 | 6 번역 | 빈 번역과 형식(속마음 괄호, 문자 표식) 경고가 없다 | `tools/build.py --strict` 경고 0 |
-| 7 테스트 | 전략마다 의도한 엔딩에 도착하고 `errors`, `missing_files`, `broken_scene_images`가 비어 있다 | `scripts/playtest.py` |
+| 7 테스트 | 전략마다 의도한 엔딩에 도착하고 `errors`, `missing_files`, `broken_scene_images`가 비어 있다. 휴대폰 세로·가로 배치 검사가 ok | `scripts/playtest.py`, `scripts/layout_check.py` |
 | 8 출시 | 빠진 그림·소리가 없다. 숨겨지면 소리가 멈춘다. 공개 폴더에 내부 자료가 없다. zip이 폴더와 같다 | `tools/build.py --strict`, `web-frontend/web-game-mobile-polish`의 `check_background_audio.py`, `game-dev/itch-io-html5-release`의 `zip_check.py` |
 
 ## 확인 목록
 
 - [ ] 모든 엔딩에 자동 플레이로 도착, 오류·빠진 파일 0
 - [ ] 세 언어로 각각 한 장씩 직접 플레이, 언어를 바꿔도 보던 자리 유지
-- [ ] 휴대폰 세로 화면, 전체 화면, itch.io iframe에서 실행
+- [ ] 휴대폰 세로·가로 화면(돌려 가며), 전체 화면, itch.io iframe에서 실행
 - [ ] 휴대폰에서 홈 버튼·화면 잠금 때 소리가 멈추고 돌아오면 이어짐
 - [ ] 저장 후 새로고침해서 이어하기
 - [ ] 장면 순서 대조표로 인물 나이·옷·소품이 이어짐

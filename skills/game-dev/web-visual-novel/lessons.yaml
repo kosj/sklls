@@ -185,3 +185,12 @@ lessons:
     level: structure
     where: scripts/store_shots.py
     count: 1
+
+  - id: phone-landscape-layout
+    problem: "휴대폰을 가로로 돌리면 제목이 위로 잘리고, 선택지가 얼굴 창·이름표를 덮고, 엔딩의 올라가는 글이 보이지 않음 ('우리 아빠')"
+    cause: "세로(max-aspect-ratio 4/5)와 데스크톱 배치만 만들고, 높이 320~400px 가로 화면은 시험하지 않음. 엔딩 글 칸은 사진 아래에 놓여 높이가 0이 됨"
+    fix: "높이 500px 이하 가로 배치와 좌우 노치 여백을 엔진에 넣고, layout_check.py가 화면 크기별 잘림·겹침을 검사함"
+    scope: general
+    level: check
+    where: scripts/layout_check.py
+    count: 1

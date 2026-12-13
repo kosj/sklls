@@ -3,12 +3,12 @@
 > 이 파일은 `scripts/build_index.py`가 각 스킬의 `lessons.yaml`을 모아 만듭니다. 직접 고치지 마세요.
 > 새 작품을 시작할 때는 `python3 scripts/lessons.py premortem <카테고리 또는 스킬>`로 필요한 부분만 뽑아 보세요.
 
-교훈 86개 · 스킬 9개
+교훈 87개 · 스킬 9개
 
 | 단계 | 뜻 | 개수 |
 |---|---|---|
 | 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 26 |
-| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 15 |
+| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 16 |
 | 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 20 |
 | 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 25 |
 
@@ -159,6 +159,7 @@
 | 실제 브랜드 로고가 그림에 들어감 | 생성 그림에 섞여 나옴 | 검수 항목에 넣고 지워서 수정 | 확인 목록 | `skills/art-animation/ai-character-consistency/SKILL.md` | 공통 | 1 |
 | 공개 게임에 제작 자료 메뉴(기획서·프롬프트)가 있음 | 개발용 화면을 그대로 둠 | 출시 전 화면과 그 화면만 쓰던 데이터를 함께 뺌 | 확인 목록 | `SKILL.md` | 공통 | 1 |
 | 내려받은 그림 합성 실패 | 다운로드가 중간에 끊김 | 받은 그림을 끝까지 열어 보고 잘렸으면 다시 받는 스크립트로 내려받음 | 자동 검사 | `skills/art-animation/ai-character-consistency/scripts/varco_results.py` | 공통 | 1 |
+| 휴대폰을 가로로 돌리면 제목이 위로 잘리고, 선택지가 얼굴 창·이름표를 덮고, 엔딩의 올라가는 글이 보이지 않음 ('우리 아빠') | 세로(max-aspect-ratio 4/5)와 데스크톱 배치만 만들고, 높이 320~400px 가로 화면은 시험하지 않음. 엔딩 글 칸은 사진 아래에 놓여 높이가 0이 됨 | 높이 500px 이하 가로 배치와 좌우 노치 여백을 엔진에 넣고, layout_check.py가 화면 크기별 잘림·겹침을 검사함 | 자동 검사 | `scripts/layout_check.py` | 공통 | 1 |
 | 말하는 사람이 바뀔 때 얼굴 창 흐림이 늦게 켜지며 깜박임 | 얼굴 창의 조상에 opacity 애니메이션 | 시작 키트 엔진에 고친 구조(조상은 transform만, 페이드는 흐림 요소 자신이)가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_blur_flicker.py로 확인 | 구조 | `assets/starter/tools/engine.html` | 공통 | 1 |
 | 휴대폰에서 백그라운드로 가도 소리가 계속 남 | 숨겨진 페이지 처리 없음 | 시작 키트 엔진에 숨김·복귀 처리가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_background_audio.py로 확인 | 구조 | `assets/starter/tools/engine.html` | 공통 | 1 |
 | 출시 스크린샷이 장면 전환·색 바뀜 중간에 찍혀 인물이 겹쳐 보임 | 정해진 시간만 기다렸다 한 장만 찍음(캡처 속도에 따라 시점이 흔들림) | store_shots.py가 여러 장을 연달아 찍어 다음 장과 가장 비슷한(멈춘) 장을 고름 | 구조 | `scripts/store_shots.py` | 공통 | 1 |
