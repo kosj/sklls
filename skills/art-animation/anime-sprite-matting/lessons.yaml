@@ -1,0 +1,33 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump anime-sprite-matting <id>
+
+validated_on:
+  - "빛 없는 자(The Lightless) 체험판 — 6인 스탠딩 1152x1536, 회색 배경"
+
+lessons:
+  - id: background-left-on-sprite
+    problem: 스프라이트 가장자리·안쪽에 원래 배경이 남아 게임 화면에서 보임 (처음엔 흰 테·회색 띠, 다음엔 팔과 몸통 사이·머리끝 가닥 사이·턱과 머리카락 사이)
+    cause: 색만으로 배경을 찾고, 은발을 지키려고 갇힌 배경 찾기를 머리 둘레로만 제한함. 5px 이하 구멍은 다시 메움
+    fix: 분할 모델 마스크로 갇힌 배경을 위치와 상관없이 지우고, gap_check.py가 남은 배경이 기준을 넘으면 실패함
+    scope: general
+    level: check
+    where: scripts/gap_check.py
+    count: 2
+
+  - id: pocket-removal-punched-silver
+    problem: 갇힌 배경을 지우다 은발과 은색 장갑에 구멍이 남
+    cause: 바탕색과 비슷한 밝은 전경을 색만으로는 배경과 구별할 수 없음
+    fix: 모델이 캐릭터라 한 곳(0.8 이상)은 지우지 않음. 둘레 검사와 얼굴 상자도 함께 씀
+    scope: general
+    level: structure
+    where: scripts/matte.py
+    count: 1
+
+  - id: fixed-one-character-only
+    problem: 한 캐릭터만 고쳐 다른 캐릭터에 같은 문제가 남음 (사용자가 다른 캐릭터에서 다시 찾음)
+    cause: 보고받은 그림만 손봄
+    fix: 원인을 찾아 모든 캐릭터에 같은 명령으로 적용하고, gap_check.py --dir로 전원을 검사함
+    scope: general
+    level: check
+    where: scripts/gap_check.py
+    count: 1

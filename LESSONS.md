@@ -3,22 +3,35 @@
 > 이 파일은 `scripts/build_index.py`가 각 스킬의 `lessons.yaml`을 모아 만듭니다. 직접 고치지 마세요.
 > 새 작품을 시작할 때는 `python3 scripts/lessons.py premortem <카테고리 또는 스킬>`로 필요한 부분만 뽑아 보세요.
 
-교훈 69개 · 스킬 8개
+교훈 81개 · 스킬 9개
 
 | 단계 | 뜻 | 개수 |
 |---|---|---|
-| 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 20 |
-| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 10 |
-| 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 18 |
-| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 21 |
+| 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 22 |
+| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 15 |
+| 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 20 |
+| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 24 |
 
 ## 다시 겪은 것
 
 | 스킬 | 겪은 문제 | 횟수 | 단계 | 사람 손에 둔 이유 |
 |---|---|---|---|---|
+| art-animation/anime-sprite-matting | 스프라이트 가장자리·안쪽에 원래 배경이 남아 게임 화면에서 보임 (처음엔 흰 테·회색 띠, 다음엔 팔과 몸통 사이·머리끝 가닥 사이·턱과 머리카락 사이) | 2 | 자동 검사 |  |
 | game-dev/godot-character-motion | 돌아설 때 몸 전체가 발바닥째 빙글 돌아 발이 미끄러짐. 발걸음을 넣은 뒤에도 0.25초 만에 머리·어깨·골반·칼이 한 덩어리로 돌아 어색함(사용자가 두 번 지적) | 2 | 구조 |  |
 | game-dev/godot-movie-review | 녹화 폴더에 프레임이 1장뿐이고 Unable to create DisplayServer | 2 | 구조 |  |
 | game-dev/godot-movie-review | 정지 화면으로는 돌기·미끄러짐이 괜찮아 보였는데 사용자는 어색하다고 함(두 번) | 2 | 구조 |  |
+| game-dev/itch-io-html5-release | Claude 브라우저 도구로 itch.io를 쓸 수 없음 ("사이트 권한으로 차단됨", 사용자가 허용하고 Chrome을 다시 켜도 그대로) | 2 | 확인 목록 | 사이트 정책 차단이라 도구로 막거나 대신할 수 없음. 업로드 방식을 관문에서 사람이 정함 |
+| game-dev/itch-io-html5-release | 새 연출을 넣거나 캐릭터를 고친 뒤에도 예전 스크린샷·움짤을 올릴 뻔함 | 2 | 자동 검사 |  |
+
+## art-animation/anime-sprite-matting
+
+검증한 작품: 빛 없는 자(The Lightless) 체험판 — 6인 스탠딩 1152x1536, 회색 배경
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 스프라이트 가장자리·안쪽에 원래 배경이 남아 게임 화면에서 보임 (처음엔 흰 테·회색 띠, 다음엔 팔과 몸통 사이·머리끝 가닥 사이·턱과 머리카락 사이) | 색만으로 배경을 찾고, 은발을 지키려고 갇힌 배경 찾기를 머리 둘레로만 제한함. 5px 이하 구멍은 다시 메움 | 분할 모델 마스크로 갇힌 배경을 위치와 상관없이 지우고, gap_check.py가 남은 배경이 기준을 넘으면 실패함 | 자동 검사 | `scripts/gap_check.py` | 공통 | 2 |
+| 한 캐릭터만 고쳐 다른 캐릭터에 같은 문제가 남음 (사용자가 다른 캐릭터에서 다시 찾음) | 보고받은 그림만 손봄 | 원인을 찾아 모든 캐릭터에 같은 명령으로 적용하고, gap_check.py --dir로 전원을 검사함 | 자동 검사 | `scripts/gap_check.py` | 공통 | 1 |
+| 갇힌 배경을 지우다 은발과 은색 장갑에 구멍이 남 | 바탕색과 비슷한 밝은 전경을 색만으로는 배경과 구별할 수 없음 | 모델이 캐릭터라 한 곳(0.8 이상)은 지우지 않음. 둘레 검사와 얼굴 상자도 함께 씀 | 구조 | `scripts/matte.py` | 공통 | 1 |
 
 ## game-dev/godot-character-motion
 
@@ -90,20 +103,25 @@
 
 ## game-dev/itch-io-html5-release
 
-검증한 작품: 가위바위비트 (https://github.com/kosj/gawibawi-beat), 우리 아빠 (https://github.com/kosj/novel-farther, https://cozyloop.itch.io/my-dad), Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 웹 청크 빌드)
+검증한 작품: 가위바위비트 (https://github.com/kosj/gawibawi-beat), 우리 아빠 (https://github.com/kosj/novel-farther, https://cozyloop.itch.io/my-dad), Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 웹 청크 빌드), 빛 없는 자(The Lightless) 체험판 (웹 비주얼 노벨, 업로드 묶음·움직이는 표지·iframe 시험)
 
 | 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
 |---|---|---|---|---|---|---|
+| Claude 브라우저 도구로 itch.io를 쓸 수 없음 ("사이트 권한으로 차단됨", 사용자가 허용하고 Chrome을 다시 켜도 그대로) | 사이트 정책(기본 차단 분류로 보임). 파일 올리기도 한 번에 3.8MB까지라 게임 zip은 어차피 사람이 올림 | 입력·클릭·파일 선택은 사람이 하고, Claude는 묶음과 문구 파일을 PC에 넣고 보기 전용으로 화면을 확인함. 관문 '4 업로드' | 확인 목록 | `SKILL.md` | 공통 | 2 |
+| 새 연출을 넣거나 캐릭터를 고친 뒤에도 예전 스크린샷·움짤을 올릴 뻔함 | 페이지 자료를 게임보다 먼저 만들어 두고 빌드가 바뀐 것을 잊음 | kit_check.py가 스크린샷이 게임 zip의 최신 파일보다 오래되면 실패함 | 자동 검사 | `scripts/kit_check.py` | 공통 | 2 |
 | 예약 글꼴 이름(RFN)이 있는 글꼴을 WOFF로 바꾸거나 글자를 줄이면 그 이름을 쓸 수 없음 | 형식 변환·글자 줄이기도 '수정'에 해당 | RFN 글꼴은 원본 파일을 그대로 쓰거나 이름을 바꿈 | 지침 | `references/license-audit.md` | 공통 | 1 |
 | 표지·배너에만 쓴 글꼴이 크레딧에서 빠짐 | 이미지로만 들어간 글꼴은 파일 목록에 안 보임 | 표지·배너를 만들 때 쓴 글꼴도 크레딧에 적음 | 지침 | `references/license-audit.md` | 공통 | 1 |
 | 자가진단용 손 사진 같은 숨은 에셋이 라이선스 목록에서 빠짐 | 화면에 잘 안 보이는 에셋은 목록을 만들 때 놓침 | 숨은 에셋도 목록에 넣음. 실존 인물 사진이면 초상권 확인 | 지침 | `references/license-audit.md` | 공통 | 1 |
 | AI 음원 라이선스를 예전 약관 기억으로 판단하다 틀림 | 약관이 바뀌었는데 다시 읽지 않음 | 출시 직전에 약관 원문을 다시 읽음 | 지침 | `references/license-audit.md` | 공통 | 1 |
-| Claude 브라우저 도구로 itch.io를 쓸 수 없음 | 사이트 정책 | 입력과 클릭은 사람이 하고, Claude는 클립보드·화면 확인·파일 넣기로 도움 | 지침 | `SKILL.md` | 공통 | 1 |
 | CI가 만든 빌드 아티팩트를 작업 환경에서 받을 수 없음(blob 호스트 막힘) | 네트워크 허용 목록 | 배포 브랜치(gh-pages)를 git archive로 받아 zip을 만듦 | 지침 | `SKILL.md` | 공통 | 1 |
-| 사용자 PC 폴더의 기존 zip을 새 zip으로 덮어쓰지 못함 | 읽지 않은 파일은 덮어쓰기를 거부함 | 날짜를 붙인 새 이름으로 넣음 | 지침 | `SKILL.md` | 공통 | 1 |
+| 사용자 PC 폴더의 기존 zip을 새 zip으로 덮어쓰지 못함 | 읽지 않은 파일은 덮어쓰기를 거부함 | 사용자가 만든 파일은 날짜를 붙인 새 이름으로 넣음. 이 세션이 넣은 파일은 그대로 덮어쓸 수 있음('빛 없는 자'에서 확인) | 지침 | `SKILL.md` | 공통 | 1 |
+| 칸마다 문구를 클립보드에 넣어 주며 안내하는 방식에서 사용자가 1분 넘게 멈춤 | 클립보드 쓰기에 화면 전체 제어가 필요하고, 그동안 Claude 앱 창이 숨겨져 안내를 못 봄. 제어를 풀면 클립보드가 원래대로 돌아감 | 문구를 07_text 파일로 PC에 넣어 사용자가 복사하고, Claude는 창을 숨기지 않는 보기 전용 캡처로 확인함 | 지침 | `SKILL.md` | 공통 | 1 |
+| 기본 언어가 영어인 페이지에 한국어 제목이 크게 들어간 표지 | 표지를 기본 언어를 바꾸기 전에 만듦 | 표지 제목은 페이지 기본 언어로 크게, 다른 언어는 작게(title_layer.py). 확인 목록에 둠 | 확인 목록 | `SKILL.md` | 공통 | 1 |
 | 공개 폴더에 기획서·프롬프트·메모 같은 내부 자료가 들어감 | 개발용 파일을 가려내지 않고 올림 | zip_check.py folder가 내부 자료처럼 보이는 파일이 있으면 실패함. 확인한 파일만 --allow로 받아들임. index.html 안에 들어간 자료는 따로 봄 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |
 | 고친 빌드를 올렸는데 지운 파일이 zip에 남거나 새 파일이 빠짐 | 폴더와 zip이 같은지 확인하지 않음 (그림 형식을 바꾸면 옛 파일이 남음) | zip_check.py diff가 same인지 확인한 뒤 올림 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |
 | gzip 파트로 나눈 Godot 웹 빌드를 itch에 올리면 엔진이 시작하지 않을 수 있음 | itch CDN이 gzip처럼 생긴 파일에 Content-Encoding gzip을 붙여 브라우저가 먼저 풂. iframe 안에서는 서비스 워커도 맞지 않음 | 엔진·팩은 원래 파일로, 서비스 워커는 빼고 zip을 만들고, 다른 출처 iframe + CDN gzip 흉내로 시험 | 자동 검사 | `skills/game-dev/godot-web-performance/scripts/itch_frame_test.py` | 공통 | 1 |
+| 설명 움짤이 3MB를 넘어 페이지가 무거워짐(3.04MB) | 장면 전체가 계속 바뀌는 불길 움짤을 넓게 만듦 | mkgif.py·cover_gif.py가 --max-mb를 넘으면 실패함. 폭을 줄이거나 빨리 감기·위아래 띠 자르기 | 자동 검사 | `scripts/mkgif.py` | 공통 | 1 |
+| 움직이는 표지가 목록에서는 첫 장면만 보임(마우스를 올려야 움직임) | itch.io 표지 GIF는 hover to play | cover_gif.py --first-png로 정지 표지와 첫 장면을 같게 하고, kit_check.py가 둘이 다르면 실패함 | 자동 검사 | `scripts/kit_check.py` | 공통 | 1 |
 | 원본 그림·녹음(WAV 등)이 배포 zip에 들어감 | 게임 폴더 전체를 그대로 묶음 | --include에 적은 파일·폴더만 담는 스크립트로 zip을 만들고, 원본은 개발 폴더에 둠 | 구조 | `scripts/build_itch_zip.py` | 공통 | 1 |
 
 ## game-dev/web-rhythm-game
@@ -117,12 +135,15 @@
 
 ## game-dev/web-visual-novel
 
-검증한 작품: 우리 아빠 (https://github.com/kosj/novel-farther)
+검증한 작품: 우리 아빠 (https://github.com/kosj/novel-farther), 빛 없는 자(The Lightless) 체험판 (WebGL 캐릭터·2.5D 배경·손으로 하는 연출)
 
 | 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
 |---|---|---|---|---|---|---|
 | 한 그림으로 대사가 너무 오래 이어짐 | 장면당 그림 1장 | 대사 10~15줄마다 컷이나 표정 변형으로 화면을 바꿈 (컷 115장 추가) | 지침 | `references/script-grammar.md` | 공통 | 1 |
 | 왼팔 끝에 오른손 모양 | 손 방향 오류 | 화면 기준으로 쓴 편집 프롬프트 두 개를 동시에 돌려 고르고 그 영역만 합성 | 지침 | `skills/art-animation/ai-character-consistency/references/prompts.md` | 공통 | 1 |
+| 숨쉬기가 숨이 아니라 몸 전체가 일렁이는 것처럼 보임 | 스프라이트 전체를 같은 비율로 늘이고 줄임 | 어깨·가슴만 들리고 허리에서 0이 되게, 들숨 40%·날숨 60%, 머리는 0.25초 늦게 따라옴 | 지침 | `references/living-stage.md` | 공통 | 1 |
+| 눈 깜박일 때 화난 눈썹이 풀리거나 기운 얼굴에서 한쪽 눈이 안 감김 | 보통 표정의 눈 감은 그림 하나를 모든 표정에 덮음, 눈 상자가 좁음 | 표정마다 눈 감은 그림과 입 벌린 그림을 따로 만들고, 눈 상자를 넉넉히 잡음 | 지침 | `references/living-stage.md` | 공통 | 1 |
+| 대사가 찍힐 때 나는 말소리가 귀에 거슬림 | 톱니·사각파·잡음 섞은 소리, 너무 잦고 큼 | 사인파 + 배음 + 낮은 통과 필터, 초당 약 9.6번 이하, 작게 | 지침 | `references/living-stage.md` | 공통 | 1 |
 | 장면마다 인물이 달라 보임 | 레퍼런스 없이 생성 | 인물 × 나이대 캐릭터 시트를 모든 생성·편집에 레퍼런스로 연결 | 확인 목록 | `skills/art-animation/ai-character-consistency/SKILL.md` | 공통 | 1 |
 | 30대 장면의 아빠가 너무 늙음 | 나이를 말로만 적음 | 해당 나이 시트를 레퍼런스로 다시 그림. 나이는 숫자로 적음 | 확인 목록 | `skills/art-animation/ai-character-consistency/SKILL.md` | 공통 | 1 |
 | 5장 이후 아빠가 젊어졌다 늙었다 함 (47장) | 대화 컷을 30대 기준 장면에서 만들어 30대 모습이 옮겨 감 | 장 순서 대조표를 그 장의 캐릭터 시트와 나란히 보고, 40대 시트로 머리·얼굴만 편집해 합성 | 확인 목록 | `scripts/scene_sheet.py` | 공통 | 1 |
@@ -136,6 +157,7 @@
 | 내려받은 그림 합성 실패 | 다운로드가 중간에 끊김 | 받은 그림을 끝까지 열어 보고 잘렸으면 다시 받는 스크립트로 내려받음 | 자동 검사 | `skills/art-animation/ai-character-consistency/scripts/varco_results.py` | 공통 | 1 |
 | 말하는 사람이 바뀔 때 얼굴 창 흐림이 늦게 켜지며 깜박임 | 얼굴 창의 조상에 opacity 애니메이션 | 시작 키트 엔진에 고친 구조(조상은 transform만, 페이드는 흐림 요소 자신이)가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_blur_flicker.py로 확인 | 구조 | `assets/starter/tools/engine.html` | 공통 | 1 |
 | 휴대폰에서 백그라운드로 가도 소리가 계속 남 | 숨겨진 페이지 처리 없음 | 시작 키트 엔진에 숨김·복귀 처리가 들어 있음. 엔진을 고쳤으면 web-game-mobile-polish의 check_background_audio.py로 확인 | 구조 | `assets/starter/tools/engine.html` | 공통 | 1 |
+| 출시 스크린샷이 장면 전환·색 바뀜 중간에 찍혀 인물이 겹쳐 보임 | 정해진 시간만 기다렸다 한 장만 찍음(캡처 속도에 따라 시점이 흔들림) | store_shots.py가 여러 장을 연달아 찍어 다음 장과 가장 비슷한(멈춘) 장을 고름 | 구조 | `scripts/store_shots.py` | 공통 | 1 |
 
 ## web-frontend/webcam-hand-gesture
 

@@ -1,10 +1,10 @@
 ---
 name: web-visual-novel
-description: 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀티 엔딩 스토리 게임)을 기획부터 출시까지 만들거나 고칠 때 사용. 대본 문법과 변환, 단일 HTML 엔진, 한·영·일 번역과 줄 번호 다시 연결, AI 장면·표정 그림, 배경음·효과음, 처음부터 엔딩까지 자동 플레이 테스트, 장면 순서 대조표, GitHub Pages·itch.io 출시.
+description: 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀티 엔딩 스토리 게임)을 기획부터 출시까지 만들거나 고칠 때 사용. 대본 문법과 변환, 단일 HTML 엔진, 한·영·일 번역과 줄 번호 다시 연결, AI 장면·표정 그림, Live2D처럼 숨 쉬고 고개 돌리는 캐릭터(WebGL), 깊이 있는 2.5D 배경, 손으로 하는 연출(길게 누르기·문지르기·속마음 보기), 배경음·효과음, 자동 플레이 테스트, 장면 순서 대조표, 출시용 스크린샷, GitHub Pages·itch.io 출시.
 metadata:
   category: game-dev
-  tags: [visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages]
-  version: 1.2.0
+  tags: [visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages, webgl, live2d-style, parallax, depth, interactive]
+  version: 1.3.0
   status: stable
   source: "https://github.com/kosj/novel-farther (완성작, 엔진 원본)"
 ---
@@ -29,7 +29,8 @@ metadata:
 ## 준비물
 
 - **시작 키트 `assets/starter/`**: 엔진(`tools/engine.html`), 빌드(`tools/build.py`), 자리표시 그림·소리(`tools/placeholders.py`), 설정 `game.json`, 예제 대본(2장, 엔딩 2개, 한·영·일 번역). 작품마다 바뀌는 것은 모두 `game.json`·`script/`·`i18n/strings.json`에 있다. 사용법은 `assets/starter/README.md`.
-- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/scene_sheet.py`(장면 순서 대조표)
+- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도)
+- 캐릭터 스탠딩을 투명하게: `art-animation/anime-sprite-matting`
 - 그림: 원본 + 레퍼런스를 받는 이미지 편집 도구(VARCO 등). 절차는 `art-animation/ai-character-consistency`
 - 소리: ElevenLabs 등. `references/sound.md`
 - 출시: `game-dev/itch-io-html5-release`, 모바일 다듬기: `web-frontend/web-game-mobile-polish`
@@ -85,6 +86,8 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
 - 장소마다 기준 장면 한 장, 대사에 맞춘 컷(`bg_장면_컷.jpg`)은 기준 장면을 원본으로 만든다.
 - 표정 얼굴은 인물 × 나이대마다 16종, 배경을 지운 투명 WebP(예: 300×336)로 만든다. 장면 속 모습을 바꾸면 그 나이대 얼굴 세트도 같은 시트로 다시 만든다.
 - 엔딩 사진(앨범)은 `images/photo/`.
+- 전신 스탠딩을 쓰는 작품은 배경 지우기를 `art-animation/anime-sprite-matting`으로 하고 그 스킬의 gap_check를 통과시킨다. 팔과 몸통 사이·머리끝에 남은 배경은 큰 화면에서 사용자 눈에 먼저 띈다.
+- 캐릭터를 숨 쉬고 고개 돌리게, 배경에 깊이를, 손으로 하는 연출을 넣으려면 `references/living-stage.md`(무게 지도, 표정별 눈 감은·입 벌린 그림, 깊이 지도, 연출 문법).
 - 나이 이어짐 확인: 빌드 뒤 장면 순서 대조표를 만들어 그 장의 캐릭터 시트와 나란히 본다. 얼굴 세트가 바뀌는 장(엔진 `FACE` 표의 경계)으로 범위를 나눈다.
   ```bash
   python3 scripts/scene_sheet.py --game 게임폴더 --script 게임폴더/build/S.gen.js --from 5 --to 9 --out /tmp/sheets
@@ -116,6 +119,7 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 
 - 웹: 게임 저장소를 GitHub Pages로 그대로 올린다. 커밋 메시지에는 무엇을 왜 바꿨는지 적는다.
 - itch.io: `game-dev/itch-io-html5-release`. 화면 크기가 고정이면 Embed in page 1280×720(그 스킬의 `assets/example-page-visual-novel.md`). 고친 빌드는 zip을 새로 묶고 `zip_check.py diff`로 폴더와 같은지 본 뒤 올린다.
+- 스크린샷은 마지막 빌드에서 `scripts/store_shots.py --at "대본 글귀:파일 이름"`으로 찍는다. 여러 장을 연달아 찍어 장면 전환 중인 장은 버린다. 그림·연출을 고칠 때마다 다시 찍는다.
 - 같은 게임 폴더를 두 곳(저장소, itch용 폴더)에 두고 있다면 바뀐 파일을 양쪽에 똑같이 넣고, zip이 폴더와 같은지 확인한다.
 
 ## 관문
@@ -151,5 +155,6 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 - `references/engine.md` — 폴더 구조, 기능, 연출, 그림 불러오기, 테스트용 전역
 - `references/build-i18n.md` — 빌드 순서, 번역 다시 연결, 다국어 규칙
 - `references/sound.md` — 소리 목록, 라이선스
+- `references/living-stage.md` — WebGL로 움직이는 캐릭터, 2.5D 배경, 장면 빛, 말소리·오르골, 손으로 하는 연출과 대본 문법('빛 없는 자')
 - `lessons.yaml` — 겪은 문제, 반영한 곳, 겪은 횟수. 새 작품을 시작할 때 먼저 훑고, 같은 문제를 다시 겪으면 횟수를 올린다
 - `references/lessons.md` — 가장 큰 교훈과 다음 프로젝트 체크리스트
