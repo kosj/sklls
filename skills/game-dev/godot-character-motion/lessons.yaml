@@ -130,3 +130,21 @@ lessons:
     level: checklist
     where: SKILL.md
     count: 1
+
+  - id: flier-scale-pulse
+    problem: "리깅 안 된 날짐승(가고일)의 날갯짓을 모델 크기 맥동으로 흉내 내서 날개가 움직이지 않고 몸 전체가 부풀었다 줄었다 함"
+    cause: "자동 리깅이 사람·4족만 지원해 날개 뼈가 없음"
+    fix: "wing_rig.py로 날개 뼈 다섯 개와 부드러운 가중치를 넣고 코드로 뼈를 돌림(경첩 축은 몸의 앞 방향)"
+    scope: general
+    level: structure
+    where: scripts/wing_rig.py
+    count: 1
+
+  - id: generated-flier-upright
+    problem: "이미지로 만든 와이번이 정면을 보고 선 자세(꼬리가 아래로)라 위에서 보면 날개만 보이고 몸이 서 있음"
+    cause: "생성용 컨셉 그림을 정면 호버링으로 그림"
+    fix: "wing_rig.py pitch=로 수평 비행 쪽으로 기울이고 게임의 경첩 축도 같은 각만큼 기울임"
+    scope: general
+    level: structure
+    where: scripts/wing_rig.py
+    count: 1
