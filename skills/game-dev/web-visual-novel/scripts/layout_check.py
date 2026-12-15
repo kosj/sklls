@@ -71,9 +71,9 @@ with sync_playwright() as pw:
         for i in range(a.max_steps):
             if pg.query_selector_all('#choices button:not(.gone)') and pg.is_visible('#choices'):
                 pg.wait_for_timeout(1300); choice = pg.evaluate(JS); break
-            if line is None and pg.is_visible('#face'):
+            if line is None:   # 얼굴 창이 있는 대사, 얼굴 창 없이 스탠딩을 쓰는 작품은 이름표가 보이는 대사
                 m = pg.evaluate(JS)
-                if m['text'] and m['text'][3] - m['text'][1] > 40:
+                if (m['face'] or m['who']) and m['text'] and m['text'][3] - m['text'][1] > 40:
                     pg.wait_for_timeout(1500); line = pg.evaluate(JS)
                     if a.shots: pg.screenshot(path=os.path.join(a.shots, f'{tag}_line.png'))
             pg.evaluate('advance()'); pg.wait_for_timeout(20)

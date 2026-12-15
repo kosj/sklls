@@ -1,0 +1,172 @@
+# 교훈 장부. 작품을 만들며 겪은 문제를 적고, 어디에 반영했는지 남깁니다.
+# 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 기록 도구: python3 scripts/lessons.py add|bump|premortem
+
+# 이 스킬을 실제로 써서 검증한 작품 (이름과 주소)
+validated_on:
+  - "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)"
+
+lessons:
+# 항목 형식 (python3 scripts/lessons.py add 로 넣으면 이 형식으로 붙습니다)
+#   - id: example-id          # 영문 소문자·숫자·하이픈, 이 파일 안에서 하나뿐
+#     problem: ""             # 겪은 문제 (눈에 보인 현상)
+#     cause: ""               # 원인
+#     fix: ""                 # 해결, 다음엔 이렇게
+#     scope: general          # general = 다른 작품에도 해당 | project = 그 작품에만 해당
+#     level: guide            # guide(지침) < checklist(확인 목록) < check(자동 검사) < structure(구조)
+#     where: SKILL.md         # 반영한 파일. check·structure는 scripts/ 또는 assets/ 안의 파일
+#     count: 1                # 겪은 횟수. 다시 겪으면 +1 (2가 되면 check·structure로 올려야 통과)
+#     manual_reason: ""       # 2번 넘게 겪었는데 자동화할 수 없을 때만, 그 이유
+
+  - id: sword-points-backward
+    problem: "내려친 뒤에 칼날이 위·뒤를 가리켜 검을 거꾸로 쥔 것처럼 보임"
+    cause: "손 뼈의 어느 축이 칼끝인지 짐작으로 붙였고, 작은 대조표로만 확인함. 다시 겪음: 손바닥 법선(−Z)으로 고쳤지만 펴진 손에서 검이 솟은 꼴이라 사용자가 '방향이 틀리고 쥐고 있지 않다'고 함"
+    fix: "fighter.js의 makeFist가 손가락을 접어 주먹을 만들고, 묶인 자세의 세계 방향(위·앞)에서 엄지·손끝 축을 구해 검을 주먹 안에 넣는다. debug.js로 손 클로즈업을 본다"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 2
+
+  - id: clip-is-long-take
+    problem: "카탈로그 클립이 2~36초짜리 여러 동작 묶음이라, 통째로 재생하면 공격 뒤에 엉뚱한 동작이 이어짐"
+    cause: "클립 이름과 설명만 보고 골랐음"
+    fix: "motion_sheet.py 대조표로 구간과 닿는 순간을 읽어 clip_table.json에 적고 pack_clips.py로 자른다(구간·hit가 범위를 벗어나면 실패)"
+    scope: general
+    level: check
+    where: scripts/pack_clips.py
+    count: 1
+
+  - id: head-down-hides-face
+    problem: "모든 인물이 고개를 숙여 얼굴이 머리카락에 가림"
+    cause: "가져온 모션의 목 회전이 약 27도 앞으로 숙여져 있음"
+    fix: "fighter.js가 매 프레임 목·머리에 뒤로 젖히는 회전을 덧붙인다"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 1
+
+  - id: glb-too-heavy
+    problem: "모델 GLB 11MB에 모션마다 모델이 통째로 든 11MB가 또 붙어 웹에 못 올림"
+    cause: "VARCO 내보내기는 모션 파일에도 메시와 텍스처를 넣음"
+    fix: "export_model.mjs로 정점은 16비트 JSON, 텍스처는 1024 WebP, 모션은 뼈 회전만 뽑는다(모델 3 + 모션 18 = 4.3MB)"
+    scope: general
+    level: structure
+    where: scripts/export_model.mjs
+    count: 1
+
+  - id: animate-per-character
+    problem: "인물마다 모션을 다 만들려면 노드와 포인트가 인물 수만큼 듦"
+    cause: "자동 리깅이 모든 인물에 같은 뼈 이름과 축을 준다는 것을 몰랐음"
+    fix: "모션은 한 인물에게만 입히고, 클립을 뼈 이름으로 모든 인물에 쓴다. Root 위치는 기준 인물과의 차이로 바꾼다"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 1
+
+  - id: headless-battle-too-slow
+    problem: "헤드리스 브라우저(SwiftShader)에서 전투 하나를 끝까지 돌리는 데 몇 분이 걸리고 입력 장면에서 멈춤"
+    cause: "초당 몇 장밖에 못 그리고, 숨 맞추기·선택지는 사람 입력을 기다림"
+    fix: "엔진에 __bFast(배속)·__qteAuto(입력 자동)·__fullBattle 전역을 두고 battle_check.py가 켜고 돌린다"
+    scope: general
+    level: check
+    where: scripts/battle_check.py
+    count: 1
+
+  - id: closeup-blocked-by-partner
+    problem: "목 앞에서 검을 멈추는 장면을 상대 클로즈업으로 잡았더니 주인공 뒤통수가 상대를 다 가림"
+    cause: "closeB 구도는 상대의 정면 쪽에 카메라가 서서, 둘이 붙으면 주인공이 그 사이에 낌"
+    fix: "붙어 있는 순간은 wide + zoom으로 잡는다. 전투마다 battle_shots.py 대조표로 구도를 본다"
+    scope: general
+    level: checklist
+    where: scripts/battle_shots.py
+    count: 1
+
+  - id: varco-points-ran-out
+    problem: "그림 일괄 생성 중 마지막 5장이 Insufficient points로 실패"
+    cause: "커넥터로는 포인트 잔액이 안 보이는데 합계를 따져 보지 않고 실행함"
+    fix: "시작 전에 필요한 포인트 합계를 사용자에게 알리고 잔액을 확인한다. 빠지면 안 되는 것(모델·모션·주요 인물)부터 실행한다"
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: trail-looks-like-fan
+    problem: "검기 궤적이 칼 전체 길이의 넓은 부채꼴 판으로 보임"
+    cause: "칼자루부터 칼끝까지를 띠로 이었고 불투명했음"
+    fix: "칼날 바깥쪽 절반만, 12마디로 짧게, 안쪽은 거의 투명하게"
+    scope: general
+    level: structure
+    where: assets/runtime/fx.js
+    count: 1
+
+  - id: wait-for-function-calls-it
+    problem: "미리 보기 페이지에서 JSON 파싱 오류(<!DOCTYPE)가 남"
+    cause: "Playwright wait_for_function('window.load')는 값이 함수면 그 함수를 인자 없이 불러 버림"
+    fix: "wait_for_function('!!window.load')처럼 참·거짓 식으로 쓴다"
+    scope: general
+    level: structure
+    where: scripts/motion_sheet.py
+    count: 1
+
+  - id: neck-spins-on-hold
+    problem: "싸우다가 인물의 목이 한 바퀴씩 돌아감(멈춘 자세·히트스톱에서)"
+    cause: "고개를 들려고 매 프레임 뼈에 rotateX를 덧붙였는데, three.js 믹서는 값이 바뀐 프레임에만 뼈에 쓴다. 동작이 멈춰 있으면 덧붙인 회전이 계속 쌓였다(목 179도)"
+    fix: "믹서가 쓴 값을 따로 기억하고 거기에 덧붙인다(fighter.js lift). battle_qa.py가 목·머리 꺾임 75도 초과를 실패로 잡는다(옛 코드로 돌리면 179도로 실패하는 것을 확인)"
+    scope: general
+    level: check
+    where: scripts/battle_qa.py
+    count: 1
+
+  - id: hit-time-from-unarmed-motion
+    problem: "타격 효과는 나는데 칼날이 상대 옆 0.5를 지나가거나 뒤를 가리킴"
+    cause: "'베기' 모션의 원본이 맨손 동작이라 눈으로 고른 닿는 순간이 검과 어긋났고, 칼끝이 옆으로 40도 떨어지는 동작인데 정면으로만 다가섬"
+    fix: "hit_points.py로 칼끝이 앞으로 나가는 순간과 그 위치(pos)를 재고, battle.js attack이 pos에서 설 거리와 몸을 틀 각도를 구한다. battle_qa.py가 맞음·막힘에서 칼날이 0.45 넘게 떨어지면 실패"
+    scope: general
+    level: check
+    where: scripts/hit_points.py
+    count: 1
+
+  - id: contact-pose-skipped
+    problem: "빠른 찌르기에서 히트스톱이 칼을 이미 거둔 자세를 잡음"
+    cause: "닿는 자세가 0.1초뿐이라, 기다림이 한 프레임 늦게 풀리면 지나감"
+    fix: "닿는 순간 동작 시각을 hit에 맞춘 뒤 히트스톱을 건다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1
+
+  - id: qte-breaks-story
+    problem: "사용자가 전투 중 조작(숨 맞추기, 초식 고르기)이 이야기 맥락을 끊는다고 함"
+    cause: "'성장을 손으로 겪게 한다'며 비주얼 노벨 전투에 타이밍 입력과 시간 제한 선택지를 넣음"
+    fix: "전투는 조작 없는 연출로 만든다. 숨은 화면이 느려지는 박자로, 고민과 실패는 자막과 안무 순서로 보여 준다. battle.js에서 입력 코드를 뺐다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1
+
+  - id: screenshots-missed-bugs
+    problem: "전투마다 화면 몇 장만 보고 통과시켰더니, 사용자가 검·목·겹침 문제를 여럿 찾음"
+    cause: "배속으로 끝까지 도는지만 확인했고, 시간이 쌓여야 드러나는 문제와 타격 순간의 자세는 보지 않음"
+    fix: "battle_qa.py: 전투 시계를 한 칸씩 직접 넘기며 수치를 재고, 0.4초마다와 타격마다 찍은 대조표를 사람이 끝까지 본다"
+    scope: general
+    level: check
+    where: scripts/battle_qa.py
+    count: 1
+
+  - id: unarmed-overlaps
+    problem: "맨손 인물(장풍)이 상대 몸에 붙어 서서 두 몸이 겹쳐 보임"
+    cause: "손이 닿는 거리로 다가서게 함"
+    fix: "맨손은 손 + 0.5, 최소 0.82 × 키 거리에서 친다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1
+
+  - id: ots-hides-impact
+    problem: "타격 순간에 공격자의 등이 맞는 쪽을 가리고, 큰 먹 얼룩이 두 인물을 덮음"
+    cause: "어깨 너머 구도로 타격을 잡았고 얼룩 크기를 1.5까지 키움"
+    fix: "타격은 옆 구도(wide·wideR·low)로 잡고 어깨 너머 구도는 기다리는 장면에만. 얼룩은 0.5(큰 타격 0.85), 투명도 0.6"
+    scope: general
+    level: checklist
+    where: references/choreography.md
+    count: 1

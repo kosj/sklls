@@ -33,6 +33,7 @@ GRAMMAR = """
   ?if 조건 / ?else / ?end      :라벨 / -> 라벨 / ?go 조건 -> 라벨 / $ 플래그=1
   #end 엔딩ID
 """
+ACTS = {'battle', 'title'}   # 멈추는 연출: %battle 전투id, %title 큰 글씨 | 작은 글씨
 EXPR = ['n', 's', 'l', 'sad', 'cry', 'sur', 'ang', 'emb', 'wor', 'tsm', 'ser', 'tir', 'pout', 'smk', 'thk', 'pan']
 FX = {'rain', 'drizzle', 'sleet', 'storm', 'snow', 'petal', 'leaf', 'motes', 'firefly', 'star', 'confetti', 'none'}
 LANG_NAMES = {'ko': '한국어', 'en': 'English', 'ja': '日本語', 'zh': '中文', 'es': 'Español', 'fr': 'Français', 'de': 'Deutsch', 'pt': 'Português'}
@@ -96,7 +97,7 @@ def parse_bg(raw):
     return node
 
 
-def parse_script(files, label_fmt):
+def parse_script(files, label_fmt, labels_list=None):
     S, labels, gotos = [], {}, []
     cur = opt = iff = blk = None
     chn = 0
@@ -138,14 +139,26 @@ def parse_script(files, label_fmt):
                     S.append(blk)
                     blk = None
                     continue
-                if raw.startswith(('?', '#', ':', '->', '$', '>')):
-                    fail(where, '?if 블록 안에는 대사·내레이션·장면 전환만 둡니다')
+                if raw.startswith(('?', '#', ':', '->', '$', '>', '%')):
+                    fail(where, '?if 블록 안에는 대사·내레이션·장면 전환만 둡니다 (연출 %% 도 밖에 둡니다)')
                 if raw.startswith(('@=', '@+')):
                     fail(where, '@= @+ 는 ?if 블록 안에서 쓸 수 없습니다')
                 if raw.startswith('@'):
                     blk[blk['_side']].append(dict(parse_bg(raw), _at=where))
                 else:
                     blk[blk['_side']].append(parse_line(raw, where) + [where])
+                continue
+            if raw.startswith('%'):
+                m = re.match(r'^%(\w+)(?:\s+(.*))?$', raw.strip())
+                if not m:
+                    fail(where, '연출은 "%이름 인자" 형식입니다')
+                node = {'act': m.group(1), '_at': where}
+                arg = (m.group(2) or '').strip()
+                if ' | ' in arg:
+                    node['a'], node['b'] = [x.strip() for x in arg.split(' | ', 1)]
+                elif arg:
+                    node['a'] = arg
+                S.append(node)
                 continue
             if raw.startswith('@='):
                 if not re.match(r'^@=\w*$', raw.strip()):
@@ -165,7 +178,7 @@ def parse_script(files, label_fmt):
                 if len(bits) < 3:
                     fail(where, '"#ch 번호 제목" 형식입니다')
                 chn += 1
-                S.append({'ch': chn, 't': label_fmt.replace('{n}', str(chn)) + '  ' + bits[2].strip(), '_title': bits[2].strip(), '_at': where})
+                S.append({'ch': chn, 't': (labels_list[chn - 1] if labels_list and chn <= len(labels_list) else label_fmt.replace('{n}', str(chn))) + '  ' + bits[2].strip(), '_title': bits[2].strip(), '_at': where})
                 continue
             if raw == '#end' or raw.startswith('#end '):
                 S.append({'end': raw[5:].strip() or 'A', '_at': where})
@@ -311,7 +324,7 @@ def main():
     if not files:
         sys.exit('script/s10.txt 처럼 대본 파일이 있어야 합니다')
     try:
-        S = parse_script(files, G['chapter_label'][SRC])
+        S = parse_script(files, G['chapter_label'][SRC], (G.get('chapter_labels') or {}).get(SRC))
     except ScriptError as e:
         sys.exit('대본 오류 ' + str(e))
 
@@ -358,6 +371,13 @@ def main():
                 problems.append('%s: @= @+ 앞에 장면(@장면키)이 먼저 나와야 합니다' % at)
             elif state['bg'] in variants:
                 variants[state['bg']].add(n['v'])
+        if 'act' in n:
+            if n['act'] not in ACTS:
+                problems.append('%s: 모르는 연출 %%%s (있는 것: %s)' % (at, n['act'], ' '.join(sorted(ACTS))))
+            elif n['act'] == 'battle' and n.get('a') not in G.get('battles', {}):
+                problems.append('%s: 전투 %s 가 game.json battles 에 없습니다' % (at, n.get('a')))
+            elif n['act'] == 'title' and not n.get('a'):
+                problems.append('%s: %%title 큰 글씨 | 작은 글씨' % at)
         if 'end' in n and n['end'] not in endings:
             problems.append('%s: 엔딩 %s 이 game.json endings 에 없습니다' % (at, n['end']))
     walk(S, check)
@@ -442,7 +462,8 @@ def main():
                     if text.startswith(UI[SRC][tag]) and not t.startswith(UI[l][tag]):
                         bad.append('%s 번역이 "%s"로 시작해야 합니다: %s' % (at, UI[l][tag], t))
             if kind == 'ch':
-                t = G['chapter_label'][l].replace('{n}', str(node['ch'])) + '  ' + t
+                ll = (G.get('chapter_labels') or {}).get(l)
+                t = (ll[node['ch'] - 1] if ll and node['ch'] <= len(ll) else G['chapter_label'][l].replace('{n}', str(node['ch']))) + '  ' + t
             arr.append(t)
         arrays[l] = arr
         if missing:
@@ -470,6 +491,15 @@ def main():
         faces.add((c['set'], 'sad'))
     for fs, ex in sorted(faces):
         need('images/anim/face_%s_%s.webp' % (fs, ex), 'face', set=fs, expr=ex)
+    SPR = {w: c['sprite'] for w, c in chars.items() if c.get('sprite')}
+    for w, sp in SPR.items():
+        for ex in sp['ex']:
+            need('images/ch/%s_%s.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex)
+    for bid, b in G.get('battles', {}).items():
+        if b['arena'] not in scenes:
+            sys.exit('설정 오류\n  전투 %s 의 arena %s 가 scenes 에 없습니다' % (bid, b['arena']))
+        if b.get('bgm') and b['bgm'] not in bgms:
+            sys.exit('설정 오류\n  전투 %s 의 bgm %s 가 bgm 에 없습니다' % (bid, b['bgm']))
     photos = list(G.get('album', [])) + ['end' + k for k, e in endings.items() if e.get('photo')]
     for p in photos:
         need('images/photo/%s.webp' % p, 'photo', key=p)
@@ -500,7 +530,9 @@ def main():
     ENDS = {k: dict(t=e['t'][SRC], img=e['img'], fx=e.get('fx', 'none'), bgm=e.get('bgm', ''), got=e['got'][SRC], hint=e['hint'][SRC],
                     **({'photo': True} if e.get('photo') else {}), **({'sad': True} if e.get('sad') else {})) for k, e in endings.items()}
     CFG = {'id': G['id'], 'langs': LANGS, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
-           'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', [])}
+           'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', []),
+           'sprites': SPR, 'ink': bool(G.get('ink')), 'battles': G.get('battles', {}), 'stage_meta': G.get('stage_meta', {}),
+           'stage_off': [k for k, sc in scenes.items() if sc.get('stage') is False]}
     I18N = {
         'UI': UI,
         'NAMES': {l: {w: c['names'][l] for w, c in chars.items() if l in c.get('names', {})} for l in OTHERS},
@@ -535,6 +567,11 @@ def main():
         css += '.langrow,#langSeg,[data-i="lang"]{display:none}'
     btn = lambda cls: ''.join('<button type="button"%s data-l="%s" lang="%s">%s</button>' % (cls, l, l, LANG_NAMES.get(l, l)) for l in LANGS)
     esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    ext = os.path.join(TOOLS, 'ext')
+    ext_js = '\n'.join(open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(ext, '*.js'))))
+    skin = os.path.join(ext, 'skin.css')
+    tpl = tpl.replace('/*EXT_JS*/', ext_js).replace('/*SKIN*/', open(skin, encoding='utf-8').read() if os.path.exists(skin) else '')
+    tpl = tpl.replace('</title>', '</title>\n' + G['head'], 1) if G.get('head') else tpl
     out = (tpl.replace('/*DATA*/', data).replace('/*THEME*/', css)
            .replace('{{LANG}}', SRC).replace('{{THEME_COLOR}}', theme.get('--night', '#10162b'))
            .replace('{{TITLE}}', esc(UI[SRC]['title'])).replace('{{TAGLINE}}', esc(UI[SRC]['tagline']))

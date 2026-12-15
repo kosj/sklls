@@ -29,6 +29,8 @@ python3 tools/build.py          # 다시 빌드
 | `index.html`, `i18n/<언어>.js` | 게임. 빌드 결과 | 고치지 않는다 (배포를 위해 커밋은 한다) |
 | `build/` | 빌드 중간 파일(`assets.json` 필요한 파일 목록, `S.gen.js` 대본 데이터) | 커밋하지 않는다 |
 | `tools/engine.html` | 엔진 틀(화면, 연출, 저장, 메뉴, 갤러리) | 엔진을 바꿀 때만 |
+| `tools/ext/*.js` | 엔진에 덧붙는 모듈: `stage.js`(움직이는 스탠딩), `ink.js`(먹 번짐 전환), `acts.js`(멈추는 연출 `%title`·`%battle`). 빌드가 이름순으로 합친다 | 연출을 더할 때 |
+| `tools/ext/skin.css` | (선택) 작품 스킨. 엔진 CSS 뒤에 들어간다. 크기를 바꾼 요소는 휴대폰 가로 규칙도 같이 적는다 | 작품마다 |
 | `tools/ui_base.json` | 메뉴 같은 기본 화면 문구 (한·영·일) | 거의 안 고친다 |
 
 ## 대본 문법
@@ -50,6 +52,8 @@ N: 내레이션 !phone          내레이션, 끝에 !효과음
 ?if brave>=1 … ?else … ?end 조건 분기 (조건: 이름, !이름, 이름>=2, 여러 개면 모두 만족)
 :라벨 / -> 라벨 / ?go 조건 -> 라벨 / $ love=1
 #end A                     엔딩 (game.json endings 에 있어야 함)
+%title 淸風拂塵 | 맑은 바람   멈추는 연출: 먹빛 바탕에 붓글씨가 한 자씩 찍힌다 (큰 글씨 | 작은 글씨). 누르면 넘어간다
+%battle bamboo             멈추는 연출: 3D 전투 (game.json battles 의 id, battle.js 가 있어야 함. 없으면 그냥 넘어간다)
 // 메모                     빌드가 무시하는 줄
 ```
 
@@ -79,6 +83,13 @@ N: 내레이션 !phone          내레이션, 끝에 !효과음
 | `bgm`, `sfx` | 소리 파일. 효과음은 `vol`(0~1), `fx`(`flash` 번쩍, `wipe` 책장 넘김, `sms` 문자 상자 흔들림). `choice`, `chapter`는 선택·장 시작에 쓰인다 |
 | `chapters` | 장 카드에 제목 아래로 보일 한 줄(언어별), 예: "봄 · 하나 27세" |
 | `endings` | 엔딩 ID별 `img`(장면 키), `fx`, `bgm`, `t` 제목, `got` 이 길을 고른 이유, `hint` 아직 못 본 사람에게 주는 힌트, `photo`(앨범에 `end<ID>` 사진), `sad`(크레딧 얼굴을 슬픈 표정으로) |
+| `characters.<이름>.sprite` | 움직이는 스탠딩: `{"set": "mj", "ex": ["n","s","sad"], "side": "left", "blink": true, "map": {"cry": "sad"}, "noblink": ["s"]}`. `ex`는 가진 표정 그림, 없는 표정은 가까운 것으로(또는 `map`으로) 바꿔 쓴다. 그림은 `images/ch/<set>_<표정>.webp`(768×1024 투명), 눈 감은 그림 `<set>_blink.webp` |
+| `stage_meta.<set>` | 스탠딩을 휘는 기준(그림 너비·높이를 1로): `{"head": [cx, cy, 반지름], "neck": y, "waist": y, "eye": [x, y, w, h]}`. `eye`가 없으면 눈을 깜박이지 않는다 |
+| `scenes.<키>.stage` | `false`면 그 장면에서는 스탠딩을 숨긴다(그림만으로 가는 장면). `@+컷`이 떠 있는 동안에도 숨는다 |
+| `chapter_labels` | 장 번호 이름을 직접 정할 때: `{"ko": ["서장", "제1장", …]}` |
+| `ink` | `true`면 장면이 바뀔 때 먹이 번져 덮었다 걷힌다 |
+| `battles` | `%battle id`가 쓸 전투: `{"id": {"arena": 장면 키, "bgm": 곡, "a": 주인공, "b": 상대}}`. 전투 모듈은 `game-dev/web-3d-fight-scene` |
+| `head` | `<title>` 뒤에 넣을 HTML(검색용 meta 등) |
 | `album` | 엔딩을 하나라도 보면 열리는 공통 앨범 사진 키 목록 (`images/photo/<키>.webp`). 비우면 앨범이 숨는다 |
 
 ## 번역

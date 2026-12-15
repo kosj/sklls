@@ -123,6 +123,20 @@ def face(path, fset, expr):
     im.save(path, 'WEBP', quality=90)
 
 
+def sprite(path, sset, expr):
+    """스탠딩 자리표시: 투명 바탕 768×1024, 머리·몸통 실루엣과 이름표 (살아 있는 무대용)."""
+    W, H = 768, 1024
+    h = hue(sset)
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    body, skin = rgb(h, .35, .55) + (255,), rgb((h + .08) % 1, .25, .9) + (255,)
+    d.rounded_rectangle([W * .2, H * .3, W * .8, H + 40], radius=120, fill=body)
+    d.rectangle([W * .43, H * .24, W * .57, H * .33], fill=skin)
+    d.ellipse([W * .34, H * .06, W * .66, H * .28], fill=skin)
+    d.text((W / 2, H * .5), '%s\n%s' % (sset, expr), font=font(64), fill=(255, 255, 255, 255), anchor='mm', align='center', stroke_width=3, stroke_fill=(30, 30, 40, 255))
+    im.save(path, 'WEBP', quality=85)
+
+
 def photo(path, key):
     W, H = 640, 480
     h = hue(key)
@@ -175,6 +189,8 @@ def main():
             face(path, x['set'], x['expr'])
         elif k == 'photo':
             photo(path, x['key'])
+        elif k == 'sprite':
+            sprite(path, x['set'], x['expr'])
         elif k in ('bgm', 'sfx'):
             if path.lower().endswith('.wav'):
                 wav(path, k, x['key'])

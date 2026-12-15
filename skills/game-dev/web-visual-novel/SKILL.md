@@ -4,7 +4,7 @@ description: 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀�
 metadata:
   category: game-dev
   tags: [visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages, webgl, live2d-style, parallax, depth, interactive]
-  version: 1.3.0
+  version: 1.4.0
   status: stable
   source: "https://github.com/kosj/novel-farther (완성작, 엔진 원본)"
 ---
@@ -12,6 +12,7 @@ metadata:
 # 웹 비주얼 노벨 만들기
 
 '우리 아빠'(17장, 선택지 72개, 엔딩 4개, 장면 129장 + 컷 115장, 표정 14세트 × 16종, 한·영·일)를 만들고 출시하며 검증한 절차다.
+'무명검'(서장+6장, 엔딩 4개, 움직이는 스탠딩 5명, 3D 전투 7회)에서 시작 키트에 스탠딩 무대·멈추는 연출·먹 번짐 전환을 더했다.
 대본 한 벌로 웹 게임, 3개 국어, 그림, 소리, 자동 테스트, itch.io 출시까지 이어진다.
 
 ```
@@ -87,7 +88,9 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
 - 표정 얼굴은 인물 × 나이대마다 16종, 배경을 지운 투명 WebP(예: 300×336)로 만든다. 장면 속 모습을 바꾸면 그 나이대 얼굴 세트도 같은 시트로 다시 만든다.
 - 엔딩 사진(앨범)은 `images/photo/`.
 - 전신 스탠딩을 쓰는 작품은 배경 지우기를 `art-animation/anime-sprite-matting`으로 하고 그 스킬의 gap_check를 통과시킨다. 팔과 몸통 사이·머리끝에 남은 배경은 큰 화면에서 사용자 눈에 먼저 띈다.
-- 캐릭터를 숨 쉬고 고개 돌리게, 배경에 깊이를, 손으로 하는 연출을 넣으려면 `references/living-stage.md`(무게 지도, 표정별 눈 감은·입 벌린 그림, 깊이 지도, 연출 문법).
+- 움직이는 스탠딩(숨·고개·머리카락·눈 깜박임)은 시작 키트에 들어 있다: `game.json`의 `characters.<이름>.sprite`와 `stage_meta`만 적으면 된다(`assets/starter/README.md`). 표정은 바탕 스탠딩에서 얼굴만 편집해 합성하고(알파는 바탕 것을 그대로), 눈 감은 그림 한 장을 더 만든다. 얼굴 창은 쓰지 않는다.
+- 무게 지도로 머리카락을 따로 흔들기, 배경에 깊이, 손으로 하는 연출은 `references/living-stage.md`(무게 지도, 표정별 눈 감은·입 벌린 그림, 깊이 지도, 연출 문법).
+- 붓글씨 제목(`%title`), 3D 전투(`%battle`) 같은 멈추는 연출은 `tools/ext/acts.js`의 `ACT`에 더하고 `tools/build.py`의 `ACTS`에 이름을 넣는다. 3D 전투는 `game-dev/web-3d-fight-scene`.
 - 나이 이어짐 확인: 빌드 뒤 장면 순서 대조표를 만들어 그 장의 캐릭터 시트와 나란히 본다. 얼굴 세트가 바뀌는 장(엔진 `FACE` 표의 경계)으로 범위를 나눈다.
   ```bash
   python3 scripts/scene_sheet.py --game 게임폴더 --script 게임폴더/build/S.gen.js --from 5 --to 9 --out /tmp/sheets
@@ -96,7 +99,7 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
 
 ### 5. 소리
 
-`references/sound.md`. 배경음 8곡, 효과음 8종('우리 아빠' 기준 값이다. 작품의 분위기 수에 맞춰 정한다), 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
+`references/sound.md`. 생성한 효과음은 `scripts/sfx_cut.py`로 쓸 토막만 자른다. 배경음 8곡, 효과음 8종('우리 아빠' 기준 값이다. 작품의 분위기 수에 맞춰 정한다), 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
 
 ### 6. 번역
 
@@ -159,6 +162,7 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 - `references/engine.md` — 폴더 구조, 기능, 연출, 그림 불러오기, 테스트용 전역
 - `references/build-i18n.md` — 빌드 순서, 번역 다시 연결, 다국어 규칙
 - `references/sound.md` — 소리 목록, 라이선스
+- `game-dev/web-3d-fight-scene` — 대본의 `%battle`로 부르는 실시간 3D 전투 장면
 - `references/living-stage.md` — WebGL로 움직이는 캐릭터, 2.5D 배경, 장면 빛, 말소리·오르골, 손으로 하는 연출과 대본 문법('빛 없는 자')
 - `lessons.yaml` — 겪은 문제, 반영한 곳, 겪은 횟수. 새 작품을 시작할 때 먼저 훑고, 같은 문제를 다시 겪으면 횟수를 올린다
 - `references/lessons.md` — 가장 큰 교훈과 다음 프로젝트 체크리스트

@@ -1,0 +1,112 @@
+// 전투 효과: 입자(불티·먹물·눈·꽃잎), 검기 궤적, 검기 초승달, 먹 얼룩, 바닥 충격파
+import * as THREE from 'three';
+
+export class Particles {
+  constructor(scene, max = 700) {
+    this.max = max; this.n = 0;
+    this.pos = new Float32Array(max * 3); this.vel = new Float32Array(max * 3); this.col = new Float32Array(max * 4); this.size = new Float32Array(max);
+    this.life = new Float32Array(max); this.ttl = new Float32Array(max); this.grav = new Float32Array(max); this.drag = new Float32Array(max); this.amb = new Uint8Array(max); this.base = new Float32Array(max);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.col, 4)); g.setAttribute('psize', new THREE.BufferAttribute(this.size, 1));
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uScale: { value: 600 } },
+      vertexShader: 'attribute float psize; attribute vec4 color; varying vec4 vC; uniform float uScale; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * uScale / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'varying vec4 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.15, length(d)); gl_FragColor = vec4(vC.rgb, vC.a * a); }' });
+    this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 5; scene.add(this.points);
+    for (let i = 0; i < max; i++) this.life[i] = -1;
+    this.cursor = 0;
+  }
+  spawn(p, v, c, size, ttl, grav = 0, drag = 0, amb = 0) {
+    let i = this.cursor; for (let k = 0; k < this.max; k++) { if (this.life[i] < 0) break; i = (i + 1) % this.max; }
+    this.cursor = (i + 1) % this.max;
+    this.pos.set(p, i * 3); this.vel.set(v, i * 3); this.col.set(c, i * 4); this.size[i] = size; this.life[i] = 0; this.ttl[i] = ttl; this.grav[i] = grav; this.drag[i] = drag; this.amb[i] = amb; this.col[i*4+3] = c[3];
+    this.base[i] = c[3]; return i;
+  }
+  burst(p, n, o) { // o: {speed, spread:[x,y,z], color, size, ttl, grav, drag, dir:[x,y,z]}
+    for (let k = 0; k < n; k++) {
+      const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = o.speed * (0.35 + Math.random() * 0.9), d = o.dir || [0, 0, 0];
+      this.spawn([p.x + (Math.random() - .5) * (o.jit || 0), p.y + (Math.random() - .5) * (o.jit || 0), p.z + (Math.random() - .5) * (o.jit || 0)],
+        [Math.sin(ph) * Math.cos(th) * sp + d[0], Math.abs(Math.cos(ph)) * sp * (o.up === undefined ? 1 : o.up) + d[1], Math.sin(ph) * Math.sin(th) * sp + d[2]],
+        o.color, o.size * (0.6 + Math.random() * 0.8), o.ttl * (0.6 + Math.random() * 0.7), o.grav || 0, o.drag || 0);
+    }
+  }
+  update(dt, wind = 0) {
+    const P = this.pos, V = this.vel, C = this.col;
+    for (let i = 0; i < this.max; i++) {
+      if (this.life[i] < 0) continue;
+      this.life[i] += dt; const k = this.life[i] / this.ttl[i];
+      if (k >= 1) { this.life[i] = -1; C[i*4+3] = 0; P[i*3+1] = -99; continue; }
+      V[i*3+1] -= this.grav[i] * dt; const dr = Math.exp(-this.drag[i] * dt); V[i*3] *= dr; V[i*3+1] *= dr; V[i*3+2] *= dr;
+      P[i*3] += (V[i*3] + (this.amb[i] ? wind + Math.sin(this.life[i] * 2 + i) * 0.08 : 0)) * dt; P[i*3+1] += V[i*3+1] * dt; P[i*3+2] += V[i*3+2] * dt;
+      C[i*4+3] = this.base[i] * (this.amb[i] ? Math.min(1, k * 6) * Math.min(1, (1 - k) * 6) : (1 - k * k));
+    }
+    this.points.geometry.attributes.position.needsUpdate = true; this.points.geometry.attributes.color.needsUpdate = true;
+  }
+  clear() { for (let i = 0; i < this.max; i++) { this.life[i] = -1; this.col[i*4+3] = 0; } }
+}
+
+export class Trail {   // 칼끝이 지나간 자리를 띠로 남긴다
+  constructor(scene, color, n = 12) {
+    this.n = n; this.hist = []; this.on = 0;
+    const g = new THREE.BufferGeometry(); this.pos = new Float32Array(n * 2 * 3); this.al = new Float32Array(n * 2);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('al', new THREE.BufferAttribute(this.al, 1));
+    const ed = new Float32Array(n * 2); for (let i = 0; i < n; i++) ed[i*2+1] = 1; g.setAttribute('edge', new THREE.BufferAttribute(ed, 1));
+    const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(color) }, uA: { value: 1 } },
+      vertexShader: 'attribute float al; attribute float edge; varying float vA; varying float vE; void main(){ vA = al; vE = edge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 uC; uniform float uA; varying float vA; varying float vE; void main(){ float e = smoothstep(0.0, 0.55, vE); gl_FragColor = vec4(mix(uC, vec3(1.0), e * e * 0.8), vA * uA * (0.06 + 0.7 * e * e)); }' });
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; scene.add(this.mesh);
+  }
+  update(base, tip, dt) {
+    this.on = Math.max(0, this.on - dt * 2.2);
+    this.hist.unshift([base.x, base.y, base.z, tip.x, tip.y, tip.z]); if (this.hist.length > this.n) this.hist.pop();
+    for (let i = 0; i < this.n; i++) {
+      const h = this.hist[Math.min(i, this.hist.length - 1)]; this.pos.set(h, i * 6);
+      const a = (1 - i / (this.n - 1)); this.al[i*2] = this.al[i*2+1] = a * a;
+    }
+    this.mat.uniforms.uA.value = Math.min(1, this.on);
+    this.mesh.visible = this.on > 0.01;
+    this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.al.needsUpdate = true;
+  }
+  reset() { this.hist.length = 0; this.on = 0; }
+}
+
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const crescent = () => canvasTex(256, 256, (g, w, h) => {
+  g.translate(w / 2, h / 2);
+  for (let i = 0; i < 26; i++) { const r = 96 + i * 0.9, a = 0.05 + i * 0.012; g.strokeStyle = 'rgba(255,255,255,' + a + ')'; g.lineWidth = 26 - i; g.lineCap = 'round'; g.beginPath(); g.arc(-18 + i * 0.5, 0, r, -1.15, 1.15); g.stroke(); }
+});
+const splat = seed => canvasTex(256, 256, (g, w, h) => {
+  let s = seed; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  g.fillStyle = '#0b0908'; g.translate(w / 2, h / 2);
+  for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = R() * R() * 86, r = 34 * (1 - d / 110) * (0.4 + R()); g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, r, r * (0.6 + R() * 0.5), a, 0, 6.283); g.fill(); }
+  for (let i = 0; i < 40; i++) { const a = R() * 6.283, d = 60 + R() * 62; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, 1 + R() * 5, 0, 6.283); g.fill(); }
+  for (let i = 0; i < 9; i++) { const a = R() * 6.283; g.lineWidth = 2 + R() * 5; g.strokeStyle = '#0b0908'; g.beginPath(); g.moveTo(Math.cos(a) * 30, Math.sin(a) * 30); g.lineTo(Math.cos(a) * (80 + R() * 44), Math.sin(a) * (80 + R() * 44)); g.stroke(); }
+});
+const ringTex = () => canvasTex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w/2, h/2, 70, w/2, h/2, 126); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.75, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const blobTex = () => canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w/2, h/2, 4, w/2, h/2, 62); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+
+export class Bursts {   // 카메라를 보는 납작한 그림들: 검기 초승달, 먹 얼룩, 바닥 충격파
+  constructor(scene) {
+    this.scene = scene; this.items = [];
+    this.tex = { crescent: crescent(), ring: ringTex(), blob: blobTex(), splat: [splat(7), splat(31), splat(113)] };
+    this.plane = new THREE.PlaneGeometry(1, 1);
+  }
+  add(kind, p, o = {}) {
+    const m = new THREE.MeshBasicMaterial({ map: kind === 'splat' ? this.tex.splat[(Math.random() * 3) | 0] : this.tex[kind], transparent: true, depthWrite: false, depthTest: kind !== 'splat' && !o.front,
+      blending: kind === 'splat' ? THREE.NormalBlending : THREE.AdditiveBlending, color: o.color === undefined ? 0xffffff : o.color, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(this.plane, m); mesh.position.copy(p); mesh.renderOrder = kind === 'splat' ? 3 : 6;
+    if (kind === 'ring') mesh.rotation.x = -Math.PI / 2;
+    this.scene.add(mesh);
+    this.items.push({ mesh, kind, t: 0, ttl: o.ttl || 0.3, s0: o.s0 || 0.3, s1: o.s1 || 1.2, roll: o.roll === undefined ? Math.random() * 6.283 : o.roll, a: o.a === undefined ? 1 : o.a, flat: kind === 'ring' });
+  }
+  update(dt, cam) {
+    for (let i = this.items.length - 1; i >= 0; i--) {
+      const it = this.items[i]; it.t += dt; const k = it.t / it.ttl;
+      if (k >= 1) { this.scene.remove(it.mesh); it.mesh.material.dispose(); this.items.splice(i, 1); continue; }
+      const e = 1 - Math.pow(1 - k, 3), s = it.s0 + (it.s1 - it.s0) * e; it.mesh.scale.setScalar(s);
+      it.mesh.material.opacity = it.a * (it.kind === 'splat' ? Math.min(1, (1 - k) * 2.2) : 1 - k * k);
+      if (!it.flat) { it.mesh.quaternion.copy(cam.quaternion); it.mesh.rotateZ(it.roll); }
+    }
+  }
+  clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.material.dispose(); } this.items.length = 0; }
+}

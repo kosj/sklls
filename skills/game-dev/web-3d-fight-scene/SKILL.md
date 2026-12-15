@@ -1,0 +1,142 @@
+---
+name: web-3d-fight-scene
+description: 웹 게임·비주얼 노벨 안에 실시간 3D 검술·격투 장면(컷신, 전투 연출)을 넣을 때 사용. VARCO 3D로 캐릭터 그림 한 장을 3D 모델·자동 리깅·모션(검 휘두르기·막기·피하기·맞기)으로 만들고, three.js로 그린 배경 그림 위에서 재생한다. 모션 구간 고르기, 히트스톱·검기 궤적·먹 튀김·카메라 흔들림 같은 타격감, 숨 맞추기·초식 고르기(QTE), 세로 화면 구도, 헤드리스 검사까지. 3D battle cutscene in browser, three.js skinned character, image to 3D, auto rig, sword fight choreography, hit stop, sword trail, wuxia action, visual novel battle, GLB too heavy for web.
+metadata:
+  category: game-dev
+  tags: [three.js, webgl, 3d, battle, 전투, 검술, 무협, action, cutscene, varco, rigging, animation, 모션, hitstop, visual-novel, playwright, qa]
+  version: 1.1.0
+  status: stable
+  source: "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)"
+---
+
+# 웹 게임 안의 실시간 3D 검술 장면
+
+무협 비주얼 노벨 '무명검'(서장+6장, 3D 전투 7회, 인물 3명 + 먹빛 자객)에서 만든 절차와 도구다.
+캐릭터 시트 한 장에서 3D 모델·리깅·모션을 뽑아, 대화 장면에서 쓰던 배경 그림 위에 3D 인물을 올려 싸우게 한다.
+
+```
+캐릭터 시트(정면 전신, A자 자세) ─ VARCO Generate3D(tPose=1) ─ Rig ─ Animate × 클립
+      └ export_model.mjs ─ 모델 JSON + 텍스처        └ export_model.mjs clip ─ 클립 JSON
+motion_sheet.py(구간 고르기) ─ hit_points.py(칼끝으로 닿는 순간·위치 재기) ─ clip_table.json ─ pack_clips.py ─ clips.json
+runtime(fighter·fx·battle·scripts) ─ esbuild ─ battle.js ─ 게임의 %battle 연출
+battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실시간으로 끝까지 도는가) · battle_shots.py(구도 확인)
+```
+
+## 언제 쓰나
+
+- 2D 비주얼 노벨·웹 게임에 '움직이는 액션'이 필요하다(전투, 대련, 수련, 결투 컷신).
+- 그림 한 장으로 3D 캐릭터와 모션을 만들어 브라우저에서 돌리고 싶다.
+- 3D 장면이 밋밋하다, 타격감이 없다, 검을 쥐고 있지 않다, 목이 돌아간다, 세로 화면에서 인물이 작다는 말을 들었다.
+
+맞지 않는 경우: 플레이어가 직접 조작하는 액션 게임(이 스킬은 안무가 정해진, 조작 없는 연출 장면), Godot 프로젝트(`game-dev/godot-character-motion`).
+
+## 준비물
+
+- VARCO 3D 커넥터(`Generate3D`, `Rig`, `Animate`). 포인트는 '무명검' 기준 모델 1개 200, 리깅 0, 모션 1개 10(2026-12 확인). 잔액은 커넥터로 볼 수 없으니 사용자에게 묻는다.
+- `npm i three esbuild @gltf-transform/core`, `pip install playwright pillow && playwright install chromium`
+- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`
+- 이 스킬의 `assets/runtime/`: `fighter.js`(모델·클립 불러오기, 윤곽선, 주먹 쥐기와 검), `fx.js`(입자·검기 궤적·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
+- 게임 쪽 연결: `game-dev/web-visual-novel` 시작 키트의 `%battle` 연출(엔진이 `battle.js`를 불러 `window.VNBattle.play(id, ctx)`를 부른다)
+
+## 작업 순서
+
+### 1. 모델 만들기 (VARCO)
+
+1. 캐릭터 시트를 **정면 전신, 팔을 몸에서 뗀 A자 자세, 빈손, 단색 바탕**으로 만든다. 긴 치마·바닥에 끌리는 옷은 다리 리깅이 어색해지니 무릎 길이 + 바지로 디자인한다.
+2. `Generate3D`: `tPose` 1, `polygonCount` 40000, `textureSize` 2048, `usePbrTexture` 0. 뒤에 `Rig`(`humanoid`)를 간선으로 잇고 함께 실행한다(모델 약 4분, 리깅 약 2분).
+3. `Animate`: `mesh`에 리깅 결과의 `taskId`를 intrinsic 값으로 바로 넣을 수 있다(간선 불필요). `inPlace` 1(제자리). 필요한 클립 키는 `get_animation_catalog`로 찾는다.
+4. **모션은 인물 한 명에게만 입힌다.** 자동 리깅은 모든 인물에 같은 뼈 이름(Hips, Spine…, RightHand 등 22개)과 축을 주므로, 한 명에게서 뽑은 클립을 다른 인물에 그대로 쓴다('무명검': 모션 14개를 한 번만 만들어 3명이 공유).
+5. 내려받기는 `get_output_downloads`에 **nodeId를 꼭 준다**(전체를 훑으면 큰 플로에서 502가 난다).
+
+### 2. 웹용으로 가볍게
+
+```bash
+node scripts/export_model.mjs model mj_rig.glb out/mj        # out/mj.json(약 1.1MB) + out/mj.png
+node scripts/export_model.mjs clip anim/slash.glb out/clips/slash.json 30
+```
+
+- GLB(모델마다 11MB, 모션마다 또 11MB)를 그대로 쓰지 않는다. 정점은 16비트로 줄여 JSON+base64로, 텍스처는 1024 WebP로, 모션은 뼈 회전만 뽑는다. '무명검': 모델 3개 + 모션 18개 = 4.3MB.
+- JSON으로 두면 GLTFLoader가 필요 없고, 바이너리를 가려 받는 호스팅(아티팩트 등)에도 올라간다.
+
+### 3. 모션 구간 고르기
+
+카탈로그 클립은 2~36초짜리 '여러 동작 묶음'이다. 이름만 보고 쓰지 않는다.
+
+```bash
+npx esbuild assets/runtime/preview.js --bundle --format=iife --outfile=work/preview.bundle.js   # preview.html 과 같은 폴더에
+python3 scripts/motion_sheet.py --dir work --model mj --clips slash,guard,dodge --step 0.2
+```
+
+- 대조표에서 쓸 구간(`t0`~`t1`)을 읽어 `clip_table.json`에 적는다. 예는 `assets/clip_table.example.json`.
+- 대기 자세는 클립 속의 '가만히 선 구간'을 잘라 `loop: 2`(왔다 갔다)로 쓴다. 끝과 처음이 안 이어져도 튀지 않는다.
+- `python3 scripts/pack_clips.py clip_table.json out/clips out/clips.json` — 구간이 원본을 벗어나거나 `hit`가 구간 밖이면 실패한다.
+
+**검은 손에 쥐여 주고, 닿는 순간은 칼끝으로 잡는다.** 자동 리깅에는 손가락 뼈가 없어 손이 펴져 있고, '베기'라는 이름의 모션도 원본은 맨손 동작일 수 있다.
+
+- `fighter.js`의 `makeFist`가 검 쥘 손(오른손)의 손가락 정점을 접어 주먹으로 만들고, 손잡이를 그 안에 넣는다. 칼날은 엄지 쪽으로 나가고 손끝 쪽으로 약 57°(`tilt` 1.0) 눕힌다. 손목 뼈에 검을 그냥 붙이면 편 손바닥에서 검이 솟은 것처럼 보인다.
+- 방향은 큰 그림으로 확인한다: `debug.js`의 `shot()`으로 손 클로즈업(위·앞·아래)과 대기·치켜듦·내려침·막기 자세를 본다. 150픽셀 대조표로는 쥐었는지, 어느 쪽을 가리키는지 안 보인다.
+- 눈으로 고른 `hit`는 검을 쥐면 어긋난다. 칼끝이 앞으로 나가는 순간을 찾아 다시 적고, 그 순간의 칼끝 위치를 재서 `pos`에 넣는다.
+
+```bash
+npx esbuild assets/runtime/debug.js --bundle --format=iife --outfile=work/debug.bundle.js    # debug.html 과 같은 폴더에
+python3 scripts/hit_points.py --dir work --model mj --table clip_table.json --scan           # 클립마다 칼끝이 앞으로 나가는 순간(후보)
+python3 scripts/hit_points.py --dir work --model mj --table clip_table.json                  # hit 마다 칼끝·손 위치를 pos 에 적는다 → 다시 pack_clips.py
+```
+
+### 4. 전투 엔진 붙이기
+
+- `assets/runtime/`을 게임의 작업 폴더로 복사하고 `scripts.example.js`를 `scripts.js`로 바꿔 안무를 쓴다. `npx esbuild battle.js --bundle --minify --format=iife --outfile=게임/battle.js`
+- `battle.js`의 `CHAR`(인물별 모델·크기·대기 자세·검·궤적 색), `ARENA`(장소별 빛·입자·바닥 색)를 작품에 맞게 고친다. 모델·텍스처·`clips.json`은 게임의 `b3d/`에 둔다.
+- 배경은 3D로 만들지 않는다. **대화 장면의 배경 그림을 뒤에 깔고**, 카메라가 돌 때 그림을 조금 밀어 시차를 준다. 인물은 툰 셰이딩 + 먹선 윤곽(뒤집은 껍질)으로 그림과 섞는다.
+- 안무는 `await b.attack(공격자, 수비자, {clip, res:'hit'|'block'|'dodge'|'stop'|'air', heavy, name, cam})`, `b.breath()`(조작 없는 숨 한 번), `b.caption()`, `b.frame(구도)`로 쓴다.
+- `attack`은 `pos`에서 공격자가 **설 거리와 몸을 틀 각도**를 구해 칼날이 상대 몸을 지나가게 하고, 닿는 순간에 동작 시각을 맞춘 뒤 히트스톱을 건다(빠른 찌르기는 닿는 자세가 0.1초뿐이라 한 프레임만 어긋나도 지나간다). 맨손(장풍)은 닿지 않는 거리에서 친다. 자세한 것은 [references/choreography.md](references/choreography.md).
+
+### 5. 타격감
+
+한 번의 '닿는 순간'에 여러 감각을 짧게 겹친다(`battle.js`의 `attack`이 한다): 히트스톱(0.075초, 큰 타격 0.15초) + 흰 번쩍임 + 카메라 흔들림 + 불티·먹물 입자 + 검기 초승달 + 먹 얼룩 + 수비자 밀림·기울어짐(스프링) + 소리 둘(베는 소리, 맞는 소리). 결정타는 느린 화면 + 집중선 + 초식 이름 붓글씨.
+수치는 '무명검' 기준 시작점이다. 박자의 원칙은 `game-dev/godot-character-motion`의 `references/fight-choreography.md`, 층을 겹치는 원칙은 `game-dev/web-rhythm-game`의 `references/feedback-juice.md`와 같다.
+
+### 6. 전투에 조작을 넣지 않는다
+
+- 비주얼 노벨의 전투는 **끝까지 저절로 흐르는 연출**로 만든다. '무명검'은 처음에 숨 맞추기(타이밍 누르기)와 초식 고르기(시간 제한 선택지)를 넣었다가 "이야기 맥락을 끊는다"는 말을 듣고 모두 뺐다.
+- 주제는 화면으로 보여 준다: `b.breath()`는 고리가 줄어들며 화면이 느려지는 박자일 뿐이고, 인물의 고민과 실패(받아 내려다 밀림 → 비움)는 자막과 안무 순서로 쓴다.
+- 건너뛰기 단추는 둔다. 전투 하나는 15~30초가 알맞다(공방 5~9번).
+
+### 7. 검사
+
+```bash
+python3 scripts/battle_qa.py --game 게임폴더 --out qa                         # 한 칸씩 돌리며 수치 검사 + 0.4초마다·타격마다 찍은 대조표
+python3 scripts/battle_qa.py --game 게임폴더 --out qa_p --size 390x844        # 세로 화면
+python3 scripts/battle_check.py --game 게임폴더                               # 실시간 루프로 모든 %battle 이 끝까지 도는가
+```
+
+- `battle_qa.py`는 `__bManual`로 실시간 루프를 세우고 `tick(1/30)`을 직접 불러, 전투를 처음부터 끝까지 같은 걸음으로 돌린다. 수치 기준: 목·머리 꺾임 75° 이하, 발이 뜨거나 꺼지지 않음, 두 인물 겹침 없음, 순간 이동 없음, **맞음·막힘에서 칼날이 상대 몸 0.45 안**, 페이지 오류 없음, 끝난 뒤 다음 대사로 넘어감.
+- 대조표는 사람이 끝까지 본다: 검을 쥐고 있는가, 타격 순간(빨간 테두리)에 칼날이 상대에게 가 있는가, 효과가 인물을 가리지 않는가, 마지막 장면에 두 사람이 다 보이는가.
+- 화면 몇 장만 찍어 보는 검사로는 '멈춘 자세에서 목이 돌아가는' 것 같은, 시간이 쌓여야 드러나는 문제를 못 잡는다.
+- 엔진의 테스트용 전역: `__fullBattle`(자동 플레이에서도 재생), `__bManual`(직접 한 칸씩), `__bFast`(실시간 배속).
+
+## 관문
+
+앞 단계의 관문을 통과하기 전에는 다음 단계로 넘어가지 않는다.
+
+| 단계 | 통과 기준 | 확인 방법 |
+|---|---|---|
+| 1 모델 | 필요한 포인트 합계를 사용자에게 알리고 잔액을 확인했다. 가장 중요한 것(모델·모션)부터 실행했다 | 사용자 확인, `get_account_and_pricing` |
+| 2 변환 | 모델이 미리 보기에서 보이고 텍스처가 맞게 입혀졌다 | `scripts/motion_sheet.py` (모델이 안 보이면 실패) |
+| 3 구간 | 쓸 클립마다 대조표로 구간을 읽었다. 손 클로즈업에서 검을 쥐고 있고, 공격 클립마다 칼끝 기준 `hit`·`pos`가 있다 | `scripts/motion_sheet.py`, `scripts/hit_points.py`, `scripts/pack_clips.py` |
+| 4 엔진 | 모든 전투가 가로·세로 화면에서 수치 기준을 통과하고, 실시간으로도 끝나 다음 대사로 넘어간다 | `scripts/battle_qa.py`, `scripts/battle_check.py` |
+| 5 구도 | 전투마다 가로·세로 대조표를 끝까지 봤다: 검을 쥠, 타격이 닿음, 인물이 화면 안, 효과·앞사람이 가리지 않음 | `scripts/battle_qa.py` 대조표 (사람이 봄) |
+
+## 확인 목록
+
+- [ ] 모델·텍스처·모션 합계 용량이 목표(예: 5MB) 안
+- [ ] 페이지가 숨겨지면 전투가 멈춘다(`ctx.away`)
+- [ ] 전투에 조작(타이밍 누르기·시간 제한 선택)이 없고, 건너뛰기와 움직임 줄이기가 된다
+- [ ] 전투가 끝나면 배경음과 대화 화면이 원래대로 돌아온다
+- [ ] 크레딧에 3D 모델·모션 생성 도구를 적었다
+
+## 참고 자료
+
+- [references/pipeline.md](references/pipeline.md) — VARCO 노드 값, 모델 JSON 형식, 리그의 축, 용량
+- [references/choreography.md](references/choreography.md) — 안무 API, 구도 이름, 세로 화면, 전투 설계 예
+- `lessons.yaml` — 겪은 문제와 반영한 곳
