@@ -4,7 +4,7 @@ description: 웹 게임·비주얼 노벨 안에 실시간 3D 검술·격투 장
 metadata:
   category: game-dev
   tags: [three.js, webgl, 3d, battle, 전투, 검술, 무협, action, cutscene, varco, rigging, animation, 모션, hitstop, visual-novel, playwright, qa]
-  version: 1.1.0
+  version: 1.2.0
   status: stable
   source: "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)"
 ---
@@ -35,7 +35,7 @@ battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실
 - VARCO 3D 커넥터(`Generate3D`, `Rig`, `Animate`). 포인트는 '무명검' 기준 모델 1개 200, 리깅 0, 모션 1개 10(2026-12 확인). 잔액은 커넥터로 볼 수 없으니 사용자에게 묻는다.
 - `npm i three esbuild @gltf-transform/core`, `pip install playwright pillow && playwright install chromium`
 - 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`
-- 이 스킬의 `assets/runtime/`: `fighter.js`(모델·클립 불러오기, 윤곽선, 주먹 쥐기와 검), `fx.js`(입자·검기 궤적·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
+- 이 스킬의 `assets/runtime/`: `fighter.js`(모델·클립 불러오기, 윤곽선, 주먹 쥐기와 검), `fx.js`(입자·칼끝 궤적·검기 띠·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
 - 게임 쪽 연결: `game-dev/web-visual-novel` 시작 키트의 `%battle` 연출(엔진이 `battle.js`를 불러 `window.VNBattle.play(id, ctx)`를 부른다)
 
 ## 작업 순서
@@ -93,7 +93,10 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 
 ### 5. 타격감
 
-한 번의 '닿는 순간'에 여러 감각을 짧게 겹친다(`battle.js`의 `attack`이 한다): 히트스톱(0.075초, 큰 타격 0.15초) + 흰 번쩍임 + 카메라 흔들림 + 불티·먹물 입자 + 검기 초승달 + 먹 얼룩 + 수비자 밀림·기울어짐(스프링) + 소리 둘(베는 소리, 맞는 소리). 결정타는 느린 화면 + 집중선 + 초식 이름 붓글씨.
+한 번의 '닿는 순간'에 여러 감각을 짧게 겹친다(`battle.js`의 `attack`이 한다): 히트스톱(0.075초, 큰 타격 0.15초) + 흰 번쩍임 + 카메라 흔들림 + 불티·먹물 입자 + 검기 + 먹 얼룩 + 수비자 밀림·기울어짐(스프링) + 소리 둘(베는 소리, 맞는 소리). 결정타는 느린 화면 + 집중선 + 초식 이름 붓글씨.
+**검기는 칼끝이 실제로 지나간 길로 그린다.** 타격 지점에 초승달 그림을 무작위 각도로 띄우면 휘두른 방향과 어긋난다('무명검'에서 사용자가 지적).
+`battle.js`의 `slash()`는 닿는 순간 공격자 자신의 동작을 앞 0.17초 ~ 뒤 0.12초로 돌려 보며 칼끝·손 위치를 재고, `fx.js`의 `Slashes`가 그 길을 따라 휘두른 방향으로 빛 띠를 펼친다.
+한 인물에서 미리 잰 길을 다른 인물에 옮겨 쓰면 팔·검 길이 차이로 어긋나므로(0.08) 그 자리에서 잰다. 맨손 공격은 칼끝 궤적·검기를 남기지 않는다.
 수치는 '무명검' 기준 시작점이다. 박자의 원칙은 `game-dev/godot-character-motion`의 `references/fight-choreography.md`, 층을 겹치는 원칙은 `game-dev/web-rhythm-game`의 `references/feedback-juice.md`와 같다.
 
 ### 6. 전투에 조작을 넣지 않는다
@@ -107,11 +110,12 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 ```bash
 python3 scripts/battle_qa.py --game 게임폴더 --out qa                         # 한 칸씩 돌리며 수치 검사 + 0.4초마다·타격마다 찍은 대조표
 python3 scripts/battle_qa.py --game 게임폴더 --out qa_p --size 390x844        # 세로 화면
+python3 scripts/battle_qa.py --game 게임폴더 --out qa --hit-sheet --no-shots   # 타격마다 [닿는 순간, 2칸 뒤, 4칸 뒤]를 크게: 검·검기 방향 보기
 python3 scripts/battle_check.py --game 게임폴더                               # 실시간 루프로 모든 %battle 이 끝까지 도는가
 ```
 
 - `battle_qa.py`는 `__bManual`로 실시간 루프를 세우고 `tick(1/30)`을 직접 불러, 전투를 처음부터 끝까지 같은 걸음으로 돌린다. 수치 기준: 목·머리 꺾임 75° 이하, 발이 뜨거나 꺼지지 않음, 두 인물 겹침 없음, 순간 이동 없음, **맞음·막힘에서 칼날이 상대 몸 0.45 안**, 페이지 오류 없음, 끝난 뒤 다음 대사로 넘어감.
-- 대조표는 사람이 끝까지 본다: 검을 쥐고 있는가, 타격 순간(빨간 테두리)에 칼날이 상대에게 가 있는가, 효과가 인물을 가리지 않는가, 마지막 장면에 두 사람이 다 보이는가.
+- 대조표는 사람이 끝까지 본다: 검을 쥐고 있는가, 타격 순간(빨간 테두리)에 칼날이 상대에게 가 있는가, 검기가 칼이 지나간 길·방향과 같은가(`--hit-sheet`), 효과가 인물을 가리지 않는가, 마지막 장면에 두 사람이 다 보이는가.
 - 화면 몇 장만 찍어 보는 검사로는 '멈춘 자세에서 목이 돌아가는' 것 같은, 시간이 쌓여야 드러나는 문제를 못 잡는다.
 - 엔진의 테스트용 전역: `__fullBattle`(자동 플레이에서도 재생), `__bManual`(직접 한 칸씩), `__bFast`(실시간 배속).
 

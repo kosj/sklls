@@ -58,7 +58,7 @@ export class Trail {   // 칼끝이 지나간 자리를 띠로 남긴다
   }
   update(base, tip, dt) {
     this.on = Math.max(0, this.on - dt * 2.2);
-    this.hist.unshift([base.x, base.y, base.z, tip.x, tip.y, tip.z]); if (this.hist.length > this.n) this.hist.pop();
+    if (dt > 0 || !this.hist.length) { this.hist.unshift([base.x, base.y, base.z, tip.x, tip.y, tip.z]); if (this.hist.length > this.n) this.hist.pop(); }   // 히트스톱(dt 0) 동안 같은 점을 쌓으면 띠가 줄어든다
     for (let i = 0; i < this.n; i++) {
       const h = this.hist[Math.min(i, this.hist.length - 1)]; this.pos.set(h, i * 6);
       const a = (1 - i / (this.n - 1)); this.al[i*2] = this.al[i*2+1] = a * a;
@@ -68,6 +68,43 @@ export class Trail {   // 칼끝이 지나간 자리를 띠로 남긴다
     this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.al.needsUpdate = true;
   }
   reset() { this.hist.length = 0; this.on = 0; }
+}
+
+export class Slashes {   // 검기: 모션에서 잰 칼끝의 실제 길을 따라 그리는 빛 띠. 휘두른 방향으로 그려지며 펼쳐졌다가 바깥으로 번지며 사라진다
+  constructor(scene) {
+    this.scene = scene; this.items = [];
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+      uniforms: { uC: { value: new THREE.Color() }, uHead: { value: 0 }, uA: { value: 1 } },
+      vertexShader: 'attribute vec2 uv2; varying vec2 vU; void main(){ vU = uv2; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 uC; uniform float uHead; uniform float uA; varying vec2 vU; void main(){ if (vU.x > uHead) discard; float along = smoothstep(uHead - 0.75, uHead, vU.x); float core = exp(-pow((vU.y - 0.72) / 0.2, 2.0)); float a = along * (0.18 + 0.82 * core) * smoothstep(0.0, 0.15, vU.y) * smoothstep(1.0, 0.85, vU.y); gl_FragColor = vec4(mix(uC, vec3(1.0), core * 0.75), a * uA); }' });
+  }
+  // pts: 시간 순서대로 [{tip, hand}] (세계 좌표)
+  add(pts, o = {}) {
+    const n = pts.length; if (n < 3) return;
+    const pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), dir = new Float32Array(n * 6), idx = [], d = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const { tip, hand } = pts[i]; d.subVectors(tip, hand); const L = d.length(); d.normalize();
+      const inner = tip.clone().addScaledVector(d, -L * (o.inner || 0.62)), outer = tip.clone().addScaledVector(d, L * (o.over || 0.16));
+      pos.set([inner.x, inner.y, inner.z, outer.x, outer.y, outer.z], i * 6); dir.set([d.x, d.y, d.z, d.x, d.y, d.z], i * 6);
+      uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4);
+      if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv2', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
+    const m = this.mat.clone(); m.uniforms.uC.value = new THREE.Color(o.color === undefined ? 0xffffff : o.color);
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; this.scene.add(mesh);
+    this.items.push({ mesh, t: 0, ttl: o.ttl || (o.big ? 0.42 : 0.3), draw: o.draw || 0.06, grow: o.big ? 0.16 : 0.09, a: o.a || (o.big ? 1 : 0.85), base: pos.slice(), dir });
+  }
+  update(dt) {
+    for (let i = this.items.length - 1; i >= 0; i--) {
+      const it = this.items[i]; it.t += dt; const k = it.t / it.ttl;
+      if (k >= 1) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); this.items.splice(i, 1); continue; }
+      const u = it.mesh.material.uniforms; u.uHead.value = Math.min(1, 0.5 + 0.5 * it.t / it.draw);   // 닿는 순간까지의 길(앞쪽 약 60%)은 바로, 그 뒤는 휘두르는 방향으로 이어 그린다 u.uA.value = it.a * (1 - Math.pow(Math.max(0, (k - 0.25) / 0.75), 1.5));
+      const P = it.mesh.geometry.attributes.position.array, s = it.grow * (1 - Math.pow(1 - k, 2));
+      for (let j = 0; j < P.length; j++) P[j] = it.base[j] + it.dir[j] * s;
+      it.mesh.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+  clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); } this.items.length = 0; }
 }
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }

@@ -2,7 +2,7 @@
 // ctx: {root, cfg:{arena,a,b}, bg:배경 그림, sfx(id), reduce, quick, away(), sound()}
 import * as THREE from 'three';
 import { Fighter, buildClips } from './fighter.js';
-import { Particles, Trail, Bursts } from './fx.js';
+import { Particles, Trail, Bursts, Slashes } from './fx.js';
 import { SCRIPTS } from './scripts.js';
 
 const BASE = 'b3d/';
@@ -107,7 +107,7 @@ class Battle {
     const A = this.arena = ARENA[this.ctx.cfg.arena] || ARENA.arena;
     this.scene.add(new THREE.HemisphereLight(0xffffff, A.sky, A.amb));
     const sun = new THREE.DirectionalLight(A.sunC, A.sun); sun.position.set(-1.2, 2.4, 1.6); this.scene.add(sun);
-    this.parts = new Particles(this.scene); this.bursts = new Bursts(this.scene);
+    this.parts = new Particles(this.scene); this.bursts = new Bursts(this.scene); this.slashes = new Slashes(this.scene);
     // 바닥: 먹이 번진 듯한 둥근 그늘 + 인물 그림자
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 10, 128, 128, 126); gr.addColorStop(0, A.ground); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.001; this.scene.add(floor);
@@ -171,7 +171,7 @@ class Battle {
     const col = o.color || [1, 0.92, 0.7, 1];
     this.parts.burst(p, o.n || 26, { speed: o.speed || 2.6, color: col, size: 0.03, ttl: 0.45, grav: 5, drag: 1.5, up: 0.8 });
     this.parts.burst(p, 10, { speed: 1.4, color: [0.04, 0.03, 0.03, 0.95], size: 0.05, ttl: 0.7, grav: 6, drag: 0.8 });
-    this.bursts.add('crescent', p, { s0: 0.5, s1: o.big ? 2.0 : 1.3, ttl: o.big ? 0.36 : 0.24, color: o.tint || 0xffffff });
+    if (o.crescent) this.bursts.add('crescent', p, { s0: 0.5, s1: o.big ? 2.0 : 1.3, ttl: o.big ? 0.36 : 0.24, color: o.tint || 0xffffff, roll: o.roll });   // 검기는 slash()가 칼끝의 실제 길로 그린다
     if (o.ink !== false) this.bursts.add('splat', p, { s0: 0.2, s1: o.big ? 0.85 : 0.5, ttl: 0.42, a: 0.6 });
     if (o.ring) this.bursts.add('ring', new THREE.Vector3(p.x, 0.01, p.z), { s0: 0.3, s1: 2.6, ttl: 0.5, color: o.tint || 0xffffff, a: 0.7 });
   }
@@ -206,11 +206,12 @@ class Battle {
       const r = res[i] || 'hit', last = i === hits.length - 1, big = last && o.heavy;
       if (def && r === 'block') { await until(hits[i] - 0.5); def.play('guard', 0.1, 1.1); }
       else if (def && r === 'dodge') { await until(hits[i] - 0.36); def.play('dodge', 0.08, 1.15); this.sfx('whoosh'); this.tween(0.3, k => { def.z = 0.32 * k; }); this.dust(def, 5); }
-      await until(hits[i] - 0.16); att.trail.on = 1.4; this.sfx('slash');
+      await until(hits[i] - 0.16); if (armed) att.trail.on = 1.4; this.sfx('slash');   // 맨손은 보이지 않는 검의 궤적을 남기지 않는다
       await until(hits[i]);
       // 닿는 자세는 한순간이라 프레임이 어긋나면 지나가 버린다: 동작 시각을 닿는 순간에 맞춘 뒤 멈춘다(히트스톱이 이 자세를 잡는다)
       if (att.curName === (o.clip || 'slash')) { att.cur.time = Math.min(hits[i], clip.duration); att.update(0); }
       this.events.push([this.rt, def ? r : 'air', o.clip || 'slash', this.fighters.indexOf(att)]);
+      if (armed && r !== 'stop') this.slash(att, clip, { big, color: att.conf.trail });
       if (!def || r === 'air') { this.shake(0.012); }
       else if (r === 'hit') {
         const p = this.mid(att, def); p.x = def.x - att.face * 0.12;
@@ -232,6 +233,18 @@ class Battle {
     else await until(Math.min(clip.duration - 0.25, hits[hits.length - 1] + (o.tail === undefined ? 0.55 : o.tail)));
     att.busy = false;
     if (!o.keep) { if (!att.frozen) { this.toIdle(att, 0.28); this.unaim(att); } if (def && !def.down) this.toIdle(def, 0.3); }
+  }
+  // 검기: 공격자 자신의 동작을 닿는 순간 앞 0.17초 ~ 뒤 0.12초로 돌려 보며 칼끝·손이 실제로 지나가는 길을 재고, 그 길을 따라 그린다.
+  // 인물마다 팔 길이·쥔 자리·검 길이가 달라서, 한 인물에서 미리 잰 길을 옮겨 쓰면 어긋난다(백리현에서 0.08).
+  slash(f, clip, o = {}) {
+    const a = f.cur; if (!a || f.curName !== clip.name) return null;
+    const h = a.time, d = clip.duration, st = 1 / 60, pts = [], hand = new THREE.Vector3();
+    for (let k = -10; k <= 7; k++) { const t = h + k * st; if (t < 0 || t > d) continue; a.time = t; f.update(0); pts.push({ t: k * st, tip: f.tip.clone(), hand: f.bone.RightHand.getWorldPosition(hand).clone() }); }
+    a.time = h; f.update(0);
+    if (pts.length < 3) return null;
+    this.slashes.add(pts, o);
+    const z = pts.find(p => p.t === 0); this.events.push([this.rt, 'slash', z ? +z.tip.distanceTo(f.tip).toFixed(3) : null, this.fighters.indexOf(f), clip.name]);   // 검사용: 돌려 본 뒤 자세가 제자리로 돌아왔나
+    return pts;
   }
   strikePoint(f, clip, i = 0) { const q = (cache.clips[clip].meta.pos || [])[i] || [0.6, 0.8, 0], sc = f.conf.scale; return new THREE.Vector3(f.x + f.face * q[0] * sc, q[1] * sc, f.z + f.face * q[2] * sc); }   // 그 동작에서 칼끝이 지나갈 자리
   warp(f, x) { f.x = x; f.kx = 0; f.kv = 0; f.warped = true; }   // 화면이 가려진 사이 자리를 옮긴다
@@ -270,12 +283,12 @@ class Battle {
     for (let i = this.waits.length - 1; i >= 0; i--) { const w = this.waits[i]; if (w.at !== undefined && this.t >= w.at) { this.waits.splice(i, 1); w.res(); } }
     for (let i = this.tweens.length - 1; i >= 0; i--) { const w = this.tweens[i]; w.t += w.real ? rdt : dt; const k = Math.min(1, w.t / w.d); w.fn(w.e(k)); if (k >= 1) { this.tweens.splice(i, 1); w.res(); } }
     for (const f of this.fighters) {
-      f.update(dt); f.trail.update(f.base, f.tip, dt || 0.0001); f.shadow.position.set(f.x + f.kx, 0.002, f.z);
+      f.update(dt); f.trail.update(f.base, f.tip, dt); f.shadow.position.set(f.x + f.kx, 0.002, f.z);
       if (f.conf.aura && !f.down && Math.random() < 0.5 && dt > 0) this.aura(f, [1, 0.32, 0.16, 0.8], 1);
       if (f.gather && dt > 0) for (let k = 0; k < 2; k++) this.aura(f, [1, 0.25, 0.1, 0.95], 1);
     }
     this.ambient(dt);
-    this.parts.update(dt, 0.12); this.bursts.update(dt, this.cam);
+    this.parts.update(dt, 0.12); this.bursts.update(dt, this.cam); this.slashes.update(dt);
     // 카메라: 목표 구도로 부드럽게, 흔들림은 금방 가라앉게
     const c = this.camS, T = this.camT, k = 1 - Math.exp(-this.camK * rdt);
     for (const key of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz', 'fov']) c[key] += (T[key] - c[key]) * k;
@@ -317,7 +330,7 @@ class Battle {
     this.waits.splice(0).forEach(w => w.rej('stop')); this.tweens.splice(0).forEach(w => w.rej('stop')); 
     removeEventListener('resize', this.onResize);
     this.fighters.forEach(f => { f.mixer.stopAllAction(); f.mesh.geometry.dispose(); f.mat.dispose(); });
-    this.parts.points.geometry.dispose(); this.bursts.clear();
+    this.parts.points.geometry.dispose(); this.bursts.clear(); this.slashes.clear();
   }
 }
 

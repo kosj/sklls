@@ -5,7 +5,8 @@
 게임은 battle.js(window.VNBattle, __bManual, tick())와 web-visual-novel 시작 키트 엔진을 쓴다고 가정합니다.
 만드는 것: <out>/<전투>_NN.jpg (시간 순서 대조표, 타격 순간은 빨간 테두리), <out>/report.json
 수치 기준(넘으면 종료 코드 1): 목·머리 꺾임 75도 초과, 발이 바닥에서 0.15 넘게 뜨거나 0.08 넘게 꺼짐(쓰러진 동작 제외),
-두 인물이 0.22보다 가깝게 겹침, 한 칸에 0.6 넘게 순간 이동, 맞음·막힘인데 칼날이 상대 몸에서 0.45 넘게 떨어짐, 페이지 오류.
+두 인물이 0.22보다 가깝게 겹침, 한 칸에 0.6 넘게 순간 이동, 맞음·막힘인데 칼날이 상대 몸에서 0.45 넘게 떨어짐,
+검기(slash)를 그리려고 동작을 돌려 본 뒤 자세가 제자리로 안 돌아옴, 페이지 오류.
 """
 import argparse, json, os, subprocess, sys, time, io, math
 from playwright.sync_api import sync_playwright
@@ -14,13 +15,14 @@ from PIL import Image, ImageDraw
 ap = argparse.ArgumentParser()
 ap.add_argument('--game', required=True); ap.add_argument('--out', required=True); ap.add_argument('--only', default=''); ap.add_argument('--size', default='960x540')
 ap.add_argument('--every', type=float, default=0.4); ap.add_argument('--no-shots', action='store_true'); ap.add_argument('--port', type=int, default=8778); ap.add_argument('--max', type=float, default=150)
+ap.add_argument('--hit-sheet', action='store_true', help='타격마다 [닿는 순간, 2칸 뒤, 4칸 뒤]를 크게 찍어 <전투>_hits.jpg 로 (검·검기 방향 보기)')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 S = json.loads(open(os.path.join(a.game, 'build', 'S.gen.js'), encoding='utf-8').read().split('=', 1)[1].rsplit(';', 1)[0])
 acts = [(i, n.get('a')) for i, n in enumerate(S) if isinstance(n, dict) and n.get('act') == 'battle']
 if a.only: acts = [x for x in acts if x[1] in a.only.split(',')]
 W, H = (int(v) for v in a.size.split('x'))
 TH = 216 if W >= H else 330; TW = round(W * TH / H); COLS = max(1, 1920 // TW); PER = COLS * (8 if W >= H else 4)
-JS_INIT = r'''() => { const b = VNBattle.current; window.__qa = { n: 0, f: b.fighters.map(() => ({ neck: 0, head: 0, tilt: 0, footMax: -9, footMin: 9, jump: 0, lx: null })), minGap: 9, off: [0, 0], hits: [], ev: 0, bad: [] }; return b.fighters.map(f => f.id); }'''
+JS_INIT = r'''() => { const b = VNBattle.current; window.__qa = { n: 0, f: b.fighters.map(() => ({ neck: 0, head: 0, tilt: 0, footMax: -9, footMin: 9, jump: 0, lx: null })), minGap: 9, off: [0, 0], hits: [], slash: [], ev: 0, bad: [] }; return b.fighters.map(f => f.id); }'''
 JS_STEP = r'''async ([n, dt, draw]) => {
   const b = VNBattle.current, Q = window.__qa; if (!b || b.dead || b.done) return { end: true };
   const THREE_ang = q => 2 * Math.acos(Math.min(1, Math.abs(q.w))) * 57.3, v = { x: 0, y: 0, z: 0 };
@@ -38,7 +40,7 @@ JS_STEP = r'''async ([n, dt, draw]) => {
       const c = b.cam, p = new c.position.constructor(x, 0.6 * f.conf.scale, f.z).project(c); if (Math.abs(p.x) > 1.02 || Math.abs(p.y) > 1.02) Q.off[i]++;
     });
     if (b.fighters.length > 1) { const A = b.fighters[0], B = b.fighters[1]; if (!A.down && !B.down) Q.minGap = Math.min(Q.minGap, Math.abs(A.x + A.kx - B.x - B.kx) + Math.abs(A.z - B.z)); }
-    while (Q.ev < b.events.length) { const e = b.events[Q.ev++]; if (e[1] !== 'attack') { hit = e;
+    while (Q.ev < b.events.length) { const e = b.events[Q.ev++]; if (e[1] === 'slash') { Q.slash.push(e[2]); continue; } if (e[1] !== 'attack') { hit = e;
       const at = b.fighters[e[3]], df = b.fighters[1 - e[3]]; let d = null;
       if (df && at.conf.sword && (e[1] === 'hit' || e[1] === 'block' || e[1] === 'stop')) { const x = df.x + df.kx, lo = [x, 0.35 * df.conf.scale, df.z], hi = [x, 1.0 * df.conf.scale, df.z]; let m = 9; for (let s = 0; s <= 8; s++) { const p = [at.base.x + (at.tip.x - at.base.x) * s / 8, at.base.y + (at.tip.y - at.base.y) * s / 8, at.base.z + (at.tip.z - at.base.z) * s / 8]; m = Math.min(m, segPt(p, lo, hi)); } d = +m.toFixed(2); }
       Q.hits.push({ t: +e[0].toFixed(2), res: e[1], clip: e[2], by: at.id, blade: d, gap: df ? +Math.abs(at.x + at.kx - df.x - df.kx).toFixed(2) : null }); } }
@@ -60,7 +62,7 @@ try:
             except Exception:
                 print('불러오지 못함', name, pg.evaluate("({hash: location.hash, actOn: typeof actOn !== 'undefined' && actOn, cur: !!(window.VNBattle && VNBattle.current), n: window.VNBattle && VNBattle.current ? VNBattle.current.fighters.length : -1, load: !!document.querySelector('.b3 .load'), hidden: document.getElementById('battle').hidden, i: st.i})"), errs[:5], file=sys.stderr); raise
             pg.wait_for_function("VNBattle.current.fighters.length >= (VNBattle.current.ctx.cfg.b ? 2 : 1)", timeout=60000); pg.wait_for_timeout(300)
-            ids = pg.evaluate(JS_INIT); frames = []; dt = 1 / 30; n = max(1, round(a.every / dt)); t0 = time.time(); rt = 0
+            ids = pg.evaluate(JS_INIT); frames = []; hits = []; dt = 1 / 30; n = max(1, round(a.every / dt)); t0 = time.time(); rt = 0
             while rt < a.max:
                 # 타격 순간을 놓치지 않게 한 칸씩 가다가, 정해 둔 간격이나 타격에서 화면을 찍는다
                 left = n; r = None
@@ -69,6 +71,12 @@ try:
                     if r.get('end') or r.get('hit'): break
                 if r.get('end'): break
                 rt = r['rt']
+                if a.hit_sheet and r.get('hit') and r['hit'][1] != 'dodge':
+                    pg.evaluate("VNBattle.current.tick(0, true)"); row = [Image.open(io.BytesIO(pg.screenshot(type='jpeg', quality=82)))]
+                    for _ in range(2):
+                        for _ in range(2): pg.evaluate(JS_STEP, [1, dt, False])
+                        pg.evaluate("VNBattle.current.tick(0, true)"); row.append(Image.open(io.BytesIO(pg.screenshot(type='jpeg', quality=82))))
+                    hits.append(('%.1f %s %s' % (rt, r['hit'][1], r['hit'][2]), row))
                 if not a.no_shots:
                     if r.get('hit') and left > 0: pg.evaluate(JS_STEP, [0, dt, False]); pg.evaluate("VNBattle.current.tick(0, true)")
                     im = Image.open(io.BytesIO(pg.screenshot(type='jpeg', quality=70))).resize((TW, TH))
@@ -84,6 +92,8 @@ try:
                 if f['footMin'] < -0.08: bad.append('%s 발이 꺼짐 %.2f' % (ids[j], f['footMin']))
                 if f['jump'] > 0.6: bad.append('%s 순간 이동 %.2f' % (ids[j], f['jump']))
             if q['minGap'] < 0.22: bad.append('두 인물 겹침 %.2f' % q['minGap'])
+            sl = [x for x in q['slash'] if x is not None]
+            if sl and max(sl) > 0.01: bad.append('검기를 잰 뒤 자세가 %.2f 어긋남' % max(sl))
             for h in q['hits']:
                 if h['blade'] is not None and h['blade'] > 0.45: bad.append('%.1f초 %s %s: 칼날이 %.2f 떨어짐' % (h['t'], h['by'], h['res'], h['blade']))
             if q['errors']: bad.append('페이지 오류')
@@ -96,10 +106,15 @@ try:
                     x, y = (k % COLS) * TW, (k // COLS) * TH; sheet.paste(im, (x, y)); dr.text((x + 6, y + 4), '%.1f%s' % (t, ' ' + hit[1] + ' ' + hit[2] if hit else ''), fill=(255, 255, 0))
                     if hit: dr.rectangle([x, y, x + TW - 1, y + TH - 1], outline=(255, 60, 40), width=3)
                 sheet.save(os.path.join(a.out, '%s_%02d.jpg' % (name, s0 // PER)), quality=78)
+            if hits:
+                hw, hh = (640, 360) if W >= H else (300, 650); sheet = Image.new('RGB', (3 * hw, len(hits) * hh), 'black'); dr = ImageDraw.Draw(sheet)
+                for k, (lb, row) in enumerate(hits):
+                    for j, im in enumerate(row): sheet.paste(im.resize((hw, hh)), (j * hw, k * hh)); dr.text((j * hw + 6, k * hh + 4), lb + ['', ' +2', ' +4'][j], fill=(255, 255, 0))
+                sheet.save(os.path.join(a.out, '%s_hits.jpg' % name), quality=80)
             print(name, q['seconds'], 's', 'wall', q['wall'], 'bad', bad, file=sys.stderr)
         br.close()
 finally:
     srv.terminate()
 json.dump(rep, open(os.path.join(a.out, 'report.json'), 'w'), ensure_ascii=False, indent=1)
-print(json.dumps({'ok': ok, 'battles': {k: {'seconds': v['seconds'], 'bad': v['bad'], 'neck': [round(f['neck']) for f in v['f']], 'head': [round(f['head']) for f in v['f']], 'tilt': [round(f['tilt']) for f in v['f']], 'foot': [[round(f['footMin'], 2), round(f['footMax'], 2)] for f in v['f']], 'minGap': round(v['minGap'], 2), 'off': v['off'], 'ticks': v['n'], 'hits': v['hits']} for k, v in rep.items()}}, ensure_ascii=False))
+print(json.dumps({'ok': ok, 'battles': {k: {'seconds': v['seconds'], 'bad': v['bad'], 'neck': [round(f['neck']) for f in v['f']], 'head': [round(f['head']) for f in v['f']], 'tilt': [round(f['tilt']) for f in v['f']], 'foot': [[round(f['footMin'], 2), round(f['footMax'], 2)] for f in v['f']], 'minGap': round(v['minGap'], 2), 'slash': [len(v['slash']), max(v['slash'] or [0])], 'off': v['off'], 'ticks': v['n'], 'hits': v['hits']} for k, v in rep.items()}}, ensure_ascii=False))
 sys.exit(0 if ok else 1)
