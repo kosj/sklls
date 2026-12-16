@@ -179,3 +179,12 @@ lessons:
     level: structure
     where: assets/runtime/battle.js
     count: 1
+
+  - id: battle-text-not-translated
+    problem: "비주얼 노벨의 기본 언어를 영어로 바꿨더니 3D 전투의 자막·초식 이름·숨 고리 글자·로딩·건너뛰기 버튼만 한국어로 남음"
+    cause: "안무(scripts.js)에 한국어 글을 바로 적었고, 노벨의 번역표는 전투 안을 모름"
+    fix: "battle.js의 tx()가 안무의 한국어 글을 키로 scripts.js의 TR[언어]에서 찾는다(scripts.example.js 끝의 TR 예). 노벨 엔진은 battle 호출에 lang을 넘긴다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1

@@ -152,13 +152,13 @@ lessons:
     count: 1
 
   - id: blink-patch-resets-expression
-    problem: 눈 깜박일 때 화난 눈썹이 풀리거나 기운 얼굴에서 한쪽 눈이 안 감김
-    cause: 보통 표정의 눈 감은 그림 하나를 모든 표정에 덮음, 눈 상자가 좁음
-    fix: 표정마다 눈 감은 그림과 입 벌린 그림을 따로 만들고, 눈 상자를 넉넉히 잡음
+    problem: "눈 깜박일 때 화난 눈썹이 풀리거나 한쪽 눈이 안 감김. 무명검에서는 깜박일 때마다 주인공 눈썹이 튀어 '눈썹이 깜박인다'는 말을 들음"
+    cause: "보통 표정의 눈 감은 그림 하나를 모든 표정에 덮음. 눈 상자가 눈썹까지 덮거나(3명) 눈썹 위에 놓여 눈을 놓침(1명). AI로 만든 감은 눈 그림은 눈썹 모양도 바꿔 놓음"
+    fix: "시작 키트 무대가 표정별 감은 눈 그림(sprite.bex → <set>_<표정>_blink.webp)을 쓰고, 눈썹이 크게 움직이는 표정은 깜박이지 않게(sprite.noblink) 했다. build.py가 bex 그림이 없으면 멈춘다. 감은 눈 그림은 그 표정 그림에서 두 눈 타원만 바꿔 만들고(눈썹 픽셀은 원래 그대로), 눈 상자는 눈썹 아래 선까지만 잡는다. references/living-stage.md 1절의 측정 절차대로 깜박임 전후 차이가 눈 두 곳에만 있는지 확인"
     scope: general
-    level: guide
-    where: references/living-stage.md
-    count: 1
+    level: structure
+    where: assets/starter/tools/ext/stage.js
+    count: 2
 
   - id: voice-blips-grating
     problem: 대사가 찍힐 때 나는 말소리가 귀에 거슬림
@@ -266,4 +266,13 @@ lessons:
     scope: general
     level: structure
     where: assets/starter/tools/ext/stage.js
+    count: 1
+
+  - id: voice-one-language
+    problem: "영어판에서 핵심 대사 음성이 한국어로 나옴"
+    cause: "효과음과 음성이 같은 sfx 표 하나에 언어 구분 없이 있음"
+    fix: "엔진 sfx()가 고른 언어의 <id>_<lang> 항목(v_open_en)을 먼저 찾는다. 음성 생성 때 연기 지시([cold, quiet])를 읽어 버리는 테이크가 있으니 받아쓰기(faster-whisper)로 첫 단어부터 확인하고 자른다"
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
     count: 1

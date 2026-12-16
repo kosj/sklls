@@ -89,6 +89,7 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 - `battle.js`의 `CHAR`(인물별 모델·크기·대기 자세·검·궤적 색), `ARENA`(장소별 빛·입자·바닥 색)를 작품에 맞게 고친다. 모델·텍스처·`clips.json`은 게임의 `b3d/`에 둔다.
 - 배경은 3D로 만들지 않는다. **대화 장면의 배경 그림을 뒤에 깔고**, 카메라가 돌 때 그림을 조금 밀어 시차를 준다. 인물은 툰 셰이딩 + 먹선 윤곽(뒤집은 껍질)으로 그림과 섞는다.
 - 안무는 `await b.attack(공격자, 수비자, {clip, res:'hit'|'block'|'dodge'|'stop'|'air', heavy, name, cam})`, `b.breath()`(조작 없는 숨 한 번), `b.caption()`, `b.frame(구도)`로 쓴다.
+- 자막·초식 이름은 원문 언어로 적고, 다른 언어는 `scripts.js`의 `TR[언어]`에 같은 글을 키로 옮긴다. 노벨 엔진이 `lang`을 넘기면 `battle.js`의 `tx()`가 자막·이름·숨 고리·로딩·건너뛰기에 적용한다.
 - `attack`은 `pos`에서 공격자가 **설 거리와 몸을 틀 각도**를 구해 칼날이 상대 몸을 지나가게 하고, 닿는 순간에 동작 시각을 맞춘 뒤 히트스톱을 건다(빠른 찌르기는 닿는 자세가 0.1초뿐이라 한 프레임만 어긋나도 지나간다). 맨손(장풍)은 닿지 않는 거리에서 친다. 자세한 것은 [references/choreography.md](references/choreography.md).
 
 ### 5. 타격감

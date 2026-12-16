@@ -128,3 +128,12 @@ export const SCRIPTS = {
     b.caption('이 갑자의 내공이, 숨 한 번에 베였다.', 3.2); await b.real(3.0); b.cine(false);
   },
 };
+
+// 다른 언어: 안무에 쓴 한국어 글(자막·초식 이름·숨 고리 글자·로딩·건너뛰기)을 그대로 키로 두고 옮긴다.
+// 비주얼 노벨이 battle 호출에 lang을 넘기면(ctx.lang) battle.js의 tx()가 이 표를 찾는다. 없는 글은 한국어로 나온다.
+export const TR = {
+  en: {
+    '숨': 'breath', '건너뛰기': 'Skip', '숨을 고르는 중…': 'Catching breath…',
+    '이 갑자의 내공이, 숨 한 번에 베였다.': 'Two cycles of inner energy, cut through in a single breath.',
+  },
+};

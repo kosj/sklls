@@ -66,7 +66,7 @@ ACT.battle = (node, done) => {
     if(cfg.bgm) setBgm(cfg.bgm);
     let live = true;
     actSkip = quick ? () => { if(live){ live = false; B.stop(); back(); } } : null;
-    return B.play(id, {root, cfg, bg: BG[cfg.arena] ? BG[cfg.arena].img : "", sfx, reduce, quick, wipe: Ink.wipe,
+    return B.play(id, {root, cfg, bg: BG[cfg.arena] ? BG[cfg.arena].img : "", sfx, reduce, quick, wipe: Ink.wipe, lang: L,
                        away: () => away, sound: () => conf.sound && conf.volS > 0, vol: () => conf.volS/100})
       .then(r => { if(!live) return; live = false; if(r && r.flags) applyFlags(r.flags); back(); });
   }).catch(e => { console.warn("battle:", e); back(); });

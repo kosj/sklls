@@ -287,6 +287,8 @@ def refs(S):
                 continue
             if not isinstance(n, dict):
                 continue
+            if n.get('act') == 'title' and n.get('b'):
+                out.append(('act', '', n['b'], n.get('_at', ''), n))
             if 'ch' in n and 't' in n:
                 out.append(('ch', '', n['_title'], n.get('_at', ''), n))
             if 'c' in n:
@@ -495,6 +497,12 @@ def main():
     for w, sp in SPR.items():
         for ex in sp['ex']:
             need('images/ch/%s_%s.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex)
+        if sp.get('blink'):
+            need('images/ch/%s_blink.webp' % sp['set'], 'sprite', set=sp['set'], expr='blink')
+            for ex in sp.get('bex', []):
+                if ex not in sp['ex']:
+                    sys.exit('설정 오류\n  %s 의 bex 에 ex 에 없는 표정 %s' % (w, ex))
+                need('images/ch/%s_%s_blink.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_blink')
     for bid, b in G.get('battles', {}).items():
         if b['arena'] not in scenes:
             sys.exit('설정 오류\n  전투 %s 의 arena %s 가 scenes 에 없습니다' % (bid, b['arena']))
@@ -529,7 +537,10 @@ def main():
                   **({'v': sorted(variants[k])} if variants[k] else {})) for k, sc in scenes.items()}
     ENDS = {k: dict(t=e['t'][SRC], img=e['img'], fx=e.get('fx', 'none'), bgm=e.get('bgm', ''), got=e['got'][SRC], hint=e['hint'][SRC],
                     **({'photo': True} if e.get('photo') else {}), **({'sad': True} if e.get('sad') else {})) for k, e in endings.items()}
-    CFG = {'id': G['id'], 'langs': LANGS, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
+    DEF = G.get('default_lang', SRC)
+    if DEF not in LANGS:
+        sys.exit('설정 오류\n  default_lang %s 가 langs 에 없습니다' % DEF)
+    CFG = {'id': G['id'], 'langs': LANGS, 'default_lang': DEF, 'protagonist': P or '', 'book_speaker': book, 'cover': G['cover'], 'default_bgm': G['default_bgm'],
            'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', []),
            'sprites': SPR, 'ink': bool(G.get('ink')), 'battles': G.get('battles', {}), 'stage_meta': G.get('stage_meta', {}),
            'stage_off': [k for k, sc in scenes.items() if sc.get('stage') is False]}
@@ -573,8 +584,8 @@ def main():
     tpl = tpl.replace('/*EXT_JS*/', ext_js).replace('/*SKIN*/', open(skin, encoding='utf-8').read() if os.path.exists(skin) else '')
     tpl = tpl.replace('</title>', '</title>\n' + G['head'], 1) if G.get('head') else tpl
     out = (tpl.replace('/*DATA*/', data).replace('/*THEME*/', css)
-           .replace('{{LANG}}', SRC).replace('{{THEME_COLOR}}', theme.get('--night', '#10162b'))
-           .replace('{{TITLE}}', esc(UI[SRC]['title'])).replace('{{TAGLINE}}', esc(UI[SRC]['tagline']))
+           .replace('{{LANG}}', DEF).replace('{{THEME_COLOR}}', theme.get('--night', '#10162b'))
+           .replace('{{TITLE}}', esc(UI[DEF]['title'])).replace('{{TAGLINE}}', esc(UI[DEF]['tagline']))
            .replace('{{LANG_BUTTONS}}', btn('')).replace('{{LANG_BUTTONS_MENU}}', btn(' class="pillbtn"')))
     left = re.findall(r'\{\{[A-Z_]+\}\}', out)
     if left:

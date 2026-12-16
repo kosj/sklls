@@ -613,6 +613,9 @@ let faceWho = "", faceSrc = "", faceOn = "fa", cardOn = false, endOn = false, ba
 /* 언어: 한국어 원문을 기억해 두고, 고른 언어의 번역(엔진 순회 순서와 같은 번호)으로 바꿔 끼웁니다.
    화자 이름(who)은 한국어 그대로 두어 얼굴·속마음 판정에 쓰고, 화면에 보일 때만 옮깁니다. */
 const LANGS = CFG.langs, SRC = LANGS[0];   // 첫 언어가 대본 원문
+if(CFG.default_lang && conf.langDef!==CFG.default_lang){   // 작품이 정한 기본 언어로 처음 한 번 맞춘다(그 뒤로는 고른 언어를 기억)
+  conf.lang = CFG.default_lang; conf.langDef = CFG.default_lang;
+}
 if(!LANGS.includes(conf.lang)){
   const nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language||SRC]).map(x=>String(x).slice(0,2).toLowerCase());
   conf.lang = nl.find(x=>LANGS.includes(x)) || (LANGS.includes("en") ? "en" : SRC);
@@ -624,6 +627,7 @@ const REFS = [];
 (function walk(seq){ seq.forEach(n=>{
   if(Array.isArray(n)){ REFS.push([n,1,n[1]]); return; }
   if(!n || typeof n!=="object") return;
+  if(n.act==="title" && n.b) REFS.push([n,"b",n.b]);   // 붓글씨 연출의 작은 글
   if(n.ch!==undefined && n.t!==undefined) REFS.push([n,"t",n.t]);
   if(n.c){ if(n.q!==undefined) REFS.push([n,"q",n.q]); n.c.forEach(o=>{ REFS.push([o,"t",o.t]); walk(o.r); }); }
   if(n.cnd){ walk(n.a); walk(n.b); }
@@ -848,7 +852,7 @@ function lightning(){
 }
 // 효과음마다 크기를 따로 맞춥니다(game.json sfx의 vol, 높고 날카로운 소리는 작게).
 function sfx(id){
-  const f = SFX[id];
+  const f = (L!==SRC && SFX[id + "_" + L]) || SFX[id];   // 음성은 언어마다 따로 둘 수 있다(v_open_en)
   if(!conf.sound || view!=="play" || !f || !f.file || !conf.volS || away) return;
   const a = new Audio(f.file); a.volume = Math.min(1, conf.volS/100*(f.vol||1)); a.play().catch(()=>{});
   sfxLive.add(a); a.onended = () => sfxLive.delete(a);   // 긴 효과음(징, 음성)도 화면을 벗어나면 멈췄다가 돌아오면 이어지게 기억해 둔다

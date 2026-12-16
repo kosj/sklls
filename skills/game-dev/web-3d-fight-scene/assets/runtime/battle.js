@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Fighter, buildClips } from './fighter.js';
 import { Particles, Trail, Bursts, Slashes } from './fx.js';
-import { SCRIPTS } from './scripts.js';
+import { SCRIPTS, TR } from './scripts.js';
 
 const BASE = 'b3d/';
 const CHAR = {
@@ -84,7 +84,7 @@ async function loadChar(id) {
 
 class Battle {
   constructor(id, ctx) {
-    this.id = id; this.ctx = ctx; this.dead = false; this.paused = false; this.t = 0; this.scale = 1; this.freeze = 0; this.waits = []; this.tweens = [];
+    this.id = id; this.ctx = ctx; this.lang = ctx.lang || 'ko'; this.dead = false; this.paused = false; this.t = 0; this.scale = 1; this.freeze = 0; this.waits = []; this.tweens = [];
     this.result = { flags: [] }; this.events = []; this.rt = 0; this.capEnd = 0; this.nameEnd = 0;
     this.shakeAmp = 0; this.camS = { yaw: 0, pitch: 0.08, dist: 3, tx: 0, ty: 0.52, tz: 0, fov: 34 }; this.camT = Object.assign({}, this.camS); this.camK = 4;
   }
@@ -99,8 +99,8 @@ class Battle {
     el.appendChild(R.domElement);
     this.white = h('div', 'white'); this.lines = h('div', 'lines'); this.flash = h('div', 'flash'); this.cut = h('div', 'cut');
     this.cap = h('div', 'cap'); this.name = h('div', 'name');
-    this.vs = h('div', 'vs'); this.qte = h('div', 'qte'); this.loadEl = h('div', 'load', '숨을 고르는 중…');
-    const skip = this.skipBtn = h('button', 'skip', '건너뛰기'); skip.type = 'button'; skip.onclick = e => { e.stopPropagation(); this.finish(true); };
+    this.vs = h('div', 'vs'); this.qte = h('div', 'qte'); this.loadEl = h('div', 'load', this.tx('숨을 고르는 중…'));
+    const skip = this.skipBtn = h('button', 'skip', this.tx('건너뛰기')); skip.type = 'button'; skip.onclick = e => { e.stopPropagation(); this.finish(true); };
     [h('div', 'bar t'), h('div', 'bar b'), this.white, this.lines, this.cut, this.flash, this.cap, this.name, this.vs, this.qte, skip, this.loadEl].forEach(x => el.appendChild(x));
     this.scene = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(34, 1, 0.05, 60);
@@ -157,10 +157,11 @@ class Battle {
     this.shot({ yaw: s.yaw, pitch: s.pitch, tx: s.tx, ty: s.ty, tz: 0, dist: dist * (P ? Math.max(0.9, s.zoom || 1) : (s.zoom || 1)), fov, cut: s.cut }, s.k || 4);
   }
   // ---- 연출 조각
-  caption(t, d = 2.2) { this.cap.textContent = t || ''; this.cap.classList.toggle('on', !!t); this.capEnd = t && d ? this.rt + d : 0; }
+  tx(s) { return (s && this.lang !== 'ko' && (TR[this.lang] || {})[s]) || s; }   // 안무에 쓴 한국어 글을 고른 언어로
+  caption(t, d = 2.2) { t = this.tx(t); this.cap.textContent = t || ''; this.cap.classList.toggle('on', !!t); this.capEnd = t && d ? this.rt + d : 0; }
   title(big, small, cls = '') {
     this.name.className = 'name ' + cls; this.name.innerHTML = [...big].map((c, i) => '<i style="animation-delay:' + (i * 0.11).toFixed(2) + 's">' + c + '</i>').join('') + (small ? '<small></small>' : '');
-    if (small) this.name.querySelector('small').textContent = small;
+    if (small) this.name.querySelector('small').textContent = this.tx(small);
     void this.name.offsetWidth; this.name.classList.add('on'); this.sfx('brush');
     this.nameEnd = this.rt + 2.3;
   }
@@ -253,7 +254,7 @@ class Battle {
   // ---- 숨 한 번: 고리가 줄어들어 겹치고 화면이 느려진다(조작 없음, 이야기의 박자)
   async breath(o = {}) {
     if (this.ctx.quick) return;
-    const dur = o.dur || 1.15, q = this.qte; q.innerHTML = ''; const ring = h('div', 'ring'), mov = h('i'); ring.appendChild(mov); ring.appendChild(h('span', '', o.ch || '숨')); q.appendChild(ring);
+    const dur = o.dur || 1.15, q = this.qte; q.innerHTML = ''; const ring = h('div', 'ring'), mov = h('i'); ring.appendChild(mov); ring.appendChild(h('span', '', this.tx(o.ch || '숨'))); q.appendChild(ring);
     if (o.text) this.caption(o.text, dur + 0.6);
     q.classList.add('on'); this.sfx('breath'); this.scale = 0.3; this.slowT = 99;
     try { await this.rtween(dur, k => { mov.style.transform = 'scale(' + (2.6 - 1.6 * k).toFixed(3) + ')'; mov.style.opacity = Math.min(1, k * 2.5); }); ring.classList.add('hit'); await this.real(0.16); }
@@ -261,6 +262,7 @@ class Battle {
   }
   // ---- 시작과 끝
   async intro(a, b) {
+    a = this.tx(a); b = this.tx(b);
     const v = this.vs; v.innerHTML = ''; v.classList.toggle('solo', !b); v.appendChild(h('b', '', a)); if (b) { v.appendChild(h('em', '', '對')); v.appendChild(h('b', '', b)); }
     v.classList.add('on'); this.sfx('draw'); await this.real(this.ctx.reduce ? 0.9 : 1.5); v.classList.remove('on'); await this.real(0.3);
   }
