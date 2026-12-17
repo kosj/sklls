@@ -2,6 +2,7 @@
    ACT[이름] = (node, done) => {...}  끝나면 done()을 한 번 부른다. actSkip 을 정해 두면 advance()가 그것을 부른다(자동 플레이·키보드). */
 let actOn = false, actSkip = null, actNo = 0;
 const ACT = {};
+const ACT_PRE = {};   // 연출별 미리 받기: 엔진의 preload()가 지금 장·다음 장에 그 연출이 있으면 부른다
 function runAct(node){
   actOn = true; actSkip = null;
   $("box").classList.add("hid"); hideFace(); hideBook(); clearTimeout(autoT);
@@ -56,6 +57,12 @@ function loadBattle(){
     document.head.appendChild(s);
   });
 }
+// 전투는 미리 받아 둔다: battle.js(three.js 포함)와 두 사람의 모델·그림·모션. 예전에는 전투가 시작돼야 받기 시작해 '숨을 고르는 중…'이 오래 걸렸다
+ACT_PRE.battle = node => {
+  const cfg = (CFG.battles||{})[node.a] || {};
+  const go = () => { if(view !== "play") return void setTimeout(go, 3000); loadBattle().then(B => B.prefetch && B.prefetch(cfg)).catch(() => {}); };   // 타이틀 화면에서는 받지 않는다(구경만 하는 사람의 데이터)
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(go, {timeout: 4000});
+};
 ACT.battle = (node, done) => {
   const id = node.a, cfg = (CFG.battles||{})[id] || {}, root = $("battle");
   const back = () => { root.hidden = true; root.textContent = ""; Stage.hide(false); setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); done(); };

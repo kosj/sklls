@@ -276,3 +276,30 @@ lessons:
     level: structure
     where: assets/starter/tools/engine.html
     count: 1
+
+  - id: title-preloads-chapters
+    problem: "타이틀 화면만 열어도 1~2장 그림과 (전투 미리 받기를 붙인 뒤) 3D 전투까지 받음"
+    cause: "시작할 때 preload()가 보기 화면과 상관없이 지금 장·다음 장 전부를 받음"
+    fix: "타이틀에서는 첫 장면 몇 장만, 이야기를 시작·이어 할 때 장 전체. 전투 미리 받기는 play 화면에서만"
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
+    count: 1
+
+  - id: avif-never-made
+    problem: "엔진·빌드가 AVIF를 지원하는데 그림이 전부 JPG로만 나감(배경 7.6MB)"
+    cause: "AVIF 파일을 만드는 단계가 절차에 없었음"
+    fix: "references/engine.md에 만드는 명령과 품질 값을 적고, perf.py가 그림 용량을 알려 준다. 무명검 7.6MB → 4.1MB"
+    scope: general
+    level: guide
+    where: references/engine.md
+    count: 1
+
+  - id: no-perf-baseline
+    problem: "성능을 고쳐 달라는 요청에 잴 도구가 없었음"
+    cause: "자동 플레이·화면 배치 검사만 있고 용량·프레임·불러오기 시간을 재는 도구가 없었음"
+    fix: "scripts/perf.py: 휴대폰 흉내로 용량·첫 화면·장면·전투 프레임·메모리를 JSON으로. 헤드리스는 CPU로 그리니 전후 비교와 프로파일로 판단"
+    scope: general
+    level: check
+    where: scripts/perf.py
+    count: 1

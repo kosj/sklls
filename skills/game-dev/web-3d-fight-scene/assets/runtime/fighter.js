@@ -1,7 +1,8 @@
 // 가벼운 모델 JSON → THREE.SkinnedMesh, 클립 JSON → AnimationClip. 모든 인물이 같은 뼈 이름을 써서 클립 하나를 함께 쓴다.
 import * as THREE from 'three';
-const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const arr = (T, s) => { const b = u8(s); return new T(b.buffer, 0, b.byteLength / T.BYTES_PER_ELEMENT); };
+// 모델·모션 데이터는 base64 글자(예전 JSON) 또는 이미 풀어 둔 바이트(meshopt .bin)로 온다
+const u8 = s => typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : s;
+const arr = (T, s) => { const b = u8(s); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 
 export function buildClips(pack, refRoot) {
   // pack: {이름: {fps, frames, rot:{뼈: b64 Int16 사원수}, tr:{Root: b64 Float32}, loop:0|1|2, hit:[초…]}}

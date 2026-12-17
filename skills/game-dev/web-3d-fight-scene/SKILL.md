@@ -18,6 +18,7 @@ metadata:
 캐릭터 시트(정면 전신, A자 자세) ─ VARCO Generate3D(tPose=1) ─ Rig ─ Animate × 클립
       └ export_model.mjs ─ 모델 JSON + 텍스처        └ export_model.mjs clip ─ 클립 JSON
 motion_sheet.py(구간 고르기) ─ hit_points.py(칼끝으로 닿는 순간·위치 재기) ─ clip_table.json ─ pack_clips.py ─ clips.json
+      └ pack_models.mjs ─ 모델·모션을 meshoptimizer로 압축해 게임 b3d/ 로(모델 1.2MB → 0.58MB)
 runtime(fighter·fx·battle·scripts) ─ esbuild ─ battle.js ─ 게임의 %battle 연출
 battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실시간으로 끝까지 도는가) · battle_shots.py(구도 확인)
 ```
@@ -34,7 +35,7 @@ battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실
 
 - VARCO 3D 커넥터(`Generate3D`, `Rig`, `Animate`). 포인트는 '무명검' 기준 모델 1개 200, 리깅 0, 모션 1개 10(2026-12 확인). 잔액은 커넥터로 볼 수 없으니 사용자에게 묻는다.
 - `npm i three esbuild @gltf-transform/core`, `pip install playwright pillow && playwright install chromium`
-- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`
+- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `pack_models.mjs`(`npm i meshoptimizer`), `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`
 - 이 스킬의 `assets/runtime/`: `fighter.js`(모델·클립 불러오기, 윤곽선, 주먹 쥐기와 검), `fx.js`(입자·칼끝 궤적·검기 띠·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
 - 게임 쪽 연결: `game-dev/web-visual-novel` 시작 키트의 `%battle` 연출(엔진이 `battle.js`를 불러 `window.VNBattle.play(id, ctx)`를 부른다)
 
@@ -87,6 +88,9 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 
 - `assets/runtime/`을 게임의 작업 폴더로 복사하고 `scripts.example.js`를 `scripts.js`로 바꿔 안무를 쓴다. `npx esbuild battle.js --bundle --minify --format=iife --outfile=게임/battle.js`
 - `battle.js`의 `CHAR`(인물별 모델·크기·대기 자세·검·궤적 색), `ARENA`(장소별 빛·입자·바닥 색)를 작품에 맞게 고친다. 모델·텍스처·`clips.json`은 게임의 `b3d/`에 둔다.
+- 압축: `node scripts/pack_models.mjs out ../game/b3d mj bh ng` — 원본 JSON(base64)을 meshopt로 줄여 같은 이름의 JSON 안에 base64로 넣는다(`.bin`을 내주지 않는 호스팅이 있다: Claude 아티팩트). 정점 순서도 그리는 순서로 다시 늘어놓아 더 줄인다. 런타임은 WebAssembly 해독기를 쓰고, 막혀 있으면 `meshopt_ref.js`(순수 JS)로 푼다. 원본은 `b3d_src/`에 둔다.
+- 불러오기: 모델·텍스처·모션을 한꺼번에 받는다. 비주얼 노벨이 같은 장·다음 장에 전투가 있으면 `VNBattle.prefetch(cfg)`로 미리 받는다(시작 키트 `acts.js`의 `ACT_PRE.battle`). '무명검' 마지막 전투의 불러오기가 10.9초 → 2.2초(휴대폰 흉내).
+- 느린 기기: 1.5초 평균 프레임이 24ms를 넘으면 그리는 해상도를 2 → 1.5 → 1.25 → 1로 낮춘다. 게임 시계(0.05초로 잘림)가 아니라 실제 걸린 시간으로 잰다.
 - 배경은 3D로 만들지 않는다. **대화 장면의 배경 그림을 뒤에 깔고**, 카메라가 돌 때 그림을 조금 밀어 시차를 준다. 인물은 툰 셰이딩 + 먹선 윤곽(뒤집은 껍질)으로 그림과 섞는다.
 - 안무는 `await b.attack(공격자, 수비자, {clip, res:'hit'|'block'|'dodge'|'stop'|'air', heavy, name, cam})`, `b.breath()`(조작 없는 숨 한 번), `b.caption()`, `b.frame(구도)`로 쓴다.
 - 자막·초식 이름은 원문 언어로 적고, 다른 언어는 `scripts.js`의 `TR[언어]`에 같은 글을 키로 옮긴다. 노벨 엔진이 `lang`을 넘기면 `battle.js`의 `tx()`가 자막·이름·숨 고리·로딩·건너뛰기에 적용한다.

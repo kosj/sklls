@@ -1343,6 +1343,7 @@ function route(){
   $("menu").hidden = true; $("logm").hidden = true; $("viewer").hidden = true;
   clearTimeout(autoT); clearInterval(timer); typing = false;
   if(view==="play"){
+    if(was!=="play") setTimeout(()=>preload(), 800);   // 이야기를 시작하거나 이어 할 때 지금 장·다음 장을 미리 받는다
     const s = load(SAVE, null);
     if(s && typeof s.i==="number" && S[s.i]){ st = Object.assign(fresh(), s); if(!Array.isArray(st.log)) st.log = []; }
     curBg = ""; curVar = ""; curFx = ""; setMood(""); faceWho = ""; faceSrc = ""; cardOn = false; endOn = false; lastSfxKey = ""; setBare(false);
@@ -1356,7 +1357,7 @@ function route(){
 addEventListener("hashchange", route);
 
 // 미리 받기는 지금 장과 다음 장에 나오는 장면·얼굴만 (전부 받던 것을 줄여 데이터를 아낌). 장이 바뀔 때마다 다시 부릅니다.
-function preload(ch){
+function preload(ch, limit){   // limit: 타이틀 화면에서는 첫 장면 몇 장만(구경만 하는 사람의 데이터), 이야기를 시작하면 장 전체
   ch = ch || chNow() || 1;
   const list = [];
   let c = 0, key = "";
@@ -1364,6 +1365,7 @@ function preload(ch){
     if(Array.isArray(x)){ if(c>=ch && c<=ch+1 && Stage.has(x[0])) Stage.pre(x[0]); if(c>=ch && c<=ch+1 && FACE[x[0]]) list.push(IMG("images/face_"+FACE[x[0]](c)+"_"+(x[3]||"n")+".webp")); return; }
     if(!x) return;
     if(x.ch) c = x.ch;
+    if(x.act && typeof ACT_PRE !== "undefined" && ACT_PRE[x.act] && c>=ch && c<=ch+1) ACT_PRE[x.act](x);   // 전투처럼 무거운 연출은 미리 받기
     if(x.bg && BG[x.bg]){ key = x.bg; if(c>=ch && c<=ch+1) list.push(BG[x.bg].img); }
     if(x.v && key && c>=ch && c<=ch+1) list.push(bgSrc(key, x.v));
     if(x.c) x.c.forEach(o=>o.r.forEach(one));
@@ -1372,6 +1374,7 @@ function preload(ch){
   };
   S.forEach(one);
   if(ch>=NCH-1) [...PHOTOS, ...endPhotos()].forEach(k=>list.push(photoSrc(k)));
+  if(limit) list.length = Math.min(list.length, limit);
   let i = 0; const next = () => { while(i<list.length && fetched.has(list[i])) i++; if(i>=list.length) return; const src = list[i++]; fetched.add(src); const im = new Image(); im.onload = im.onerror = next; im.src = src; };
   for(let k=0;k<4;k++) next();
 }
@@ -1380,7 +1383,7 @@ function start(saved){
   avifOK.then(ok => {
     AVIF = ok;
     setPics(); applyLang(conf.lang, false, route);
-    setTimeout(preload, 1200);
+    setTimeout(() => preload(0, view==="play" ? 0 : 3), 1200);
   });
 }
 window.claude?.hot?.snapshot?.(()=>st);

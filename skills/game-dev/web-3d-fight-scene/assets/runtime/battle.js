@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Fighter, buildClips } from './fighter.js';
 import { Particles, Trail, Bursts, Slashes } from './fx.js';
 import { SCRIPTS, TR } from './scripts.js';
+import { MeshoptDecoder as MD } from 'meshoptimizer/decoder';
+import { MeshoptDecoder as MDref } from './meshopt_ref.js';   // WebAssembly를 못 쓰는 곳(보안 정책 등)에서 쓰는 순수 JS 해독기(meshoptimizer의 참조 구현, MIT)
 
 const BASE = 'b3d/';
 const CHAR = {
@@ -68,16 +70,54 @@ const CSS = `
 `;
 
 let R = null;   // 한 번 만든 렌더러·모델·클립을 계속 쓴다
-const cache = { model: {}, tex: {}, clips: null, ref: null };
+const cache = { clips: null, p: {} };
+// 불러오기는 한 번만(같은 약속을 돌려줌), 실패하면 다음에 다시 시도. 모델·그림·모션을 한꺼번에 받는다(예전에는 하나씩 차례로 받아 기다림이 길었다)
+const once = (k, f) => cache.p[k] || (cache.p[k] = f().catch(e => { delete cache.p[k]; throw e; }));
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
+async function getBin(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return new Uint8Array(await r.arrayBuffer()); }
+const bytes = bin => bin.data ? Promise.resolve(Uint8Array.from(atob(bin.data), c => c.charCodeAt(0))) : getBin(BASE + bin.file);   // JSON 안의 base64, 또는 따로 둔 .bin
+const decoder = () => once('dec', () => (MD.supported ? MD.ready.then(() => MD) : Promise.reject(new Error('no wasm'))).catch(() => MDref));
+// 모델: 머리 JSON + meshopt로 압축한 정점·삼각형(pack_models.mjs). 정점 하나 24바이트를 Fighter가 읽는 배열들로 나눈다
+const model = m => once('m:' + m, async () => {
+  const h = await getJSON(BASE + m + '.json'); if (!h.bin) return h;
+  const [b, D] = await Promise.all([bytes(h.bin), decoder()]), at = k => b.subarray(h.bin.at[k][0], h.bin.at[k][0] + h.bin.at[k][1]);
+  const n = h.n, V = new Uint8Array(n * 24), I = new Uint8Array(h.bin.icount * h.bin.isz);
+  D.decodeVertexBuffer(V, n, 24, at('v')); D.decodeIndexBuffer(I, h.bin.icount, h.bin.isz, at('i'));
+  const pos = new Uint8Array(n * 6), uv = new Uint8Array(n * 4), jo = new Uint8Array(n * 4), we = new Uint8Array(n * 4), nor = new Uint8Array(n * 3);
+  for (let i = 0, o = 0; i < n; i++, o += 24) {
+    for (let k = 0; k < 6; k++) pos[i * 6 + k] = V[o + k];
+    for (let k = 0; k < 4; k++) { uv[i * 4 + k] = V[o + 6 + k]; jo[i * 4 + k] = V[o + 10 + k]; we[i * 4 + k] = V[o + 14 + k]; }
+    for (let k = 0; k < 3; k++) nor[i * 3 + k] = V[o + 18 + k];
+  }
+  return Object.assign(h, { pos, uv, jo, we, nor, idx: I });
+});
+const texture = m => once('t:' + m, () => new THREE.TextureLoader().loadAsync(BASE + m + '.webp'));
+const clips = () => once('clips', async () => {
+  const [h, ref] = await Promise.all([getJSON(BASE + 'clips.json'), model('mj')]);
+  let pack = h;
+  if (h.bin) {
+    const [b, D] = await Promise.all([bytes(h.bin), decoder()]); pack = {};
+    const un = (key, cnt, st) => { const t = new Uint8Array(cnt * st), a = h.bin.at[key]; D.decodeVertexBuffer(t, cnt, st, b.subarray(a[0], a[0] + a[1])); return t; };
+    for (const [k, c] of Object.entries(h.clips)) {
+      const o = Object.assign({}, c, { rot: {}, tr: {} });
+      for (const [bn, cnt] of Object.entries(c.rot)) o.rot[bn] = un(k + '/r/' + bn, cnt, 8);
+      for (const [bn, cnt] of Object.entries(c.tr || {})) o.tr[bn] = un(k + '/t/' + bn, cnt, 12);
+      pack[k] = o;
+    }
+  }
+  return buildClips(pack, ref.rest[0]);
+});
+// 전투가 나오기 전에 미리 받아 둔다(이야기 엔진이 같은 장·다음 장에 전투가 있으면 부른다)
+function prefetch(cfg = {}) {
+  const ids = [cfg.a || 'mj', cfg.b].filter(Boolean);
+  return Promise.all([clips(), ...ids.flatMap(id => [model(CHAR[id].model), CHAR[id].ink ? null : texture(CHAR[id].model)])]).catch(() => {});
+}
 async function loadChar(id) {
   const c = CHAR[id], m = c.model;
-  if (!cache.model[m]) cache.model[m] = await getJSON(BASE + m + '.json');
-  if (!c.ink && !cache.tex[m]) cache.tex[m] = await new THREE.TextureLoader().loadAsync(BASE + m + '.webp');
-  if (!cache.ref) cache.ref = (cache.model.mj || (cache.model.mj = await getJSON(BASE + 'mj.json'))).rest[0];
-  if (!cache.clips) cache.clips = buildClips(await getJSON(BASE + 'clips.json'), cache.ref);
-  const f = new Fighter(cache.model[m], c.ink ? null : cache.tex[m], { ink: c.ink, sword: c.sword || { len: 0.01 } });
-  f.setClips(cache.clips); f.id = id; f.conf = c; f.root.scale.setScalar(c.scale);
+  const [mod, tex, cl] = await Promise.all([model(m), c.ink ? null : texture(m), clips()]);
+  cache.clips = cl;
+  const f = new Fighter(mod, c.ink ? null : tex, { ink: c.ink, sword: c.sword || { len: 0.01 } });
+  f.setClips(cl); f.id = id; f.conf = c; f.root.scale.setScalar(c.scale);
   if (!c.sword) f.sword.visible = false;
   return f;
 }
@@ -116,7 +156,7 @@ class Battle {
     this.resize();
   }
   resize() {
-    const w = this.el.clientWidth || 2, hh = this.el.clientHeight || 2, dpr = Math.min(window.devicePixelRatio || 1, w * hh > 1.2e6 ? 1.5 : 2);
+    const w = this.el.clientWidth || 2, hh = this.el.clientHeight || 2, dpr = Math.min(window.devicePixelRatio || 1, w * hh > 1.2e6 ? 1.5 : 2, this.dprCap || 9);
     R.setPixelRatio(dpr); R.setSize(w, hh, false); this.cam.aspect = w / hh; this.cam.updateProjectionMatrix(); this.portrait = w / hh < 0.8; this.parts.mat.uniforms.uScale.value = hh * dpr * 0.9;
   }
   async addFighter(id, x, face) {
@@ -317,9 +357,18 @@ class Battle {
   loop(now) {
     if (this.dead) return; this.raf = requestAnimationFrame(t => this.loop(t));
     if (window.__bManual) return;      // 검사 도구가 tick()을 직접 부른다
-    const fast = window.__bFast || 0, rdt = Math.min(fast ? 0.5 : 0.05, (now - (this.last || now)) / 1000) * (fast || 1); this.last = now;
+    const fast = window.__bFast || 0, real = (now - (this.last || now)) / 1000, rdt = Math.min(fast ? 0.5 : 0.05, real) * (fast || 1); this.last = now;
     if (this.paused || (this.ctx.away && this.ctx.away())) return;
     this.tick(rdt);
+    // 느린 기기: 1.5초 평균 프레임이 24ms(약 42fps)보다 길면 그리는 해상도를 한 단계 낮춘다(2 → 1.5 → 1.25 → 1). 빠른 기기는 그대로
+    if (!fast && this.rt > 1.2) {
+      const P = this.pf || (this.pf = { t: 0, n: 0 }); P.t += Math.min(real, 0.5); P.n++;   // 실제 걸린 시간(게임 시계는 0.05초로 잘려 느린 기기를 못 알아챔)
+      if (P.t > 1.5) {
+        const cur = R.getPixelRatio();
+        if (P.t / P.n > 0.024 && cur > 1.01) { this.dprCap = cur > 1.5 ? 1.5 : cur > 1.25 ? 1.25 : 1; this.resize(); this.events.push([this.rt, 'dpr', this.dprCap]); }
+        this.pf = { t: 0, n: 0 };
+      }
+    }
   }
   tick(rdt, draw = true) {
     if (this.dead) return; this.rt += rdt;
@@ -364,6 +413,7 @@ class Battle {
   async start() {
     this.build(); this.raf = requestAnimationFrame(t => this.loop(t));
     const cfg = this.ctx.cfg;
+    await prefetch(cfg);   // 두 사람의 모델·그림·모션을 한꺼번에 받는다(순서는 아래에서 지킨다: fighters[0]이 무진)
     const a = await this.addFighter(cfg.a || 'mj', cfg.b ? -0.85 : 0, 1);
     const b = cfg.b ? await this.addFighter(cfg.b, 0.85, -1) : null;
     if (this.dead) return this.result;
@@ -396,6 +446,7 @@ window.VNBattle = {
       b.start().then(() => { if (!b.done) { b.done = true; b.onEnd(); } }).catch(e => { console.error(e); end(); });
     });
   },
+  prefetch,
   stop() { if (current) { current.kill(); current = null; } },
   pause(p) { if (current) current.paused = !!p; },
   get current() { return current; },

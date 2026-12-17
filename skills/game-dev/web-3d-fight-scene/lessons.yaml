@@ -233,3 +233,21 @@ lessons:
     level: check
     where: scripts/battle_qa.py
     count: 1
+
+  - id: battle-load-slow
+    problem: "전투가 시작될 때 '숨을 고르는 중…'이 휴대폰에서 11초 걸림(전투 하나에 8.6MB)"
+    cause: "전투가 시작돼야 battle.js·모델을 받기 시작했고, 모델·텍스처·모션을 하나씩 차례로 받았고, 모델이 base64 JSON(1.2MB)"
+    fix: "pack_models.mjs로 meshopt 압축(모델 0.58MB), 한꺼번에 받기, 노벨 엔진이 같은 장·다음 장의 전투를 미리 받음(VNBattle.prefetch). 결과 2.2초. 시작 키트 perf.py로 잰다"
+    scope: general
+    level: structure
+    where: scripts/pack_models.mjs
+    count: 1
+
+  - id: bin-not-served
+    problem: "압축한 모델을 .bin 으로 올리려다 아티팩트 호스팅이 거부함"
+    cause: "Claude 아티팩트는 정해진 확장자(.json .js .wasm 이미지 등)만 내준다"
+    fix: "pack_models.mjs가 압축 바이트를 JSON 안 base64로 넣는다(gzip 하면 차이 거의 없음). 런타임은 bin.data 와 bin.file 둘 다 읽는다"
+    scope: general
+    level: structure
+    where: scripts/pack_models.mjs
+    count: 1

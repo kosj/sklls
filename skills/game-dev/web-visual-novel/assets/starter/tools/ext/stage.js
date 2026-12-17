@@ -116,10 +116,11 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
   function hide(h){ hidden = !!h; kick(); }
   function kick(){ if(!raf && cv && view==="play") { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function stop(){ cancelAnimationFrame(raf); raf = 0; }
+  let cap = 2; const pf = {t: 0, n: 0};   // 해상도 상한(느리면 낮춤)과 프레임 시간 누적
   const spring = (s, x, v, t, w, dt) => { const a = w*w*(s[t]-s[x]) - 2*w*s[v]; s[v] += a*dt; s[x] += s[v]*dt; };
   function tick(now){
     raf = 0;
-    const dt = Math.min(.05, (now - last)/1000); last = now;
+    const real = (now - last)/1000, dt = Math.min(.05, real); last = now;
     const W = cv.clientWidth, H = cv.clientHeight;
     if(!W || !H || view!=="play"){ return; }
     const portrait = W/H < .8, still = reduce;
@@ -147,6 +148,9 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(s.a > .004 || vis > 0) alive = true;
     }
     draw(W, H, portrait, now/1000);
+    // 느린 기기: 2초 평균 프레임이 24ms보다 길면 무대 해상도를 한 단계 낮춘다(2 → 1.5 → 1.25 → 1)
+    pf.t += Math.min(real, .5); pf.n++;
+    if(pf.t > 2){ if(pf.t/pf.n > .024 && cap > 1) cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; pf.t = 0; pf.n = 0; }
     if(alive && !lost) raf = requestAnimationFrame(tick);
   }
   function rect(s, W, H, portrait){
@@ -156,7 +160,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     return [cx - w/2 + slide, H - h*.985, w, h];
   }
   function draw(W, H, portrait, time){
-    const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(W*dpr), ph = Math.round(H*dpr);
+    const dpr = Math.min(2, cap, window.devicePixelRatio || 1), pw = Math.round(W*dpr), ph = Math.round(H*dpr);
     if(cv.width!==pw || cv.height!==ph){ cv.width = pw; cv.height = ph; }
     const order = Object.values(slots).filter(s => s.who && s.a > .004 && s.B && s.B.ready).sort((a,b) => (a===speaker) - (b===speaker));
     if(c2){
