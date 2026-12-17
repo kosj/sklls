@@ -70,7 +70,7 @@ export const SCRIPTS = {
     for (let k = 0; k < 14; k++) b.aura(e, [1, 0.85, 0.45, 0.9], 1);
     b.frame('closeA', { k: 3 }); await b.breath({ text: '숨으로 받아 낸다. 스승에게 배운 대로.' });
     await b.attack(e, a, { clip: 'combo', res: ['block', 'hit', 'hit'], heavy: true, cam: 'low', name: '白虹貫日', sub: '백홍관일', tail: 0.4,
-      onHit: k => { if (k === 0) b.caption('받아 낼 수 있는 무게가 아니었다.', 2.4); if (k === 2) { a.sword.visible = false; b.flashNow(0.9, 0.5); b.sfx('clash2'); b.parts.burst(V(a.x, 0.7, 0), 30, { speed: 3, color: [0.9, 0.95, 1, 1], size: 0.03, ttl: 0.9, grav: 5, drag: 0.6 }); } } });
+      onHit: k => { if (k === 0) b.caption('받아 낼 수 있는 무게가 아니었다.', 2.4); if (k === 2) { b.breakSword(a, 0.48); b.flashNow(0.9, 0.5); b.sfx('clash2'); b.slow(0.35, 0.9); /* 아버지의 검이 반으로 부러지고 칼끝이 날아간다 */ } } });
     b.caption('검이 부러졌다. 아버지의 검이.', 2.8); b.frame('closeA', { k: 1.5 }); await b.wait(1.1); await b.reset(0.3);
     await b.attack(e, a, { clip: 'rising', res: 'hit', heavy: true, down: true, cam: 'wideR', keep: true, tail: 0.8 });
     b.frame('wide', { k: 1.6, zoom: 0.9 }); e.play('stand', 0.6); b.unaim(e, 0.6);

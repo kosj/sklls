@@ -18,8 +18,13 @@ window.load = async (id, opt = {}) => {
   F.root.updateMatrixWorld(true);
   return Object.keys(F.actions);
 };
+window.snap = (frac, show = true) => {   // 칼을 부러뜨리고, 떨어진 조각을 칼 옆에 놓아 함께 본다
+  const r = F.breakSword(frac); if (!r || !show) return !!r;
+  const m = new THREE.Mesh(r.geo, r.mat); r.matrix.decompose(m.position, m.quaternion, m.scale); m.translateY(0.05); scene.add(m); return true;
+};
 window.shot = (o) => {
   const w = o.w || 360, h = o.h || 360; renderer.setSize(w, h); cam.aspect = w / h; cam.fov = o.fov || 30; cam.updateProjectionMatrix();
+  if (o.snap && !F.__snapped) { F.__snapped = true; F.play(o.clip || 'idle', 0).time = o.t || 0; F.update(0); window.snap(o.snap); }
   if (o.clip) { const a = F.play(o.clip, 0); a.time = o.t || 0; a.paused = true; F.update(0); F.update(0); F.update(0); } else { F.mixer.stopAllAction(); F.skeleton.pose(); F.root.rotation.y = Math.PI / 2; F.root.updateMatrixWorld(true); }
   ax.visible = !!o.axes; F.sword.visible = o.sword !== false;
   let tg = new THREE.Vector3(...(o.target || [0, 0.5, 0]));

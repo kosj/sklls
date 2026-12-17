@@ -269,3 +269,12 @@ lessons:
     level: structure
     where: assets/runtime/sword.js
     count: 1
+
+  - id: prop-ignores-story
+    problem: "대본은 '검이 부러졌다', '부러진 검 대신 매화 가지', '반 토막 난 검'인데 3D 전투에서는 계속 온전한 칼(부러질 때는 칼이 그냥 사라짐)"
+    cause: "인물 설정(CHAR)이 전투마다 하나뿐이고 소품 바뀜을 전투에 옮기는 단계가 없었다. 전투 id로 덮으려던 코드는 게임 설정의 a: 'mj'에 가려져 동작하지 않음"
+    fix: "sword.js snap(부러뜨리기)과 battle.js breakSword(칼끝 날리기), CHAR 변형(mjb 매화 가지, mjh 반 토막 검, reachK)과 game.json battles.<id>.a 로 고른다. 대본에서 소품이 바뀌는 줄을 전투 목록과 맞춰 본다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1

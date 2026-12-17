@@ -13,6 +13,12 @@ const CHAR = {
   ng:  { model: 'ng', scale: 1.12, idle: 'idleC', trail: 0xff5a3c, sword: { kind: 'dao', len: 0.56, w: 0.036, blade: 0xc9c2ba, guard: 0x8e1e14, grip: 0x221410, tassel: null }, aura: 0xff4a2a },   // 맹주의 넓은 도(외날, 살짝 휨). 검 동작을 맨손으로 하면 어색하다
   ink: { model: 'bh', scale: 1.0,  idle: 'idleB', trail: 0xb48cff, ink: true, sword: { kind: 'jian', len: 0.48, blade: 0x8f7cc0, guard: 0x2a2030, grip: 0x1a1420, tassel: 0x3a2050, ink: true } },
 };
+// 무진의 칼은 이야기를 따라 바뀐다: 배신 전투에서 부러지고(breakSword), 깨달음 수련은 매화 가지, 그 뒤는 반으로 다시 벼린 짧은 검.
+// 동작의 닿는 자리(clip_table pos)는 0.44 칼로 쟀으므로 칼이 짧으면 reachK 만큼 손 쪽으로 당겨 더 다가선다
+const REF_REACH = 0.44 + 0.097;   // 손에서 칼끝까지(칼날 + 칼날 뿌리까지)
+CHAR.mjb = Object.assign({}, CHAR.mj, { trail: 0xffc6d4, sword: { kind: 'branch', len: 0.5 } });
+CHAR.mjh = Object.assign({}, CHAR.mj, { sword: Object.assign({}, CHAR.mj.sword, { len: 0.27 }), reachK: (0.27 + 0.097) / REF_REACH });
+// 전투마다 무진이 든 것은 game.json 의 battles.<id>.a 로 고른다: awaken 'mjb', hyun·final 'mjh'
 const ARENA = {
   peak:     { sky: 0xf2d9b0, amb: 2.3, sun: 1.5, sunC: 0xffe2b0, fx: 'leaf',  ground: 'rgba(60,44,30,.5)' },
   bamboo:   { sky: 0x1b2c3a, amb: 1.5, sun: 1.2, sunC: 0x9fc4ff, fx: 'fly',   ground: 'rgba(6,14,18,.62)' },
@@ -111,7 +117,7 @@ class Battle {
     const A = this.arena = ARENA[this.ctx.cfg.arena] || ARENA.arena;
     this.scene.add(new THREE.HemisphereLight(0xffffff, A.sky, A.amb));
     const sun = new THREE.DirectionalLight(A.sunC, A.sun); sun.position.set(-1.2, 2.4, 1.6); this.scene.add(sun);
-    this.parts = new Particles(this.scene); this.bursts = new Bursts(this.scene); this.arcs = new Arcs(this.scene);
+    this.parts = new Particles(this.scene); this.bursts = new Bursts(this.scene); this.arcs = new Arcs(this.scene); this.debris = [];
     // 바닥: 먹이 번진 듯한 둥근 그늘 + 인물 그림자
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 10, 128, 128, 126); gr.addColorStop(0, A.ground); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(7, 4.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.001; this.scene.add(floor);
@@ -195,7 +201,7 @@ class Battle {
     const P = clip.meta.pos || [], sc = att.conf.scale, armed = !!att.conf.sword;
     const stance = i => {
       const q = P[Math.min(i, P.length - 1)], r = res[i] || 'hit'; if (!q) return { d: 0.6 * sc, a: 0 };
-      const x = (armed ? q[0] : q[3]) * sc, z = (armed ? q[2] : q[5]) * sc;
+      const k = att.conf.reachK || 1, x = (armed ? q[3] + (q[0] - q[3]) * k : q[3]) * sc, z = (armed ? q[5] + (q[2] - q[5]) * k : q[5]) * sc;   // 짧은 칼은 손 쪽으로 당긴 자리
       // 맨손(장풍)은 닿지 않는 거리에서 친다: 두 몸이 겹쳐 보이지 않게
       return { d: armed ? Math.max(0.56 * sc, Math.hypot(x, z) + (r === 'hit' ? -0.1 : r === 'block' ? 0.14 : r === 'stop' ? 0.12 : -0.04)) : Math.max(0.82 * sc, Math.hypot(x, z) + 0.5), a: Math.atan2(z, x) };
     };
@@ -284,6 +290,17 @@ class Battle {
     const ab = B.clone().sub(A), t = clamp(p.clone().sub(A).dot(ab) / (ab.lengthSq() || 1), 0, 1);
     this.events.push([this.rt, 'fx', +p.distanceTo(A.clone().addScaledVector(ab, t)).toFixed(3), kind]);
   }
+  // 칼이 부러진다: 칼날을 반 토막으로 바꾸고 떨어져 나간 칼끝을 공중으로 날린다
+  breakSword(f, frac = 0.48) {
+    const r = f.breakSword(frac); if (!r) return;
+    const m = new THREE.Mesh(r.geo, r.mat); r.matrix.decompose(m.position, m.quaternion, m.scale);
+    const ol = new THREE.Mesh(r.geo, new THREE.MeshBasicMaterial({ color: 0x120e0b, side: THREE.BackSide })); ol.scale.setScalar(1.06); m.add(ol);
+    this.scene.add(m);
+    // 내리친 힘에 밀려 부러진 사람 뒤쪽 위로 튀어 오른다(상대 얼굴 쪽으로 날아가지 않게)
+    this.debris.push({ m, v: new THREE.Vector3(-f.face * (0.9 + Math.random() * 0.4), 2.9 + Math.random() * 0.5, 0.35 + Math.random() * 0.3), w: new THREE.Vector3(9 + Math.random() * 6, (Math.random() - 0.5) * 6, 7 + Math.random() * 5) });
+    this.parts.burst(m.position, 26, { speed: 2.8, color: [1, 0.95, 0.8, 1], size: 0.025, ttl: 0.6, grav: 6, drag: 0.8 });
+    this.events.push([this.rt, 'break', f.id]);
+  }
   strikePoint(f, clip, i = 0) { const q = (cache.clips[clip].meta.pos || [])[i] || [0.6, 0.8, 0], sc = f.conf.scale; return new THREE.Vector3(f.x + f.face * q[0] * sc, q[1] * sc, f.z + f.face * q[2] * sc); }   // 그 동작에서 칼끝이 지나갈 자리
   warp(f, x) { f.x = x; f.kx = 0; f.kv = 0; f.warped = true; }   // 화면이 가려진 사이 자리를 옮긴다
   unaim(f, d = 0.3) { const a0 = f.aim; if (a0) this.tween(d, k => { f.aim = a0 * (1 - k); }).catch(() => {}); }
@@ -347,6 +364,14 @@ class Battle {
     }
     this.ambient(dt);
     this.parts.update(dt, 0.12); this.bursts.update(dt, this.cam); this.arcs.update(dt);
+    for (const d of this.debris) {   // 부러져 날아간 칼끝: 돌며 떨어져 바닥에 눕는다
+      if (d.rest || !dt) continue;
+      d.v.y -= 9.8 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; d.m.rotation.z += d.w.z * dt;
+      if (d.m.position.y < 0.02 && d.v.y < 0) {
+        if (d.bounce) { d.rest = true; d.m.position.y = 0.012; d.m.rotation.set(0, d.m.rotation.y, 0); d.m.rotateZ(Math.PI / 2); d.m.rotateX(Math.PI / 2); this.dust({ x: d.m.position.x, z: d.m.position.z }, 5); }
+        else { d.bounce = true; d.v.multiplyScalar(0.35); d.v.y = Math.abs(d.v.y) * 0.4 + 0.6; d.w.multiplyScalar(0.5); this.sfx('clash'); }
+      }
+    }
     // 카메라: 목표 구도로 부드럽게, 흔들림은 금방 가라앉게
     const c = this.camS, T = this.camT, k = 1 - Math.exp(-this.camK * rdt);
     for (const key of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz', 'fov']) c[key] += (T[key] - c[key]) * k;
@@ -389,7 +414,7 @@ class Battle {
     this.waits.splice(0).forEach(w => w.rej('stop')); this.tweens.splice(0).forEach(w => w.rej('stop')); 
     removeEventListener('resize', this.onResize);
     this.fighters.forEach(f => { f.mixer.stopAllAction(); f.mesh.geometry.dispose(); f.mat.dispose(); });
-    this.parts.points.geometry.dispose(); this.bursts.clear(); this.arcs.clear();
+    this.parts.points.geometry.dispose(); this.bursts.clear(); this.arcs.clear(); this.debris.forEach(d => { this.scene.remove(d.m); d.m.geometry.dispose(); }); this.debris.length = 0;
   }
 }
 
