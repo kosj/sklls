@@ -174,11 +174,11 @@ lessons:
   - id: slash-fx-random-angle
     problem: "칼 휘두르는 궤적과 검기 방향이 맞지 않는다는 지적을 받음"
     cause: "검기를 타격 지점에 화면을 보는 초승달 그림으로 띄우고 각도를 무작위로 돌림. 대조표 썸네일(384px)로는 방향이 안 보여 넘어감"
-    fix: "battle.js slash()가 닿는 순간 앞뒤로 공격자 자신의 동작을 돌려 보며 칼끝 길을 재고, fx.js Slashes가 그 길을 따라 띠를 그린다. battle_qa.py --hit-sheet로 타격마다 크게 찍어 본다"
+    fix: "검광은 칼끝을 실시간으로 따라 자라게 그린다(fx.js Arcs, battle.js arc()). 2회째: 닿는 순간 한꺼번에 펼친 띠가 찍힌 듯 보였다(swordlight-stamped). battle_qa.py --hit-sheet와 한 타격 연속 대조표로 본다"
     scope: general
     level: structure
-    where: assets/runtime/battle.js
-    count: 1
+    where: assets/runtime/fx.js
+    count: 2
 
   - id: battle-text-not-translated
     problem: "비주얼 노벨의 기본 언어를 영어로 바꿨더니 3D 전투의 자막·초식 이름·숨 고리 글자·로딩·건너뛰기 버튼만 한국어로 남음"
@@ -250,4 +250,22 @@ lessons:
     scope: general
     level: structure
     where: scripts/pack_models.mjs
+    count: 1
+
+  - id: swordlight-stamped
+    problem: "사용자가 '이상한 이펙트'를 짚었는데 다시 보니 흰색 검선(검기 띠)이었음: 닿는 순간 흰 띠가 찍힌 듯 나타나고 칼이 지나간 뒤에도 남음. 수련 장면에는 흰 초승달 그림까지 찍힘"
+    cause: "검기를 닿는 순간 만들고 앞쪽 절반을 한꺼번에 보여 줌(휘두르는 동안에는 없음). 초승달은 칼 길과 상관없는 그림"
+    fix: "fx.js Arcs: 휘두르기 0.26초 전에 칼끝 길을 인물 좌표로 재 두고 매 프레임 지금 동작 시각까지만 꼬리 0.11초를 그린다. 초승달 그림 제거. 한 타격을 1/30초씩 찍는 연속 대조표로 확인"
+    scope: general
+    level: structure
+    where: assets/runtime/fx.js
+    count: 1
+
+  - id: box-sword
+    problem: "칼이 상자 세 개(흰 판 칼날·상자 코등이·상자 손잡이)라 싸구려로 보인다는 지적"
+    cause: "쥠새와 칼끝 위치만 맞추고 모양은 상자로 둠"
+    fix: "sword.js: 마름모 단면에 끝이 좁아지는 검, 휜 외날 도, 곡선 코등이, 끈 무늬 손잡이, 칼자루 끝, 흔들리는 수술, 등줄·날 색을 섞는 Phong 재질. 칼끝 자리는 예전과 같게 두어 타격 거리 계산이 그대로"
+    scope: general
+    level: structure
+    where: assets/runtime/sword.js
     count: 1

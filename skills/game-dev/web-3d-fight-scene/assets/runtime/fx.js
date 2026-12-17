@@ -1,4 +1,4 @@
-// 전투 효과: 입자(불티·먹물·눈·꽃잎), 검기 궤적, 검기 초승달, 먹 얼룩, 바닥 충격파
+// 전투 효과: 입자(불티·먹물·눈·꽃잎), 검광(칼끝을 따라가는 빛), 먹 얼룩, 바닥 충격파
 import * as THREE from 'three';
 
 export class Particles {
@@ -45,68 +45,44 @@ export class Particles {
   clear() { for (let i = 0; i < this.max; i++) { this.life[i] = -1; this.col[i*4+3] = 0; } }
 }
 
-export class Trail {   // 칼끝이 지나간 자리를 띠로 남긴다
-  constructor(scene, color, n = 12) {
-    this.n = n; this.hist = []; this.on = 0;
-    const g = new THREE.BufferGeometry(); this.pos = new Float32Array(n * 2 * 3); this.al = new Float32Array(n * 2);
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('al', new THREE.BufferAttribute(this.al, 1));
-    const ed = new Float32Array(n * 2); for (let i = 0; i < n; i++) ed[i*2+1] = 1; g.setAttribute('edge', new THREE.BufferAttribute(ed, 1));
-    const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
-    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(color) }, uA: { value: 1 } },
-      vertexShader: 'attribute float al; attribute float edge; varying float vA; varying float vE; void main(){ vA = al; vE = edge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uC; uniform float uA; varying float vA; varying float vE; void main(){ float e = smoothstep(0.0, 0.55, vE); gl_FragColor = vec4(mix(uC, vec3(1.0), e * e * 0.8), vA * uA * 0.6 * (0.1 + 0.9 * e * e)); }' });
-    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; scene.add(this.mesh);
-  }
-  update(base, tip, dt) {
-    this.on = Math.max(0, this.on - dt * 2.2);
-    // 칼끝 쪽 18%만 가는 꼬리로 남긴다. 넓게 채우면 빠르게 휘두른 부채꼴 전체가 색 판처럼 보였다(맹주의 붉은 도에서 분홍 판, 백리현의 금빛 판).
-    // 휘두른 길은 검기(Slashes)가 따로 그린다
-    const k = 0.82, ix = base.x + (tip.x - base.x) * k, iy = base.y + (tip.y - base.y) * k, iz = base.z + (tip.z - base.z) * k;
-    if (dt > 0 || !this.hist.length) { this.hist.unshift([ix, iy, iz, tip.x, tip.y, tip.z]); if (this.hist.length > this.n) this.hist.pop(); }   // 히트스톱(dt 0) 동안 같은 점을 쌓으면 띠가 줄어든다
-    for (let i = 0; i < this.n; i++) {
-      const h = this.hist[Math.min(i, this.hist.length - 1)]; this.pos.set(h, i * 6);
-      const a = (1 - i / (this.n - 1)); this.al[i*2] = this.al[i*2+1] = a * a;
-    }
-    this.mat.uniforms.uA.value = Math.min(1, this.on);
-    this.mesh.visible = this.on > 0.01;
-    this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.al.needsUpdate = true;
-  }
-  reset() { this.hist.length = 0; this.on = 0; }
-}
-
-export class Slashes {   // 검기: 모션에서 잰 칼끝의 실제 길을 따라 그리는 빛 띠. 휘두른 방향으로 그려지며 펼쳐졌다가 바깥으로 번지며 사라진다
+export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 가는 빛.
+  // 동작을 미리 1/240초 간격으로 돌려 칼끝·칼날 70% 지점의 길을 인물(root) 좌표로 재 두고(battle.js arc()), 매 프레임 '지금 동작 시각'까지, 꼬리 tail초만 보여 준다.
+  // 예전 검기는 닿는 순간 앞쪽 절반이 한꺼번에 나타나 흰 띠가 '찍힌' 것처럼 보였고, 칼이 이미 지나간 자리에 남았다.
   constructor(scene) {
     this.scene = scene; this.items = [];
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      uniforms: { uC: { value: new THREE.Color() }, uHead: { value: 0 }, uA: { value: 1 } },
+      uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 } },
       vertexShader: 'attribute vec2 uv2; varying vec2 vU; void main(){ vU = uv2; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uC; uniform float uHead; uniform float uA; varying vec2 vU; void main(){ if (vU.x > uHead) discard; float along = smoothstep(uHead - 0.75, uHead, vU.x); float core = exp(-pow((vU.y - 0.72) / 0.2, 2.0)); float a = along * (0.18 + 0.82 * core) * smoothstep(0.0, 0.15, vU.y) * smoothstep(1.0, 0.85, vU.y); gl_FragColor = vec4(mix(uC, vec3(1.0), core * 0.75), a * uA); }' });
+      // 가로(vU.x): 0 꼬리 → 1 칼끝. 세로(vU.y): 0 칼날 안쪽 → 1 칼끝 바깥. 바깥 가장자리에 가는 심만 밝고 나머지는 인물 색으로 옅게
+      fragmentShader: 'uniform vec3 uC; uniform float uA; varying vec2 vU; void main(){ float along = pow(clamp(vU.x, 0.0, 1.0), 1.6); float core = exp(-pow((vU.y - 0.86) / 0.07, 2.0)); float body = smoothstep(0.0, 0.8, vU.y) * (1.0 - smoothstep(0.95, 1.0, vU.y)); gl_FragColor = vec4(mix(uC, vec3(1.0), core * 0.45), along * (0.16 * body + 0.7 * core) * uA); }' });
   }
-  // pts: 시간 순서대로 [{tip, hand}] (세계 좌표)
-  add(pts, o = {}) {
-    const n = pts.length; if (n < 3) return;
-    const pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), dir = new Float32Array(n * 6), idx = [], d = new THREE.Vector3();
-    for (let i = 0; i < n; i++) {
-      const { tip, hand } = pts[i]; d.subVectors(tip, hand); const L = d.length(); d.normalize();
-      const inner = tip.clone().addScaledVector(d, -L * (o.inner || 0.4)), outer = tip.clone().addScaledVector(d, L * (o.over || 0.12));   // 칼끝 쪽 띠만(넓으면 휘두른 부채꼴 전체가 판처럼 보였다)
-      pos.set([inner.x, inner.y, inner.z, outer.x, outer.y, outer.z], i * 6); dir.set([d.x, d.y, d.z, d.x, d.y, d.z], i * 6);
-      uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4);
-      if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv2', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
-    const m = this.mat.clone(); m.uniforms.uC.value = new THREE.Color(o.color === undefined ? 0xffffff : o.color);
+  // pts: 시간순 [{t: 동작 시각, o: 칼끝 바깥, i: 칼날 안쪽}] (인물 좌표), stop: 머리가 멈추는 동작 시각(막히면 닿는 순간)
+  add(f, clip, pts, o = {}) {
+    const n = pts.length + 2, g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('uv2', new THREE.BufferAttribute(new Float32Array(n * 4), 2).setUsage(THREE.DynamicDrawUsage));
+    const idx = []; for (let k = 0; k < n - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); g.setDrawRange(0, 0);
+    const m = this.mat.clone(); m.uniforms.uC.value = new THREE.Color(o.color === undefined ? 0xffffff : o.color); m.uniforms.uA.value = o.a || 0.9;
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; this.scene.add(mesh);
-    this.items.push({ mesh, t: 0, ttl: o.ttl || (o.big ? 0.42 : 0.3), draw: o.draw || 0.06, grow: o.big ? 0.16 : 0.09, a: o.a || (o.big ? 1 : 0.85), base: pos.slice(), dir });
+    this.items.push({ f, clip, pts, mesh, stop: o.stop, tail: o.tail || 0.1, tau: pts[0].t, wo: new THREE.Vector3(), wi: new THREE.Vector3() });
   }
   update(dt) {
-    for (let i = this.items.length - 1; i >= 0; i--) {
-      const it = this.items[i]; it.t += dt; const k = it.t / it.ttl;
-      if (k >= 1) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); this.items.splice(i, 1); continue; }
-      const u = it.mesh.material.uniforms; u.uHead.value = Math.min(1, 0.5 + 0.5 * it.t / it.draw);   // 닿는 순간까지의 길(앞쪽 약 60%)은 바로, 그 뒤는 휘두르는 방향으로 이어 그린다
-      u.uA.value = it.a * (1 - Math.pow(Math.max(0, (k - 0.25) / 0.75), 1.5));   // 서서히 사라진다(이 줄이 주석 뒤에 붙어 있어 검기가 끝까지 밝게 남았다가 뚝 끊겼다)
-      const P = it.mesh.geometry.attributes.position.array, s = it.grow * (1 - Math.pow(1 - k, 2));
-      for (let j = 0; j < P.length; j++) P[j] = it.base[j] + it.dir[j] * s;
-      it.mesh.geometry.attributes.position.needsUpdate = true;
+    for (let k = this.items.length - 1; k >= 0; k--) {
+      const it = this.items[k], f = it.f, P = it.pts;
+      // 지금 동작 시각. 다른 동작으로 바뀌었으면(밀려남 등) 시계만 흘려 꼬리가 줄어들며 사라지게
+      it.tau = f.curName === it.clip && f.cur ? f.cur.time : it.tau + dt;
+      const head = Math.min(it.tau, it.stop, P[P.length - 1].t);
+      // 머리가 멈춘 뒤(막힘·맞음)에는 꼬리를 세 배 빠르게 거둔다: 칼은 이미 지나갔는데 빛이 허공에 남지 않게
+      const start = Math.max(P[0].t, it.tau - it.tail, it.tau > head ? head - it.tail + (it.tau - head) * 3 : -1);
+      if (start >= head - 1e-4) { if (it.tau > P[0].t + 0.01) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); this.items.splice(k, 1); } else it.mesh.geometry.setDrawRange(0, 0); continue; }
+      const at = t => { let j = 0; while (j < P.length - 2 && P[j + 1].t < t) j++; const a = P[j], b = P[j + 1], u = Math.max(0, Math.min(1, (t - a.t) / ((b.t - a.t) || 1))); return [a.o.clone().lerp(b.o, u), a.i.clone().lerp(b.i, u)]; };
+      const list = [at(start)]; for (const p of P) if (p.t > start && p.t < head) list.push([p.o, p.i]); list.push(at(head));
+      const M = f.root.matrixWorld, pos = it.mesh.geometry.attributes.position.array, uv = it.mesh.geometry.attributes.uv2.array, n = list.length;
+      for (let j = 0; j < n; j++) {
+        it.wo.copy(list[j][0]).applyMatrix4(M); it.wi.copy(list[j][1]).applyMatrix4(M);
+        pos.set([it.wi.x, it.wi.y, it.wi.z, it.wo.x, it.wo.y, it.wo.z], j * 6); const u = j / (n - 1); uv.set([u, 0, u, 1], j * 4);
+      }
+      it.mesh.geometry.attributes.position.needsUpdate = true; it.mesh.geometry.attributes.uv2.needsUpdate = true; it.mesh.geometry.setDrawRange(0, (n - 1) * 6);
     }
   }
   clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); } this.items.length = 0; }

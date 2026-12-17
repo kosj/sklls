@@ -1,20 +1,19 @@
-// 검사용 장면: 손·검 클로즈업(shot), 칼끝 궤적(tipTrace), 닿는 순간의 칼끝·손 위치(hitInfo). scripts/hit_points.py 가 쓴다.
+// 검사용 장면(battle-src/debug.html): 손·검 클로즈업(shot), 칼끝 궤적(tipTrace), 닿는 순간의 칼끝·손 위치(hitInfo).
+// 저장소 맨 위를 서버로 띄우고 /battle-src/debug.html 을 연다. 모델·클립은 게임의 b3d/ 에서 읽는다.
 import * as THREE from 'three';
-import { Fighter, buildClips } from './fighter.js';
+import { Fighter } from './fighter.js';
+import { loader } from './assets.js';
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8a9096);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x777788, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(1, 2, 2); scene.add(dl);
 scene.add(new THREE.GridHelper(4, 16, 0x333333, 0x666666));
 const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
-let F = null, ax = null;
+let F = null, ax = null; const B = '../b3d/', L = loader(B);
 window.load = async (id, opt = {}) => {
-  const model = await (await fetch('out/' + id + '.json')).json();
-  const tex = await new THREE.TextureLoader().loadAsync('out/' + id + '.webp');
-  const pack = await (await fetch('out/clips.json')).json();
-  const ref = (await (await fetch('out/' + (opt.ref || id) + '.json')).json()).rest[0];   // 모션을 입힌 인물(다르면 opt.ref)
+  const [model, tex, clips] = await Promise.all([L.model(id), L.texture(id), L.clips()]);
   if (F) scene.remove(F.root);
-  F = new Fighter(model, tex, opt); F.setClips(buildClips(pack, ref)); scene.add(F.root); F.face = 1; window.F = F;
+  F = new Fighter(model, tex, opt); F.setClips(clips); scene.add(F.root); F.face = 1; window.F = F;
   ax = new THREE.AxesHelper(0.12); F.bone.RightHand.add(ax); ax.visible = false;
   F.root.updateMatrixWorld(true);
   return Object.keys(F.actions);
@@ -25,6 +24,13 @@ window.shot = (o) => {
   ax.visible = !!o.axes; F.sword.visible = o.sword !== false;
   let tg = new THREE.Vector3(...(o.target || [0, 0.5, 0]));
   if (o.bone) { F.bone[o.bone].getWorldPosition(tg); }
+  if (o.blade) {   // 칼 전체를 칼날 면에 수직으로 본다: {blade: 비스듬함(0 = 정면, 1 = 날 쪽)}
+    F.blade.getWorldPosition(tg); tg.lerp(F.sword.getWorldPosition(new THREE.Vector3()), 0.12);
+    const q = F.blade.getWorldQuaternion(new THREE.Quaternion()), nx = new THREE.Vector3(1, 0, 0).applyQuaternion(q), ny = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+    const d2 = nx.clone().multiplyScalar(Math.cos(o.blade)).addScaledVector(ny, Math.sin(o.blade)).normalize(), dist2 = o.dist || 0.8;
+    cam.position.copy(tg).addScaledVector(d2, dist2); cam.up.copy(ny.clone().multiplyScalar(Math.cos(o.blade)).addScaledVector(nx, -Math.sin(o.blade))); cam.lookAt(tg);   // 칼날이 화면 가로로 눕게
+    renderer.render(scene, cam); return renderer.domElement.toDataURL('image/jpeg', 0.85);
+  }
   const d = o.dir || [0, 0, 1], dist = o.dist || 2.6;
   cam.position.set(tg.x + d[0] * dist, tg.y + d[1] * dist, tg.z + d[2] * dist); cam.up.set(...(o.up || [0, 1, 0])); cam.lookAt(tg);
   renderer.render(scene, cam); return renderer.domElement.toDataURL('image/jpeg', 0.85);

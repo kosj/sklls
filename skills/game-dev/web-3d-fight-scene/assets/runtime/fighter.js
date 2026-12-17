@@ -1,5 +1,6 @@
 // 가벼운 모델 JSON → THREE.SkinnedMesh, 클립 JSON → AnimationClip. 모든 인물이 같은 뼈 이름을 써서 클립 하나를 함께 쓴다.
 import * as THREE from 'three';
+import { makeSword, Tassel } from './sword.js';
 // 모델·모션 데이터는 base64 글자(예전 JSON) 또는 이미 풀어 둔 바이트(meshopt .bin)로 온다
 const u8 = s => typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : s;
 const arr = (T, s) => { const b = u8(s); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
@@ -89,14 +90,7 @@ export class Fighter {
     this.actions = {}; this.cur = null; this.bone = Object.fromEntries(bones.map(b => [b.name, b]));
     this.height = m.max[1] - m.min[1];
     // 검: 쥔 주먹 안에 손잡이를 넣는다. 칼날은 엄지 쪽으로 나가고, 손끝 쪽으로 tilt만큼 눕힌다(검을 앞으로 겨누는 쥠새).
-    const sw = new THREE.Group(), c = opt.sword || {}, len = c.len || 0.46, bw = c.w || 0.024, MB = col => new THREE.MeshBasicMaterial({ color: col });   // bw: 칼날 폭(도처럼 넓은 칼은 0.03 넘게)
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.006, bw, len), MB(c.blade || 0xdfe6ee)); blade.position.z = -(len / 2 + 0.052);
-    const tipM = new THREE.Mesh(new THREE.ConeGeometry(bw / 2, 0.045, 4), MB(c.blade || 0xdfe6ee)); tipM.rotation.x = -Math.PI / 2; tipM.scale.set(0.25, 1, 1); tipM.position.z = -(len + 0.052 + 0.0225);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.0095, bw + 0.005, len + 0.006), new THREE.MeshBasicMaterial({ color: 0x15100c, side: THREE.BackSide })); edge.position.copy(blade.position);
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.046 + bw, 0.012), MB(c.guard || 0x2a2118)); guard.position.z = -0.05;
-    const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.019, 0.105), MB(c.grip || 0x3a1512)); hilt.position.z = 0.0;
-    const pommel = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.026, 0.014), MB(c.guard || 0x2a2118)); pommel.position.z = 0.058;
-    sw.add(blade, tipM, edge, guard, hilt, pommel);
+    const S = makeSword(opt.sword || {}), sw = S.group, blade = S.blade, len = S.len;
     if (grip) {
       const tilt = opt.tilt === undefined ? 1.0 : opt.tilt, B = grip.t.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(grip.f, Math.sin(tilt)).normalize();
       const Z = B.clone().negate(), Y = grip.f.clone().addScaledVector(B, -grip.f.dot(B)).normalize(), X = new THREE.Vector3().crossVectors(Y, Z);
@@ -104,6 +98,7 @@ export class Fighter {
     } else sw.position.set(-0.035, -0.012, 0.0);
     this.sword = sw; this.blade = blade; this.swordLen = len + 0.045; this.grip = grip;
     if (this.bone.RightHand) this.bone.RightHand.add(sw);
+    this.tassel = hasSword && S.tassel ? new Tassel(this.root, S.anchor, S.tassel) : null;   // 칼자루 끝 수술
     this.tip = new THREE.Vector3(); this.base = new THREE.Vector3();
     this.lf = []; this.aim = 0;
     // 스프링 상태
@@ -134,7 +129,8 @@ export class Fighter {
     this.root.rotation.y = (this.face > 0 ? Math.PI / 2 : -Math.PI / 2) + this.aim;
     this.lean.rotation.x = -this.tilt;
     this.root.updateMatrixWorld(true);
-    this.tip.set(0, 0, -this.swordLen / 2 - 0.02).applyMatrix4(this.blade.matrixWorld); this.base.set(0, 0, -this.swordLen * 0.02).applyMatrix4(this.blade.matrixWorld);
+    if (this.tassel && !this.sampling) this.tassel.update(dt, this.sword.visible && this.root.visible);
+    this.tip.set(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld);   // 칼날 모양의 실제 끝 this.base.set(0, 0, -this.swordLen * 0.02).applyMatrix4(this.blade.matrixWorld);
   }
   dispose() { this.mesh.geometry.dispose(); this.mat.dispose(); if (this.mat.map) this.mat.map.dispose(); }
 }

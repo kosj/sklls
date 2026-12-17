@@ -36,7 +36,7 @@ battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실
 - VARCO 3D 커넥터(`Generate3D`, `Rig`, `Animate`). 포인트는 '무명검' 기준 모델 1개 200, 리깅 0, 모션 1개 10(2026-12 확인). 잔액은 커넥터로 볼 수 없으니 사용자에게 묻는다.
 - `npm i three esbuild @gltf-transform/core`, `pip install playwright pillow && playwright install chromium`
 - 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `pack_models.mjs`(`npm i meshoptimizer`), `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`
-- 이 스킬의 `assets/runtime/`: `fighter.js`(모델·클립 불러오기, 윤곽선, 주먹 쥐기와 검), `fx.js`(입자·칼끝 궤적·검기 띠·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
+- 이 스킬의 `assets/runtime/`: `fighter.js`(인물 만들기, 윤곽선, 주먹 쥐기), `sword.js`(칼 모델: 검·도, 수술), `assets.js`(모델·모션 불러오기와 압축 풀기), `fx.js`(입자·검광·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
 - 게임 쪽 연결: `game-dev/web-visual-novel` 시작 키트의 `%battle` 연출(엔진이 `battle.js`를 불러 `window.VNBattle.play(id, ctx)`를 부른다)
 
 ## 작업 순서
@@ -99,13 +99,14 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 ### 5. 타격감
 
 한 번의 '닿는 순간'에 여러 감각을 짧게 겹친다(`battle.js`의 `attack`이 한다): 히트스톱(0.075초, 큰 타격 0.15초) + 흰 번쩍임 + 카메라 흔들림 + 불티·먹물 입자 + 검기 + 먹 얼룩 + 수비자 밀림·기울어짐(스프링) + 소리 둘(베는 소리, 맞는 소리). 결정타는 느린 화면 + 집중선 + 초식 이름 붓글씨.
-**검기는 칼끝이 실제로 지나간 길로 그린다.** 타격 지점에 초승달 그림을 무작위 각도로 띄우면 휘두른 방향과 어긋난다('무명검'에서 사용자가 지적).
-`battle.js`의 `slash()`는 닿는 순간 공격자 자신의 동작을 앞 0.17초 ~ 뒤 0.12초로 돌려 보며 칼끝·손 위치를 재고, `fx.js`의 `Slashes`가 그 길을 따라 휘두른 방향으로 빛 띠를 펼친다.
+**검광은 휘두르는 칼끝 바로 뒤를 실시간으로 따라 자란다.** 타격 지점에 초승달 그림을 띄우거나(방향이 어긋남), 닿는 순간 띠를 한꺼번에 펼치면(흰 띠가 '찍힌' 듯 보임) 어색하다('무명검'에서 사용자가 두 번 지적).
+`battle.js`의 `arc()`가 닿기 0.26초 전에 공격자 자신의 동작을 1/240초씩 돌려 칼끝과 칼날 70% 지점을 인물(root) 좌표로 재 두고, `fx.js`의 `Arcs`가 매 프레임 지금 동작 시각까지만 꼬리 0.11초를 그린다(인물이 움직여도 같이 감). 인물 색에 바깥 가장자리 심만 밝게. 막히면 닿는 데서 멈추고 세 배 빠르게 거둔다.
+**칼은 모양을 갖춘다.** 상자 칼날은 싸구려로 보인다: `sword.js`가 검(마름모 단면, 끝이 좁아짐, 곡선 코등이, 끈 감은 손잡이, 수술)과 도(외날, 휨, 원반 코등이)를 만들고, 등줄 어둡게·날 밝게 칠한 Phong 재질이라 휘두를 때 번쩍인다. `CHAR.sword`의 `kind`, `len`, `w`, 색, `tassel`로 인물마다 다르게. `python3 dbg.py`에 `blade` 옵션으로 칼 전체를 눕혀 본다.
 한 인물에서 미리 잰 길을 다른 인물에 옮겨 쓰면 팔·검 길이 차이로 어긋나므로(0.08) 그 자리에서 잰다. 맨손 공격은 칼끝 궤적·검기를 남기지 않는다.
 **이펙트는 칼이 닿은 자리에 찍는다**('무명검'에서 "엉뚱한 데 찍히는 이펙트"를 지적받고 고침).
 - 불꽃·먹은 `contact()`가 구한 자리: 맞으면 칼날이 지나간 높이의 몸 앞면, 막으면 들어온 칼날 위. 두 사람 사이 가슴 높이 고정은 머리·다리를 지나는 칼에서 허공에 찍힌다. 먹 얼룩은 밀려나는 사람을 따라가게(`follow`).
-- 검기는 막히면 닿는 순간에서, 맞거나 빗나가면 2/120초 뒤에서 끊는다. 닿는 순간과 같은 방향으로 움직이는 구간만 남기고(들어 올렸다 내려치면 V자로 꺾임), 카메라 쪽으로 휘두른 칼은 그리지 않는다(옆에서 본 띠가 색 기둥이 됨). 칼끝을 1/120초 간격으로 잰다.
-- 칼끝 꼬리(`Trail`)는 일반 타격에 쓰지 않는다: 닿은 뒤 칼이 상대 몸을 지나가는 길까지 그려 상대 뒤에 색 판이 남았다. 마지막 일격처럼 따로 켤 때도 칼끝 18%만.
+- 검광은 막히면 닿는 순간에서 멈추고, 맞으면 0.03초, 빗나가면 0.1초 더 간 뒤 거둔다(칼이 상대 몸을 지나 바닥까지 쓸고 가지 않게). 꼬리가 0.11초라 들어 올렸다 내려치는 V자나 넓은 부채꼴 판이 생기지 않는다.
+- 예전 칼끝 꼬리(`Trail`)와 검기 띠(`Slashes`)는 없앴다: 꼬리는 닿은 뒤 칼이 상대 몸을 지나가는 길까지 그려 상대 뒤에 색 판이 남았고, 검기 띠는 닿는 순간 찍혔다. 마지막 일격처럼 동작을 직접 걸 때도 `b.arc(인물, 동작, 닿는 시각, 'air')`로 검광을 건다.
 - 입자는 화면 높이의 4%보다 크게 그리지 않고 카메라 0.45 안에서는 사라지게 한다(카메라 앞을 지난 불티 하나가 화면 절반 크기의 색 판이 됐다).
 - 검 동작 모션은 검을 쥔 인물에게만 쓴다. 맨손 인물에게 검 휘두르기를 시키면 빈손을 휘두른다(맹주에게 넓은 도를 쥐여 줌: `sword.w`로 칼날 폭).
 수치는 '무명검' 기준 시작점이다. 박자의 원칙은 `game-dev/godot-character-motion`의 `references/fight-choreography.md`, 층을 겹치는 원칙은 `game-dev/web-rhythm-game`의 `references/feedback-juice.md`와 같다.

@@ -7,7 +7,7 @@ const cutLine = async (b, dark = true) => {   // 화면이 하얗게 비고, 먹
   await b.real(0.75); b.cut.style.transition = 'opacity .5s'; b.cut.style.opacity = 0; b.white.style.opacity = 0;
 };
 const split = (b, p, col) => {   // 낙엽·눈송이가 둘로 갈라진다
-  b.bursts.add('crescent', p, { s0: 0.3, s1: 1.1, ttl: 0.3 }); b.hitstop(0.09); b.flashNow(0.3, 0.2);
+  b.hitstop(0.09); b.flashNow(0.3, 0.2);   // (흰 초승달 그림은 뺐다: 칼이 지나간 길과 상관없이 찍혀 어색했다. 베는 길은 검광이 그린다)
   for (const s of [-1, 1]) b.parts.spawn([p.x, p.y, p.z], [0.25 * s, 0.25, 0.1 * s], col, 0.075, 2.4, 0.7, 0.6);
   b.parts.burst(p, 10, { speed: 0.9, color: col, size: 0.025, ttl: 0.6, grav: 1, drag: 1 });
 };
@@ -121,7 +121,7 @@ export const SCRIPTS = {
     await b.wait(1.5); b.frame('hero', { k: 2.5 }); a.play('focus', 0.3);
     await b.breath({ dur: 1.5, text: '눈 속에 이름은 없다. 다 내쉰다.' });
     e.gather = false; b.speed(true, true); b.slow(0.3, 1.2);
-    b.title('雪裏無名', '설리무명'); b.frame('wide', { k: 7 }); a.play('slash', 0.08, 1.5); a.trail.on = 2; b.move(a, e.x - 0.5, 0.5);
+    b.title('雪裏無名', '설리무명'); b.frame('wide', { k: 7 }); a.play('slash', 0.08, 1.5); b.arc(a, 'slash', 0.87, 'air'); b.move(a, e.x - 0.5, 0.5);
     await b.wait(0.5); b.speed(false); await cutLine(b);
     b.warp(a, e.x + 0.95); a.play('stand', 0); e.play('stagger', 0.1, 0.7); e.kv -= 1.2;
     b.impact(V(e.x, 0.65, 0.02), { big: true, ring: true, n: 60 }); b.shake(0.07); b.sfx('hit'); b.sfx('thud'); b.frame('wideR', { cut: true });
