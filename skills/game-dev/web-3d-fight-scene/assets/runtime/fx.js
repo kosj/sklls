@@ -9,7 +9,8 @@ export class Particles {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.col, 4)); g.setAttribute('psize', new THREE.BufferAttribute(this.size, 1));
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uScale: { value: 600 } },
-      vertexShader: 'attribute float psize; attribute vec4 color; varying vec4 vC; uniform float uScale; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = psize * uScale / max(0.1, -mv.z); gl_Position = projectionMatrix * mv; }',
+      // 카메라 바로 앞을 지나는 입자는 화면 절반만큼 커져 엉뚱한 색 판처럼 보였다: 크기를 화면 높이의 4%로 막고, 렌즈 가까이에서는 사라지게 한다
+      vertexShader: 'attribute float psize; attribute vec4 color; varying vec4 vC; uniform float uScale; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); float z = -mv.z; vC.a *= smoothstep(0.45, 1.1, z); gl_PointSize = min(psize * uScale / max(0.1, z), uScale * 0.04); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'varying vec4 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.15, length(d)); gl_FragColor = vec4(vC.rgb, vC.a * a); }' });
     this.points = new THREE.Points(g, this.mat); this.points.frustumCulled = false; this.points.renderOrder = 5; scene.add(this.points);
     for (let i = 0; i < max; i++) this.life[i] = -1;
@@ -53,12 +54,15 @@ export class Trail {   // 칼끝이 지나간 자리를 띠로 남긴다
     const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(color) }, uA: { value: 1 } },
       vertexShader: 'attribute float al; attribute float edge; varying float vA; varying float vE; void main(){ vA = al; vE = edge; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 uC; uniform float uA; varying float vA; varying float vE; void main(){ float e = smoothstep(0.0, 0.55, vE); gl_FragColor = vec4(mix(uC, vec3(1.0), e * e * 0.8), vA * uA * (0.06 + 0.7 * e * e)); }' });
+      fragmentShader: 'uniform vec3 uC; uniform float uA; varying float vA; varying float vE; void main(){ float e = smoothstep(0.0, 0.55, vE); gl_FragColor = vec4(mix(uC, vec3(1.0), e * e * 0.8), vA * uA * 0.6 * (0.1 + 0.9 * e * e)); }' });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 4; scene.add(this.mesh);
   }
   update(base, tip, dt) {
     this.on = Math.max(0, this.on - dt * 2.2);
-    if (dt > 0 || !this.hist.length) { this.hist.unshift([base.x, base.y, base.z, tip.x, tip.y, tip.z]); if (this.hist.length > this.n) this.hist.pop(); }   // 히트스톱(dt 0) 동안 같은 점을 쌓으면 띠가 줄어든다
+    // 칼끝 쪽 18%만 가는 꼬리로 남긴다. 넓게 채우면 빠르게 휘두른 부채꼴 전체가 색 판처럼 보였다(맹주의 붉은 도에서 분홍 판, 백리현의 금빛 판).
+    // 휘두른 길은 검기(Slashes)가 따로 그린다
+    const k = 0.82, ix = base.x + (tip.x - base.x) * k, iy = base.y + (tip.y - base.y) * k, iz = base.z + (tip.z - base.z) * k;
+    if (dt > 0 || !this.hist.length) { this.hist.unshift([ix, iy, iz, tip.x, tip.y, tip.z]); if (this.hist.length > this.n) this.hist.pop(); }   // 히트스톱(dt 0) 동안 같은 점을 쌓으면 띠가 줄어든다
     for (let i = 0; i < this.n; i++) {
       const h = this.hist[Math.min(i, this.hist.length - 1)]; this.pos.set(h, i * 6);
       const a = (1 - i / (this.n - 1)); this.al[i*2] = this.al[i*2+1] = a * a;
@@ -84,7 +88,7 @@ export class Slashes {   // 검기: 모션에서 잰 칼끝의 실제 길을 따
     const pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), dir = new Float32Array(n * 6), idx = [], d = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       const { tip, hand } = pts[i]; d.subVectors(tip, hand); const L = d.length(); d.normalize();
-      const inner = tip.clone().addScaledVector(d, -L * (o.inner || 0.62)), outer = tip.clone().addScaledVector(d, L * (o.over || 0.16));
+      const inner = tip.clone().addScaledVector(d, -L * (o.inner || 0.4)), outer = tip.clone().addScaledVector(d, L * (o.over || 0.12));   // 칼끝 쪽 띠만(넓으면 휘두른 부채꼴 전체가 판처럼 보였다)
       pos.set([inner.x, inner.y, inner.z, outer.x, outer.y, outer.z], i * 6); dir.set([d.x, d.y, d.z, d.x, d.y, d.z], i * 6);
       uv.set([i / (n - 1), 0, i / (n - 1), 1], i * 4);
       if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -98,7 +102,8 @@ export class Slashes {   // 검기: 모션에서 잰 칼끝의 실제 길을 따
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i]; it.t += dt; const k = it.t / it.ttl;
       if (k >= 1) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); this.items.splice(i, 1); continue; }
-      const u = it.mesh.material.uniforms; u.uHead.value = Math.min(1, 0.5 + 0.5 * it.t / it.draw);   // 닿는 순간까지의 길(앞쪽 약 60%)은 바로, 그 뒤는 휘두르는 방향으로 이어 그린다 u.uA.value = it.a * (1 - Math.pow(Math.max(0, (k - 0.25) / 0.75), 1.5));
+      const u = it.mesh.material.uniforms; u.uHead.value = Math.min(1, 0.5 + 0.5 * it.t / it.draw);   // 닿는 순간까지의 길(앞쪽 약 60%)은 바로, 그 뒤는 휘두르는 방향으로 이어 그린다
+      u.uA.value = it.a * (1 - Math.pow(Math.max(0, (k - 0.25) / 0.75), 1.5));   // 서서히 사라진다(이 줄이 주석 뒤에 붙어 있어 검기가 끝까지 밝게 남았다가 뚝 끊겼다)
       const P = it.mesh.geometry.attributes.position.array, s = it.grow * (1 - Math.pow(1 - k, 2));
       for (let j = 0; j < P.length; j++) P[j] = it.base[j] + it.dir[j] * s;
       it.mesh.geometry.attributes.position.needsUpdate = true;
@@ -134,7 +139,7 @@ export class Bursts {   // 카메라를 보는 납작한 그림들: 검기 초�
     const mesh = new THREE.Mesh(this.plane, m); mesh.position.copy(p); mesh.renderOrder = kind === 'splat' ? 3 : 6;
     if (kind === 'ring') mesh.rotation.x = -Math.PI / 2;
     this.scene.add(mesh);
-    this.items.push({ mesh, kind, t: 0, ttl: o.ttl || 0.3, s0: o.s0 || 0.3, s1: o.s1 || 1.2, roll: o.roll === undefined ? Math.random() * 6.283 : o.roll, a: o.a === undefined ? 1 : o.a, flat: kind === 'ring' });
+    const fl = o.follow; this.items.push({ mesh, kind, follow: fl, fx0: fl ? fl.x + fl.kx : 0, px: p.x, t: 0, ttl: o.ttl || 0.3, s0: o.s0 || 0.3, s1: o.s1 || 1.2, roll: o.roll === undefined ? Math.random() * 6.283 : o.roll, a: o.a === undefined ? 1 : o.a, flat: kind === 'ring' });
   }
   update(dt, cam) {
     for (let i = this.items.length - 1; i >= 0; i--) {
@@ -142,6 +147,7 @@ export class Bursts {   // 카메라를 보는 납작한 그림들: 검기 초�
       if (k >= 1) { this.scene.remove(it.mesh); it.mesh.material.dispose(); this.items.splice(i, 1); continue; }
       const e = 1 - Math.pow(1 - k, 3), s = it.s0 + (it.s1 - it.s0) * e; it.mesh.scale.setScalar(s);
       it.mesh.material.opacity = it.a * (it.kind === 'splat' ? Math.min(1, (1 - k) * 2.2) : 1 - k * k);
+      if (it.follow) it.mesh.position.x = it.px + (it.follow.x + it.follow.kx - it.fx0);   // 맞고 밀려나는 사람을 따라간다(허공에 남지 않게)
       if (!it.flat) { it.mesh.quaternion.copy(cam.quaternion); it.mesh.rotateZ(it.roll); }
     }
   }

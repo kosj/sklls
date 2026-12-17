@@ -22,7 +22,7 @@ acts = [(i, n.get('a')) for i, n in enumerate(S) if isinstance(n, dict) and n.ge
 if a.only: acts = [x for x in acts if x[1] in a.only.split(',')]
 W, H = (int(v) for v in a.size.split('x'))
 TH = 216 if W >= H else 330; TW = round(W * TH / H); COLS = max(1, 1920 // TW); PER = COLS * (8 if W >= H else 4)
-JS_INIT = r'''() => { const b = VNBattle.current; window.__qa = { n: 0, f: b.fighters.map(() => ({ neck: 0, head: 0, tilt: 0, footMax: -9, footMin: 9, jump: 0, lx: null })), minGap: 9, off: [0, 0], hits: [], slash: [], ev: 0, bad: [] }; return b.fighters.map(f => f.id); }'''
+JS_INIT = r'''() => { const b = VNBattle.current; window.__qa = { n: 0, f: b.fighters.map(() => ({ neck: 0, head: 0, tilt: 0, footMax: -9, footMin: 9, jump: 0, lx: null })), minGap: 9, off: [0, 0], hits: [], slash: [], fx: [], ev: 0, bad: [], still: 0, stillMax: 0, stillSum: 0, t: 0 }; return b.fighters.map(f => f.id); }'''
 JS_STEP = r'''async ([n, dt, draw]) => {
   const b = VNBattle.current, Q = window.__qa; if (!b || b.dead || b.done) return { end: true };
   const THREE_ang = q => 2 * Math.acos(Math.min(1, Math.abs(q.w))) * 57.3, v = { x: 0, y: 0, z: 0 };
@@ -39,8 +39,11 @@ JS_STEP = r'''async ([n, dt, draw]) => {
       const x = f.x + f.kx; if (f.warped) { f.warped = false; q.lx = null; } if (q.lx !== null) q.jump = Math.max(q.jump, Math.abs(x - q.lx)); q.lx = x;
       const c = b.cam, p = new c.position.constructor(x, 0.6 * f.conf.scale, f.z).project(c); if (Math.abs(p.x) > 1.02 || Math.abs(p.y) > 1.02) Q.off[i]++;
     });
+    // 멈춘 시간: 두 인물 모두 서 있기만 하고(공격·맞음·숨 고리·이름 소개 없음) 화면에 움직임이 없는 구간
+    { const idle = b.fighters.every(f => f.down || (!f.busy && [f.idleName, 'stand', 'focus', 'idle', 'idleB', 'idleC'].includes(f.curName))) && !b.qte.classList.contains('on') && !b.vs.classList.contains('on');
+      Q.t += dt; if (idle) Q.still += dt; else { Q.stillMax = Math.max(Q.stillMax, Q.still); if (Q.still > 0.5) Q.stillSum += Q.still; Q.still = 0; } }   // 끝맺는 장면(마지막 자막)은 세지 않는다
     if (b.fighters.length > 1) { const A = b.fighters[0], B = b.fighters[1]; if (!A.down && !B.down) Q.minGap = Math.min(Q.minGap, Math.abs(A.x + A.kx - B.x - B.kx) + Math.abs(A.z - B.z)); }
-    while (Q.ev < b.events.length) { const e = b.events[Q.ev++]; if (e[1] === 'slash') { Q.slash.push(e[2]); continue; } if (e[1] !== 'attack') { hit = e;
+    while (Q.ev < b.events.length) { const e = b.events[Q.ev++]; if (e[1] === 'slash') { Q.slash.push(e[2]); continue; } if (e[1] === 'fx') { Q.fx.push([+e[0].toFixed(2), e[2], e[3]]); continue; } if (e[1] === 'attack' && !b.fighters[e[3]].conf.sword && !Q.bad.includes(b.fighters[e[3]].id)) Q.bad.push(b.fighters[e[3]].id); if (e[1] !== 'attack') { hit = e;
       const at = b.fighters[e[3]], df = b.fighters[1 - e[3]]; let d = null;
       if (df && at.conf.sword && (e[1] === 'hit' || e[1] === 'block' || e[1] === 'stop')) { const x = df.x + df.kx, lo = [x, 0.35 * df.conf.scale, df.z], hi = [x, 1.0 * df.conf.scale, df.z]; let m = 9; for (let s = 0; s <= 8; s++) { const p = [at.base.x + (at.tip.x - at.base.x) * s / 8, at.base.y + (at.tip.y - at.base.y) * s / 8, at.base.z + (at.tip.z - at.base.z) * s / 8]; m = Math.min(m, segPt(p, lo, hi)); } d = +m.toFixed(2); }
       Q.hits.push({ t: +e[0].toFixed(2), res: e[1], clip: e[2], by: at.id, blade: d, gap: df ? +Math.abs(at.x + at.kx - df.x - df.kx).toFixed(2) : null }); } }
@@ -96,6 +99,10 @@ try:
             if sl and max(sl) > 0.01: bad.append('검기를 잰 뒤 자세가 %.2f 어긋남' % max(sl))
             for h in q['hits']:
                 if h['blade'] is not None and h['blade'] > 0.45: bad.append('%.1f초 %s %s: 칼날이 %.2f 떨어짐' % (h['t'], h['by'], h['res'], h['blade']))
+            for t_, d_, kind in q['fx']:
+                if d_ is not None and d_ > 0.2: bad.append('%.1f초 %s 이펙트가 칼날에서 %.2f 떨어짐' % (t_, kind, d_))
+            for fid in q['bad']: bad.append('%s 가 검 없이 검 동작을 함(CHAR 의 sword)' % fid)
+            if q['stillMax'] > 1.6: bad.append('가만히 서 있는 구간 %.1f초' % q['stillMax'])
             if q['errors']: bad.append('페이지 오류')
             if rt >= a.max: bad.append('끝나지 않음')
             if not q['moved_on']: bad.append('전투 뒤 다음 대사로 넘어가지 않음')
@@ -116,5 +123,5 @@ try:
 finally:
     srv.terminate()
 json.dump(rep, open(os.path.join(a.out, 'report.json'), 'w'), ensure_ascii=False, indent=1)
-print(json.dumps({'ok': ok, 'battles': {k: {'seconds': v['seconds'], 'bad': v['bad'], 'neck': [round(f['neck']) for f in v['f']], 'head': [round(f['head']) for f in v['f']], 'tilt': [round(f['tilt']) for f in v['f']], 'foot': [[round(f['footMin'], 2), round(f['footMax'], 2)] for f in v['f']], 'minGap': round(v['minGap'], 2), 'slash': [len(v['slash']), max(v['slash'] or [0])], 'off': v['off'], 'ticks': v['n'], 'hits': v['hits']} for k, v in rep.items()}}, ensure_ascii=False))
+print(json.dumps({'ok': ok, 'battles': {k: {'seconds': v['seconds'], 'bad': v['bad'], 'neck': [round(f['neck']) for f in v['f']], 'head': [round(f['head']) for f in v['f']], 'tilt': [round(f['tilt']) for f in v['f']], 'foot': [[round(f['footMin'], 2), round(f['footMax'], 2)] for f in v['f']], 'minGap': round(v['minGap'], 2), 'slash': [len(v['slash']), max(v['slash'] or [0])], 'off': v['off'], 'ticks': v['n'], 'still': [round(v['stillMax'], 2), round(v['stillSum'], 1)], 'fx': len(v['fx']), 'hits': v['hits']} for k, v in rep.items()}}, ensure_ascii=False))
 sys.exit(0 if ok else 1)

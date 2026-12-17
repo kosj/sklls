@@ -88,11 +88,11 @@ export class Fighter {
     this.actions = {}; this.cur = null; this.bone = Object.fromEntries(bones.map(b => [b.name, b]));
     this.height = m.max[1] - m.min[1];
     // 검: 쥔 주먹 안에 손잡이를 넣는다. 칼날은 엄지 쪽으로 나가고, 손끝 쪽으로 tilt만큼 눕힌다(검을 앞으로 겨누는 쥠새).
-    const sw = new THREE.Group(), c = opt.sword || {}, len = c.len || 0.46, MB = col => new THREE.MeshBasicMaterial({ color: col });
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.024, len), MB(c.blade || 0xdfe6ee)); blade.position.z = -(len / 2 + 0.052);
-    const tipM = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.045, 4), MB(c.blade || 0xdfe6ee)); tipM.rotation.x = -Math.PI / 2; tipM.scale.set(0.25, 1, 1); tipM.position.z = -(len + 0.052 + 0.0225);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.0095, 0.029, len + 0.006), new THREE.MeshBasicMaterial({ color: 0x15100c, side: THREE.BackSide })); edge.position.copy(blade.position);
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.07, 0.012), MB(c.guard || 0x2a2118)); guard.position.z = -0.05;
+    const sw = new THREE.Group(), c = opt.sword || {}, len = c.len || 0.46, bw = c.w || 0.024, MB = col => new THREE.MeshBasicMaterial({ color: col });   // bw: 칼날 폭(도처럼 넓은 칼은 0.03 넘게)
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.006, bw, len), MB(c.blade || 0xdfe6ee)); blade.position.z = -(len / 2 + 0.052);
+    const tipM = new THREE.Mesh(new THREE.ConeGeometry(bw / 2, 0.045, 4), MB(c.blade || 0xdfe6ee)); tipM.rotation.x = -Math.PI / 2; tipM.scale.set(0.25, 1, 1); tipM.position.z = -(len + 0.052 + 0.0225);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.0095, bw + 0.005, len + 0.006), new THREE.MeshBasicMaterial({ color: 0x15100c, side: THREE.BackSide })); edge.position.copy(blade.position);
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.046 + bw, 0.012), MB(c.guard || 0x2a2118)); guard.position.z = -0.05;
     const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.019, 0.105), MB(c.grip || 0x3a1512)); hilt.position.z = 0.0;
     const pommel = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.026, 0.014), MB(c.guard || 0x2a2118)); pommel.position.z = 0.058;
     sw.add(blade, tipM, edge, guard, hilt, pommel);
