@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "beat": { "period": 0.5, "offset": 0.0 },
+  "runline": { "from": "2000", "to": "2026", "startBeat": 24, "endBeat": 108 },
+  "photos": {
+    "group1": { "crop": [0, 0.2, 1, 0.8] },
+    "group2": {},
+    "table": { "crop": [0, 0.26, 1, 0.62] },
+    "toast": { "crop": [0, 0.2, 1, 0.62] },
+    "food": { "crop": [0, 0.22, 1, 0.48] },
+    "duo": { "crop": [0.12, 0.4, 0.88, 0.5] }
+  }
+}

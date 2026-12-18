@@ -1,0 +1,150 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 다시 겪으면: python3 scripts/lessons.py bump photo-song-motion-video <id>
+
+validated_on:
+  - "동창 송년영상 (2026-12, 사진 14장, 2분 21초, 개인 영상이라 비공개)"
+
+lessons:
+  - id: ai-song-ignores-lyrics
+    problem: "가사 전문을 붙이고 '정확히 이 가사대로'라고 적어도 작곡 AI가 다른 가사를 부름(요청 두 번, 네 곡 모두)"
+    cause: "작곡 도구의 입력이 곡 설명이라 가사를 주제로만 받아들임"
+    fix: "가사 대신 이야기·분위기·후렴에 꼭 들어갈 낱말을 적음. 나온 곡은 모두 받아써서 고름"
+    scope: general
+    level: checklist
+    where: references/music-generation.md
+    count: 1
+
+  - id: sung-stage-direction
+    problem: "노래 끝에서 AI 가수가 '일렉트릭 기타 피니시'라는 연주 지시문을 노래함"
+    cause: "작곡 AI가 스스로 쓴 가사 속 연주 지시까지 불러 버림"
+    fix: "보컬을 분리해 자막에 없는 목소리를 stray_vocals.py가 찾으면 실패함. remove_vocal.py로 목소리만 지움"
+    scope: general
+    level: check
+    where: scripts/stray_vocals.py
+    count: 1
+
+  - id: lyric-anachronism
+    problem: "대학 시절을 노래하는 절에 올해 연도가 들어가 이야기가 어긋남"
+    cause: "꼭 넣으라고 한 연도를 AI가 엉뚱한 절에도 씀"
+    fix: "받아쓴 가사를 처음부터 끝까지 읽고 어긋난 줄은 박에 맞춰 들어냄"
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: whisper-intro-hallucination
+    problem: "노래를 통째로 받아쓰면 전주와 첫 절이 엉뚱한 말로 나옴"
+    cause: "받아쓰기 모델이 반주만 있는 구간에서 말을 지어내고 그 창 전체를 망침"
+    fix: "짧은 창으로 나눠 앞 문맥 없이 받아씀"
+    scope: general
+    level: structure
+    where: scripts/songkit.py
+    count: 1
+
+  - id: whisper-decoder
+    problem: "mp3 경로를 받아쓰기 라이브러리에 바로 넘기면 읽다가 오류가 남"
+    cause: "라이브러리에 든 디코더가 작업 환경과 맞지 않음"
+    fix: "ffmpeg로 직접 풀어 샘플을 넘김"
+    scope: general
+    level: structure
+    where: scripts/songkit.py
+    count: 1
+
+  - id: offbeat-splice
+    problem: "노래를 초 단위로 어림해 자르면 이은 자리에서 박이 어긋날 수 있음"
+    cause: "들어낸 길이가 박의 정수배가 아님"
+    fix: "splice_song.py가 정수 박이 아니면 실패하고 맞는 시각을 알려 줌"
+    scope: general
+    level: check
+    where: scripts/splice_song.py
+    count: 1
+
+  - id: first-word-onset
+    problem: "노래방 자막에서 줄마다 첫 낱말이 너무 일찍 칠해짐"
+    cause: "강제 정렬이 첫 낱말의 시작을 구간 처음으로 잡음. 조용한 자리만 찾게 고치자 이번에는 낱말 중간을 시작으로 봄"
+    fix: "분리한 보컬에서 조용한 자리를 찾되 음절 수로 최소·최대 길이를 둠"
+    scope: general
+    level: structure
+    where: scripts/align_lyrics.py
+    count: 1
+
+  - id: separator-out-of-memory
+    problem: "보컬 분리가 메모리 부족으로 죽음(8GB)"
+    cause: "onnxruntime의 메모리 아레나가 계속 커지고, 같은 작업을 두 개 겹쳐 돌림"
+    fix: "아레나와 메모리 패턴을 끔. 무거운 작업은 하나씩"
+    scope: general
+    level: structure
+    where: scripts/separate_vocals.py
+    count: 1
+
+  - id: background-ampersand
+    problem: "배경으로 돌린 보컬 분리가 곧바로 '완료'로 나오고 결과 파일이 없음"
+    cause: "배경 실행 명령 안에 &를 또 넣어 껍데기가 끝나며 함께 종료됨"
+    fix: "배경 실행에는 & 없이 명령 하나만 넣고, 결과 파일이 있는지로 끝을 판단함"
+    scope: general
+    level: guide
+    where: scripts/separate_vocals.py
+    count: 1
+
+  - id: captions-over-cards
+    problem: "사진 카드의 손글씨와 간주 글자가 노래 자막에 겹침"
+    cause: "카드 자리와 카메라 배율을 자막 높이와 따로 정함"
+    fix: "시작 묶음의 twoCards·rope가 높이 900 위에서 끝나게 자리를 고정함"
+    scope: general
+    level: structure
+    where: assets/starter/lib/scenes.js
+    count: 1
+
+  - id: faces-covered
+    problem: "색종이와 큰 숫자가 얼굴을 가리고, 단체 사진을 나눈 컷에서 얼굴이 반쪽만 나옴"
+    cause: "사람 자리를 보지 않고 효과와 자르기를 정함"
+    fix: "색종이는 화면 위에서 사라지게 함. 컷 경계와 큰 글자는 sheet.py로 모아 보고 사람 사이로 옮김"
+    scope: general
+    level: checklist
+    where: scripts/sheet.py
+    count: 1
+
+  - id: blurry-pixel-text
+    problem: "도트 글꼴이 회색으로 번져 보임"
+    cause: "가운데 정렬을 캔버스에 맡겨 글자가 반 픽셀에 걸림"
+    fix: "폭을 재서 정수 좌표에 왼쪽 정렬로 찍는 PT 함수를 씀"
+    scope: general
+    level: structure
+    where: assets/starter/lib/pixel.js
+    count: 1
+
+  - id: mirrored-selfie
+    problem: "셀카 두 장에서 간판과 병의 글자가 거꾸로 보임"
+    cause: "앞 카메라가 좌우를 뒤집어 저장함"
+    fix: "읽히는 글자를 확인하고 prep_photos.py --flip으로 되돌림. 뒤에서 본 현수막처럼 원래 거꾸로인 글자와 헷갈리지 않게 잔·병 글자로 판단"
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: full-rerender-for-one-label
+    problem: "제목 문구 하나를 바꾸려고 영상의 4분의 1을 다시 그림"
+    cause: "장면이 아니라 프레임 수로 나눠 렌더링함"
+    fix: "장면마다 파일 하나. --scenes로 고친 장면과 전환에 물린 다음 장면만 다시 그림"
+    scope: general
+    level: structure
+    where: scripts/render.py
+    count: 1
+
+  - id: audio-video-length
+    problem: "노래 끝을 손보자 길이가 1.6초 늘어 순서표를 고치지 않으면 끝이 잘릴 뻔함"
+    cause: "순서표의 끝 박과 노래 길이를 따로 관리함"
+    fix: "check_video.py가 프레임 수와 노래 길이를 순서표와 비교해 다르면 실패함"
+    scope: general
+    level: check
+    where: scripts/check_video.py
+    count: 1
+
+  - id: same-text-elsewhere
+    problem: "첫 제목의 문구만 고쳤는데 같은 문구가 사진 벽과 끝 화면에도 남아 있었음"
+    cause: "문구를 장면마다 따로 적음"
+    fix: "고치기 전에 timeline.js에서 같은 문구를 찾고, 요청한 곳 밖은 바꿀지 사용자에게 물음"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1

@@ -3,13 +3,13 @@
 > 이 파일은 `scripts/build_index.py`가 만듭니다. 직접 고치지 마세요.
 > AI는 기계용 목록인 [`catalog.json`](catalog.json)을 먼저 읽는 편이 빠릅니다.
 
-전체 스킬 14개 · 카테고리 12개
+전체 스킬 15개 · 카테고리 12개
 
 | 카테고리 | 설명 | 스킬 수 |
 |---|---|---|
 | [아트·애니메이션](#art-animation) `art-animation` | 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름. | 3 |
 | [게임 개발](#game-dev) `game-dev` | 게임 기획, 엔진 작업, 비주얼 노벨, 레벨·밸런스 설계, 출시와 스토어 등록. | 8 |
-| [영상·오디오](#media-audio-video) `media-audio-video` | 영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일. | 0 |
+| [영상·오디오](#media-audio-video) `media-audio-video` | 영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일. | 1 |
 | [글쓰기·콘텐츠](#writing-content) `writing-content` | 블로그와 SNS 글, 대본, 카피, 번역, 교정, 브랜드 말투. | 0 |
 | [문서·오피스](#documents-office) `documents-office` | 보고서, 제안서, 스프레드시트, 슬라이드, PDF 같은 문서 산출물. | 0 |
 | [데이터·분석](#data-analysis) `data-analysis` | 데이터 수집과 정리, 통계, 시각화, 대시보드, 분석 리포트. | 0 |
@@ -52,7 +52,9 @@
 
 영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일.
 
-_아직 스킬이 없습니다._
+| 스킬 | 설명 | 태그 | 상태 |
+|---|---|---|---|
+| [photo-song-motion-video](skills/media-audio-video/photo-song-motion-video/SKILL.md) | 모임·여행·가족 사진 여러 장으로 모션그래픽 영상을 만들고 AI 자작곡과 노래방 자막을 넣을 때 사용. 송년회·동창회·결혼·졸업·회고 영상, 사진 슬라이드쇼 영상, 뮤직비디오형 사진 영상, 박자에 맞춘 컷 편집, AI 노래 길이 줄이기, 잘못 부른 구절 지우기, 보컬 분리, 가사 싱크. photo slideshow video, motion graphics, year-end party or reunion video, AI song with vocals (VARCO Sound), karaoke captions, beat-synced editing, vocal separation, lyric alignment, HTML canvas to mp4. | photo-video, 사진영상, 송년회, 동창회, motion-graphics, 모션그래픽, karaoke, 노래방자막, ai-music, 자작곡, varco-sound, beat-sync, vocal-separation, 보컬분리, whisper, lyric-alignment, canvas, playwright, ffmpeg, pixel-art | stable |
 
 <a id="writing-content"></a>
 ## 글쓰기·콘텐츠 (`writing-content`)
