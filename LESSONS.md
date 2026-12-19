@@ -3,14 +3,14 @@
 > 이 파일은 `scripts/build_index.py`가 각 스킬의 `lessons.yaml`을 모아 만듭니다. 직접 고치지 마세요.
 > 새 작품을 시작할 때는 `python3 scripts/lessons.py premortem <카테고리 또는 스킬>`로 필요한 부분만 뽑아 보세요.
 
-교훈 144개 · 스킬 11개
+교훈 146개 · 스킬 11개
 
 | 단계 | 뜻 | 개수 |
 |---|---|---|
 | 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 60 |
 | 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 30 |
 | 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 27 |
-| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 27 |
+| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 29 |
 
 ## 다시 겪은 것
 
@@ -111,7 +111,7 @@
 
 ## game-dev/itch-io-html5-release
 
-검증한 작품: 가위바위비트 (https://github.com/kosj/gawibawi-beat), 우리 아빠 (https://github.com/kosj/novel-farther, https://cozyloop.itch.io/my-dad), Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 웹 청크 빌드), 빛 없는 자(The Lightless) 체험판 (웹 비주얼 노벨, 업로드 묶음·움직이는 표지·iframe 시험)
+검증한 작품: 가위바위비트 (https://github.com/kosj/gawibawi-beat), 우리 아빠 (https://github.com/kosj/novel-farther, https://cozyloop.itch.io/my-dad), Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 웹 청크 빌드), 빛 없는 자(The Lightless) 체험판 (웹 비주얼 노벨, 업로드 묶음·움직이는 표지·iframe 시험), 무명검(The Nameless Sword) (https://github.com/kosj/mumyeonggeom, three.js 3D 전투 비주얼 노벨, embed_test·kit_check 통과)
 
 | 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
 |---|---|---|---|---|---|---|
@@ -124,6 +124,8 @@
 | CI가 만든 빌드 아티팩트를 작업 환경에서 받을 수 없음(blob 호스트 막힘) | 네트워크 허용 목록 | 배포 브랜치(gh-pages)를 git archive로 받아 zip을 만듦 | 지침 | `SKILL.md` | 공통 | 1 |
 | 사용자 PC 폴더의 기존 zip을 새 zip으로 덮어쓰지 못함 | 읽지 않은 파일은 덮어쓰기를 거부함 | 사용자가 만든 파일은 날짜를 붙인 새 이름으로 넣음. 이 세션이 넣은 파일은 그대로 덮어쓸 수 있음('빛 없는 자'에서 확인) | 지침 | `SKILL.md` | 공통 | 1 |
 | 칸마다 문구를 클립보드에 넣어 주며 안내하는 방식에서 사용자가 1분 넘게 멈춤 | 클립보드 쓰기에 화면 전체 제어가 필요하고, 그동안 Claude 앱 창이 숨겨져 안내를 못 봄. 제어를 풀면 클립보드가 원래대로 돌아감 | 문구를 07_text 파일로 PC에 넣어 사용자가 복사하고, Claude는 창을 숨기지 않는 보기 전용 캡처로 확인함 | 지침 | `SKILL.md` | 공통 | 1 |
+| esbuild로 묶은 battle.js에서 동봉한 meshoptimizer(MIT)의 저작권 줄이 사라져 itch 배포본에 라이선스 표시가 없었음 | 번들러는 // 주석을 지우고 /*! */ 법적 주석만 남김 | 동봉 코드의 저작권 줄을 /*! */로 바꾸고 빌드 결과에서 grep으로 라이브러리마다 확인. web-3d-fight-scene의 meshopt_ref.js 사본도 고침 | 지침 | `references/license-audit.md` | 공통 | 1 |
+| 사용자가 게임 크레딧에서 생성 도구(VARCO) 표기를 빼 달라고 함. 무료 요금제 3D 에셋은 CC BY 4.0이라 표기를 지우면 조건 위반이 될 수 있었음 | 크레딧 표기, itch AI 공개, 무료 요금제 출처 표기 조건이 서로 다른 의무라는 점이 정리돼 있지 않았음 | 게임 안 표기는 빼되 itch AI 공개는 유지, 요금제·에셋 라이선스를 먼저 확인하게 알리고, 파일 안 제공사 저작권 메타데이터는 남김 | 지침 | `references/license-audit.md` | 공통 | 1 |
 | 기본 언어가 영어인 페이지에 한국어 제목이 크게 들어간 표지 | 표지를 기본 언어를 바꾸기 전에 만듦 | 표지 제목은 페이지 기본 언어로 크게, 다른 언어는 작게(title_layer.py). 확인 목록에 둠 | 확인 목록 | `SKILL.md` | 공통 | 1 |
 | 공개 폴더에 기획서·프롬프트·메모 같은 내부 자료가 들어감 | 개발용 파일을 가려내지 않고 올림 | zip_check.py folder가 내부 자료처럼 보이는 파일이 있으면 실패함. 확인한 파일만 --allow로 받아들임. index.html 안에 들어간 자료는 따로 봄 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |
 | 고친 빌드를 올렸는데 지운 파일이 zip에 남거나 새 파일이 빠짐 | 폴더와 zip이 같은지 확인하지 않음 (그림 형식을 바꾸면 옛 파일이 남음) | zip_check.py diff가 same인지 확인한 뒤 올림 | 자동 검사 | `scripts/zip_check.py` | 공통 | 1 |

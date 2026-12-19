@@ -6,6 +6,7 @@ validated_on:
   - "우리 아빠 (https://github.com/kosj/novel-farther, https://cozyloop.itch.io/my-dad)"
   - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 웹 청크 빌드)"
   - "빛 없는 자(The Lightless) 체험판 (웹 비주얼 노벨, 업로드 묶음·움직이는 표지·iframe 시험)"
+  - "무명검(The Nameless Sword) (https://github.com/kosj/mumyeonggeom, three.js 3D 전투 비주얼 노벨, embed_test·kit_check 통과)"
 
 lessons:
   - id: rfn-font-modified
@@ -151,4 +152,22 @@ lessons:
     scope: general
     level: check
     where: scripts/kit_check.py
+    count: 1
+
+  - id: bundle-strips-license
+    problem: "esbuild로 묶은 battle.js에서 동봉한 meshoptimizer(MIT)의 저작권 줄이 사라져 itch 배포본에 라이선스 표시가 없었음"
+    cause: "번들러는 // 주석을 지우고 /*! */ 법적 주석만 남김"
+    fix: "동봉 코드의 저작권 줄을 /*! */로 바꾸고 빌드 결과에서 grep으로 라이브러리마다 확인. web-3d-fight-scene의 meshopt_ref.js 사본도 고침"
+    scope: general
+    level: guide
+    where: references/license-audit.md
+    count: 1
+
+  - id: tool-credit-removed
+    problem: "사용자가 게임 크레딧에서 생성 도구(VARCO) 표기를 빼 달라고 함. 무료 요금제 3D 에셋은 CC BY 4.0이라 표기를 지우면 조건 위반이 될 수 있었음"
+    cause: "크레딧 표기, itch AI 공개, 무료 요금제 출처 표기 조건이 서로 다른 의무라는 점이 정리돼 있지 않았음"
+    fix: "게임 안 표기는 빼되 itch AI 공개는 유지, 요금제·에셋 라이선스를 먼저 확인하게 알리고, 파일 안 제공사 저작권 메타데이터는 남김"
+    scope: general
+    level: guide
+    where: references/license-audit.md
     count: 1
