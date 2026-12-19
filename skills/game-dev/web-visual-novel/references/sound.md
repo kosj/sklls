@@ -25,7 +25,7 @@
 - 효과음은 `scripts/sfx_cut.py`로 쓸 한 토막만 자른다. 자르지 않으면 타격 순간과 소리가 어긋나고 소리가 여러 번 난다.
 - 5초짜리 징, 음성처럼 긴 효과음도 화면을 벗어나면 멈춰야 한다. 시작 키트 엔진이 처리한다(`check_background_audio.py`로 확인).
 - VARCO Sound 결과 주소는 1시간 뒤 만료된다. 만들자마자 받는다.
-- ElevenLabs 음성(`creative_generate_speech`, eleven_v4, 2026-12-19 확인): `generations_count: 1`이면 한 줄에 한 가지, 한국어 한 줄 20~60크레딧, 영어 20~90크레딧(MCP 할인 적용 값). 62개(31줄 × 2개 언어)에 약 3,000크레딧.
+- ElevenLabs 음성(`creative_generate_speech`, eleven_v4, 2026-12-19 확인): `generations_count: 1`이면 한 줄에 한 가지, 한국어 한 줄 20~60크레딧, 영어 20~90크레딧(MCP 할인 적용 값). 62개(31줄 × 2개 언어)에 2,472크레딧.
   `[calm, low]` 같은 연기 지시를 줄 앞에 붙인다. 한 흐름(flow_id)에 모두 넣고, 받는 주소는 `creative_get_generations`(생성 번호 4개씩)의 `full_res_url`.
 - 받은 음성은 `scripts/voice_post.py 받은폴더 audio --rename 'v_{name}'`로 다듬는다: 앞뒤 무음 자르기 → −18 LUFS → 모노 80kbps(62개 3.1MB).
   무음 자르기와 loudnorm을 한 필터 사슬에 넣으면 어떤 파일에서는 ffmpeg가 끝나지 않아 두 번에 나눠 돌린다.
