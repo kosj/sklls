@@ -110,7 +110,7 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
 
 ### 5. 소리
 
-`references/sound.md`. 생성한 효과음은 `scripts/sfx_cut.py`로 쓸 토막만 자른다. 배경음 8곡, 효과음 8종('우리 아빠' 기준 값이다. 작품의 분위기 수에 맞춰 정한다), 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
+`references/sound.md`. 생성한 효과음은 `scripts/sfx_cut.py`로 쓸 토막만 자른다. 대사 음성은 `scripts/voice_post.py`로 다듬어 대본 줄 끝에 `!v_이름`을 붙이고, 립싱크 입 그림은 `scripts/mouth_open.py`(`references/living-stage.md`). 배경음 8곡, 효과음 8종('우리 아빠' 기준 값이다. 작품의 분위기 수에 맞춰 정한다), 빗소리·천둥은 Web Audio 합성. 라이선스는 출시 직전 원문으로 다시 확인한다.
 
 ### 6. 번역
 

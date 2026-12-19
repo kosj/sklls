@@ -503,6 +503,12 @@ def main():
                 if ex not in sp['ex']:
                     sys.exit('설정 오류\n  %s 의 bex 에 ex 에 없는 표정 %s' % (w, ex))
                 need('images/ch/%s_%s_blink.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_blink')
+        if sp.get('mex') and not (G.get('stage_meta', {}).get(sp['set'], {}) or {}).get('mouth'):
+            sys.exit('설정 오류\n  %s 의 mex(입 벌린 그림)가 있는데 stage_meta.%s.mouth(입 상자)가 없습니다' % (w, sp['set']))
+        for ex in sp.get('mex', []):
+            if ex not in sp['ex']:
+                sys.exit('설정 오류\n  %s 의 mex 에 ex 에 없는 표정 %s' % (w, ex))
+            need('images/ch/%s_%s_o.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_o')
     for bid, b in G.get('battles', {}).items():
         if b['arena'] not in scenes:
             sys.exit('설정 오류\n  전투 %s 의 arena %s 가 scenes 에 없습니다' % (bid, b['arena']))
@@ -544,6 +550,24 @@ def main():
            'heart': G.get('heart', {}), 'album': G.get('album', []), 'cast': G.get('cast', []),
            'sprites': SPR, 'ink': bool(G.get('ink')), 'battles': G.get('battles', {}), 'stage_meta': G.get('stage_meta', {}),
            'stage_off': [k for k, sc in scenes.items() if sc.get('stage') is False]}
+    # 갈림길 지도: "장.몇 번째 선택지" → 대본 번호. 없는 선택지·엔딩·노드, 범위 밖 선택지 번호는 빌드를 멈춘다
+    RT = G.get('routes')
+    if RT:
+        cref, chn, kk = {}, 0, 0
+        for i, n in enumerate(S):
+            if isinstance(n, dict) and n.get('ch'): chn, kk = n['ch'], 0
+            if isinstance(n, dict) and n.get('c'): kk += 1; cref['%d.%d' % (chn, kk)] = i
+        bad = []
+        for nid, nd in RT['nodes'].items():
+            if nd['at'] not in cref: bad.append('routes.%s: 선택지 %s 가 대본에 없습니다' % (nid, nd['at'])); continue
+            nd['i'] = cref[nd['at']]; nopt = len(S[nd['i']]['c'])
+            for e in nd['out']:
+                if any(o >= nopt for o in e['opts']): bad.append('routes.%s: 선택지 번호가 %d개를 넘습니다' % (nid, nopt))
+                if 'next' in e and e['next'] not in RT['nodes']: bad.append('routes.%s: 다음 노드 %s 가 없습니다' % (nid, e['next']))
+                if 'end' in e and e['end'] not in endings: bad.append('routes.%s: 엔딩 %s 가 없습니다' % (nid, e['end']))
+        if RT['start'] not in RT['nodes']: bad.append('routes.start %s 가 nodes 에 없습니다' % RT['start'])
+        if bad: sys.exit('갈림길 지도 오류\n  ' + '\n  '.join(bad))
+        CFG['routes'] = {'start': RT['start'], 'nodes': {k: {'i': v['i'], 'at': v['at'], 'out': v['out']} for k, v in RT['nodes'].items()}}
     I18N = {
         'UI': UI,
         'NAMES': {l: {w: c['names'][l] for w, c in chars.items() if l in c.get('names', {})} for l in OTHERS},

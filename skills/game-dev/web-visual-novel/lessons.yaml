@@ -403,3 +403,30 @@ lessons:
     level: structure
     where: assets/starter/tools/engine.html
     count: 1
+
+  - id: voice-overlap-auto
+    problem: "음성을 7줄에서 38줄로 늘리자 앞 줄 음성이 다음 줄까지 겹치고, 자동 넘김이 음성 중간에 넘기고, 건너뛰기 중에도 음성이 남음"
+    cause: "음성을 효과음처럼 new Audio()로 틀고 끝날 때까지 두었고, 자동 넘김은 글자 수로만 시간을 정함"
+    fix: "시작 키트 엔진에 음성 갈래를 따로 둠: 몇 줄 앞에서 Web Audio로 미리 풀고(voiceWarm), 다른 줄로 넘어가면 끊고(voiceStop, 선택지·장 이동·저장 칸 포함), 건너뛰는 중에는 틀지 않음. 자동 넘김은 '음성 끝 + 0.6초'까지 기다림(autoGo). 음성 동안 배경음 0.55배, 메뉴에 음성 크기"
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
+    count: 1
+
+  - id: mouth-mask-picks-chin
+    problem: "립싱크용 입 벌린 그림을 만들었더니 14장 중 2장(설하 미소, 남궁혁)에서 입이 닫힌 그대로"
+    cause: "닫힌·벌린 편집본의 차이에서 면적이 가장 큰 덩어리를 입으로 골랐는데, 편집하며 조금 밀린 턱선이 더 컸음. 찾는 범위를 턱 위로 좁게 잡아 수염 아래 입을 놓친 장도 있었음"
+    fix: "scripts/mouth_open.py: 얼굴 아래쪽 가운데(코 아래~턱 위)에서 '차이의 합'이 가장 큰 덩어리를 입으로 고르고, 세트의 입 덩어리를 덮는 상자를 2.5배로 넓혀 stage_meta.mouth로 냄. 입 상자 밖은 비워 파일을 줄임. 만든 뒤 닫힘·벌림을 나란히 놓고 눈으로 확인"
+    scope: general
+    level: structure
+    where: scripts/mouth_open.py
+    count: 1
+
+  - id: ffmpeg-voice-chain-hang
+    problem: "음성 62개를 다듬는 중 1개에서 ffmpeg가 5분 넘게 끝나지 않아 일괄 작업이 멈춤"
+    cause: "앞뒤 무음 자르기(silenceremove·areverse)와 loudnorm을 한 필터 사슬에 넣음. 같은 파일도 두 번에 나누면 바로 끝남"
+    fix: "scripts/voice_post.py: 자르기와 소리 크기 맞추기를 두 번에 나눠 돌리고 -nostdin, 파일마다 시간 제한. 끝나면 길이·LUFS 표와 이상한 파일을 알림"
+    scope: general
+    level: structure
+    where: scripts/voice_post.py
+    count: 1

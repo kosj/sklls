@@ -2,6 +2,8 @@
    game.json: characters.<이름>.sprite = {set, ex:[가진 표정], side:"left|right", map:{표정:대신 쓸 표정}, blink:true, noblink:[눈 안 감는 표정], bex:[제 눈 감은 그림이 있는 표정]}
               stage_meta.<set> = {head:[cx,cy,r], neck, waist, eye:[x,y,w,h]}  (그림 높이·너비를 1로 본 좌표)
               scenes.<키>.stage = false 면 그 장면에서는 스탠딩을 숨긴다.
+              sprite.mex = [입 벌린 그림이 있는 표정] → images/ch/<set>_<표정>_o.webp, stage_meta.<set>.mouth = [x,y,w,h]
+              음성(v_*)이 나오는 동안 말하는 사람의 입 상자 안만 소리 크기에 따라 닫힌 입 ↔ 벌린 입으로 바꿔 그린다(립싱크).
    그림: images/ch/<set>_<표정>.webp, images/ch/<set>_blink.webp (중립 표정의 눈 감은 그림, 같은 크기), images/ch/<set>_<표정>_blink.webp (bex 표정)
    눈 감은 그림은 그 표정 그림에서 '눈만' 바꾼 것이어야 한다. 다른 표정의 눈 감은 그림을 쓰면 깜박일 때 눈썹이 그 표정으로 튄다. */
 const Stage = (() => {
@@ -14,11 +16,11 @@ const Stage = (() => {
     return sp.ex.includes(e) ? e : "n";
   };
   const file = (set, e) => "images/ch/" + set + "_" + e + ".webp";
-  let gl = null, c2 = null, prog = null, U_ = {}, nIdx = 0, raf = 0, last = 0, hidden = false, speaker = null, lost = false;
+  let gl = null, c2 = null, prog = null, U_ = {}, nIdx = 0, raf = 0, last = 0, hidden = false, speaker = null, talker = null, lost = false;
   const tex = new Map();
   const mk = side => ({side, who:"", set:"", cur:"", a:0, ta:0, dim:1, tdim:1, A:null, B:null, K:null, mix:1, meta:DEF,
     yaw:0, vyaw:0, tyaw:0, pit:0, vpit:0, tpit:0, rol:0, vrol:0, trol:0, hair:0, vhair:0, nod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
-    look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false});
+    look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0, mt:0});
   const slots = {left: mk("left"), right: mk("right")};
   const VS = `attribute vec2 aUV; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uLife; uniform float uAsp; varying vec2 vUV;
 void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y;
@@ -41,9 +43,10 @@ void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y;
   float low = smoothstep(waist, 1.0, aUV.y);
   p.x += sin(uLife.z * 1.1 + aUV.y * 7.0) * 0.0035 * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
   gl_Position = vec4(uRect.x + p.x * uRect.z, uRect.y - p.y * uRect.w, 0.0, 1.0); }`;
-  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK; uniform float uMix, uAlpha, uDim, uBlink; uniform vec4 uEye;
+  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM; uniform float uMix, uAlpha, uDim, uBlink, uTalk; uniform vec4 uEye, uMouth;
 void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
   if(uBlink > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uK, vUV), m * uBlink); }
+  if(uTalk > 0.0){ vec2 e = (vUV - uMouth.xy) / uMouth.zw; float m = smoothstep(0.0, 0.3, e.x) * smoothstep(1.0, 0.7, e.x) * smoothstep(0.0, 0.3, e.y) * smoothstep(1.0, 0.7, e.y); c = mix(c, texture2D(uM, vUV), m * uTalk); }
   c.rgb *= uDim; gl_FragColor = c * uAlpha; }`;
   function init(){
     if(gl || c2 || !cv) return;
@@ -55,7 +58,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     }catch(e){ console.warn("stage: 셰이더를 만들지 못해 스탠딩을 끕니다", e); gl = null; lost = true; return; }
     gl.useProgram(prog);
-    ["uRect","uHead","uBody","uMove","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
+    ["uRect","uHead","uBody","uMove","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
     const GX = 28, GY = 38, v = [], ix = [];
     for(let y=0; y<=GY; y++) for(let x=0; x<=GX; x++) v.push(x/GX, y/GY);
     for(let y=0; y<GY; y++) for(let x=0; x<GX; x++){ const a = y*(GX+1)+x, b = a+1, c = a+GX+1, d = c+1; ix.push(a,c,b, b,c,d); }
@@ -64,7 +67,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const loc = gl.getAttribLocation(prog, "aUV"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2);
+    gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2); gl.uniform1i(U_.uM, 3);
   }
   if(cv){
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; });
@@ -93,7 +96,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     im.onerror = () => { o.bad = true; };
     im.src = src;
     if(tex.size > 16){   // 오래 안 쓴 그림부터 버린다
-      const live = new Set(); for(const k in slots){ const s = slots[k]; [s.A, s.B, s.K].forEach(x => x && live.add(x)); }
+      const live = new Set(); for(const k in slots){ const s = slots[k]; [s.A, s.B, s.K, s.M].forEach(x => x && live.add(x)); }
       [...tex.values()].filter(x => !live.has(x)).sort((a,b) => a.used - b.used).slice(0, tex.size - 12).forEach(x => { if(gl && x.t) gl.deleteTexture(x.t); tex.delete(x.src); });
     }
     return o;
@@ -102,6 +105,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     if(!cv) return;
     const sp = SPR[who];
     for(const k in slots) slots[k].tdim = sp ? .5 : (who==="" ? .82 : .62);
+    talker = null;
     if(!sp){ kick(); return; }
     init();
     const s = slots[sp.side==="left" ? "left" : "right"], e = pick(sp, ex), src = file(sp.set, e);
@@ -110,7 +114,8 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       s.blink = !!(sp.blink && s.meta.eye); s.noblink = sp.noblink || [];
     } else if(s.cur!==src){ s.A = s.B; s.B = T(src); s.mix = 0; }
     if(s.blink) s.K = s.noblink.includes(e) ? null : T(file(sp.set, (sp.bex||[]).includes(e) ? e + "_blink" : "blink"));   // 지금 표정의 눈 감은 그림
-    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nod = 1; s.trol = (Math.random()-.5)*.03; speaker = s; kick();
+    s.M = (sp.mex||[]).includes(e) && s.meta.mouth ? T(file(sp.set, e + "_o")) : null;   // 이 표정의 입 벌린 그림
+    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nod = 1; s.trol = (Math.random()-.5)*.03; speaker = s; talker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
   function hide(h){ hidden = !!h; kick(); }
@@ -145,6 +150,10 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
         if(s.blT <= 0){ s.blT = 2.4 + Math.random()*3.8; if(!s.noblink.includes(s.ex) && s.mix >= 1) s.blA = .15; }   // 표정이 바뀌는 중에는 깜박이지 않는다
         if(s.blA > 0){ s.blA -= dt; const t = .15 - s.blA; s.bl = t < .03 ? t/.03 : t < .10 ? 1 : Math.max(0, 1-(t-.10)/.05); } else s.bl = 0;
       }
+      // 입: 소리가 커지면 열고 작아지면 닫는다(문턱을 둘로 두어 떨지 않게). 45ms 안에 바뀌어 두 입이 겹쳐 보이는 때가 짧다
+      const lv = s===talker && s.M && window.voiceLevel ? window.voiceLevel() : 0;
+      s.mt = lv > .3 ? 1 : lv < .16 ? 0 : s.mt;
+      s.mo += (s.mt - s.mo) * Math.min(1, dt*22); if(s.mo < .01) s.mo = 0;
       if(s.a > .004 || vis > 0) alive = true;
     }
     draw(W, H, portrait, now/1000);
@@ -165,7 +174,11 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const order = Object.values(slots).filter(s => s.who && s.a > .004 && s.B && s.B.ready).sort((a,b) => (a===speaker) - (b===speaker));
     if(c2){
       c2.clearRect(0, 0, pw, ph);
-      for(const s of order){ const r = rect(s, W, H, portrait); c2.globalAlpha = s.a; c2.filter = "brightness(" + s.dim.toFixed(2) + ")"; c2.drawImage(s.B.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr); }
+      for(const s of order){
+        const r = rect(s, W, H, portrait); c2.globalAlpha = s.a; c2.filter = "brightness(" + s.dim.toFixed(2) + ")"; c2.drawImage(s.B.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr);
+        const mb = s.meta.mouth, M = s.M;   // 입 벌린 그림은 입 상자 안만 들어 있다
+        if(M && M.ready && s.mo > .5 && mb){ const iw = M.im.naturalWidth, ih = M.im.naturalHeight; c2.drawImage(M.im, mb[0]*iw, mb[1]*ih, mb[2]*iw, mb[3]*ih, (r[0]+mb[0]*r[2])*dpr, (r[1]+mb[1]*r[3])*dpr, mb[2]*r[2]*dpr, mb[3]*r[3]*dpr); }
+      }
       c2.globalAlpha = 1; c2.filter = "none"; return;
     }
     if(!gl || lost) return;
@@ -178,6 +191,9 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(bk && window.__blinkTest) s.bl = 1;   // 검사용: 눈 감은 그림을 그대로 보이게
       if(bk){ gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.K.t); gl.uniform4f(U_.uEye, m.eye[0], m.eye[1], m.eye[2], m.eye[3]); }
       gl.uniform1f(U_.uBlink, bk ? s.bl : 0);
+      const tk = s.M && s.M.ready && s.mo > 0 && m.mouth && s.mix >= 1;
+      if(tk){ gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, s.M.t); gl.uniform4f(U_.uMouth, m.mouth[0], m.mouth[1], m.mouth[2], m.mouth[3]); }
+      gl.uniform1f(U_.uTalk, tk ? s.mo : 0);
       gl.uniform4f(U_.uRect, r[0]/W*2-1, 1 - r[1]/H*2, r[2]/W*2, r[3]/H*2);
       gl.uniform3f(U_.uHead, m.head[0], m.head[1], m.head[2]); gl.uniform2f(U_.uBody, m.neck, m.waist); gl.uniform1f(U_.uAsp, .75);
       const b = (s.ph % s.per)/s.per, breath = b < .4 ? .5 - .5*Math.cos(b/.4*Math.PI) : .5 + .5*Math.cos((b-.4)/.6*Math.PI);
@@ -187,7 +203,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
     }
   }
-  const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side}));
+  const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf, mt:s.mt}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
   return {say, clear, hide, stop, kick, info, pre, off: k => OFF.has(k), has: who => !!SPR[who]};
 })();

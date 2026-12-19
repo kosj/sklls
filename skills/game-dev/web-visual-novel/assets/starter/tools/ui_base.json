@@ -43,6 +43,7 @@
     "instant": "한 번에",
     "volB": "배경음 크기",
     "volS": "효과음 크기",
+    "volV": "음성 크기",
     "close": "닫기",
     "keys": "키보드: Space·Enter 넘기기, Esc 메뉴, A 자동, L 지난 대사, H 그림만 보기",
     "lang": "언어",
@@ -69,7 +70,16 @@
     "rollJourney": "이번 여정",
     "rollJourneyV": "찾은 엔딩 {0} / {4} · 마음 {1} / 10 · 본 장면 {2} / {3}",
     "rollAll": "모든 갈래를 걸었습니다",
-    "rollThanks": "함께해 주셔서 고맙습니다"
+    "rollThanks": "함께해 주셔서 고맙습니다",
+    "slots": "저장 칸",
+    "slotEmpty": "비어 있음",
+    "slotSave": "저장",
+    "slotLoad": "불러오기",
+    "slotSaved": "저장했습니다",
+    "routes": "갈림길 지도",
+    "routesNote": "엔딩을 가르는 선택만 모았습니다. 지나온 갈림길에서 바로 다시 시작할 수 있습니다.",
+    "replayHere": "여기서 다시",
+    "notReached": "아직 오지 않은 갈림길"
   },
   "en": {
     "continue": "Continue",
@@ -114,6 +124,7 @@
     "instant": "Instant",
     "volB": "Music Volume",
     "volS": "Effects Volume",
+    "volV": "Voice Volume",
     "close": "Close",
     "keys": "Keyboard: Space/Enter next, Esc menu, A auto, L backlog, H hide text",
     "lang": "Language",
@@ -140,7 +151,16 @@
     "rollJourney": "This Journey",
     "rollJourneyV": "Endings found {0} / {4} · Heart {1} / 10 · Scenes seen {2} / {3}",
     "rollAll": "You’ve walked every path",
-    "rollThanks": "Thank you for playing"
+    "rollThanks": "Thank you for playing",
+    "slots": "Save slots",
+    "slotEmpty": "Empty",
+    "slotSave": "Save",
+    "slotLoad": "Load",
+    "slotSaved": "Saved",
+    "routes": "Route map",
+    "routesNote": "Only the choices that decide the ending. Replay from any branch you have reached.",
+    "replayHere": "Replay from here",
+    "notReached": "Not reached yet"
   },
   "ja": {
     "continue": "つづきから",
@@ -185,6 +205,7 @@
     "instant": "一瞬",
     "volB": "BGMの音量",
     "volS": "効果音の音量",
+    "volV": "ボイスの音量",
     "close": "閉じる",
     "keys": "キーボード：Space・Enter 次へ、Esc メニュー、A オート、L バックログ、H 絵だけ見る",
     "lang": "言語",
@@ -211,6 +232,15 @@
     "rollJourney": "今回の旅",
     "rollJourneyV": "見つけたエンディング {0} / {4}・こころ {1} / 10・見たシーン {2} / {3}",
     "rollAll": "すべての道を歩きました",
-    "rollThanks": "最後までありがとうございました"
+    "rollThanks": "最後までありがとうございました",
+    "slots": "セーブ",
+    "slotEmpty": "空き",
+    "slotSave": "セーブ",
+    "slotLoad": "ロード",
+    "slotSaved": "セーブしました",
+    "routes": "ルートマップ",
+    "routesNote": "エンディングを分ける選択だけを集めました。通った分かれ道からやり直せます。",
+    "replayHere": "ここから",
+    "notReached": "まだ来ていない分かれ道"
   }
 }

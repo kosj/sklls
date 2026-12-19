@@ -19,13 +19,16 @@
 | --- | --- | --- | --- |
 | 배경음 | 8곡(주제·일상·사랑·음모·슬픔·전투·최종전·엔딩) | VARCO Sound `varco_music_generate` | 한 번에 2가지가 나오고 곡당 3분 남짓. 여러 곡을 한꺼번에 넣으면 줄을 서서 차례로 만들어진다 |
 | 효과음 | 14종(검 부딪힘 2, 발검, 베기, 옷자락, 타격, 쿵, 징, 불, 바람, 물, 붓, 숨, 선택) | VARCO Sound `varco_text_to_sound` | 한 번 부르면 표본 수와 상관없이 같은 값. 파일 하나에 같은 소리가 여러 번 들어 있다 |
-| 음성 | 핵심 대사 7줄 | ElevenLabs `creative_generate_speech` | 인물마다 목소리 하나를 정해 표로 둔다 |
+| 음성 | 38줄 × 한·영(장마다 감정이 꺾이는 대사 4~6줄) | ElevenLabs `creative_generate_speech` | 인물마다 목소리 하나를 정해 두고, 줄마다 목소리·감정 태그·생성 번호를 게임 저장소 `tools/voice_lines.json`에 남긴다. 다음 세션이 흐름(flow)을 뒤지지 않아도 같은 목소리로 이어 만든다 |
 
 - 받은 곡은 `ffmpeg -af loudnorm=I=-18 -b:a 88k`로 줄였다(곡당 6MB → 2MB). 8곡 16MB.
 - 효과음은 `scripts/sfx_cut.py`로 쓸 한 토막만 자른다. 자르지 않으면 타격 순간과 소리가 어긋나고 소리가 여러 번 난다.
 - 5초짜리 징, 음성처럼 긴 효과음도 화면을 벗어나면 멈춰야 한다. 시작 키트 엔진이 처리한다(`check_background_audio.py`로 확인).
 - VARCO Sound 결과 주소는 1시간 뒤 만료된다. 만들자마자 받는다.
-- ElevenLabs 음성(`creative_generate_speech`, eleven_v4, 2026-12 확인): 한 줄에 두 가지가 나오고 한 가지당 16~32크레딧. `[calm, low]` 같은 연기 지시를 줄 앞에 붙인다. 앞뒤 무음을 자르고(`silenceremove`) 최대 음량을 −2dB에 맞춰 쓴다. 받는 주소는 `creative_get_flow_run_status`의 `media[].url`.
+- ElevenLabs 음성(`creative_generate_speech`, eleven_v4, 2026-12-19 확인): `generations_count: 1`이면 한 줄에 한 가지, 한국어 한 줄 20~60크레딧, 영어 20~90크레딧(MCP 할인 적용 값). 62개(31줄 × 2개 언어)에 약 3,000크레딧.
+  `[calm, low]` 같은 연기 지시를 줄 앞에 붙인다. 한 흐름(flow_id)에 모두 넣고, 받는 주소는 `creative_get_generations`(생성 번호 4개씩)의 `full_res_url`.
+- 받은 음성은 `scripts/voice_post.py 받은폴더 audio --rename 'v_{name}'`로 다듬는다: 앞뒤 무음 자르기 → −18 LUFS → 모노 80kbps(62개 3.1MB).
+  무음 자르기와 loudnorm을 한 필터 사슬에 넣으면 어떤 파일에서는 ffmpeg가 끝나지 않아 두 번에 나눠 돌린다.
 - 그림 포인트가 떨어지면 ElevenLabs `creative_generate_image`(gpt-image-2.5-sunburst)에 캐릭터 시트·배경을 참조로 물려 같은 화풍의 컷을 만들 수 있다. 4가지에 1,350~1,840크레딧(할인 적용 전 값의 절반), 1280×720으로 나온다.
 
 ## 만들 때
