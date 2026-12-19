@@ -49,7 +49,8 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
   // 동작을 미리 1/240초 간격으로 돌려 칼끝·칼날 70% 지점의 길을 인물(root) 좌표로 재 두고(battle.js arc()), 매 프레임 '지금 동작 시각'까지, 꼬리 tail초만 보여 준다.
   // 예전 검기는 닿는 순간 앞쪽 절반이 한꺼번에 나타나 흰 띠가 '찍힌' 것처럼 보였고, 칼이 이미 지나간 자리에 남았다.
   constructor(scene) {
-    this.scene = scene; this.items = [];
+    // 재질은 버리지 않고 다시 쓴다: 쓰던 재질을 모두 버리면 three.js가 셰이더 프로그램까지 지워, 다음 검광 때 다시 컴파일하며 휴대폰에서 한 박자 멈췄다
+    this.scene = scene; this.items = []; this.pool = [];
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       uniforms: { uC: { value: new THREE.Color() }, uA: { value: 1 } },
       vertexShader: 'attribute vec2 uv2; varying vec2 vU; void main(){ vU = uv2; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -62,7 +63,7 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('uv2', new THREE.BufferAttribute(new Float32Array(n * 4), 2).setUsage(THREE.DynamicDrawUsage));
     const idx = []; for (let k = 0; k < n - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); g.setDrawRange(0, 0);
-    const m = this.mat.clone(); m.uniforms.uC.value = new THREE.Color(o.color === undefined ? 0xffffff : o.color); m.uniforms.uA.value = o.a || 0.9;
+    const m = this.pool.pop() || this.mat.clone(); m.uniforms.uC.value.set(o.color === undefined ? 0xffffff : o.color); m.uniforms.uA.value = o.a || 0.9;
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 5; this.scene.add(mesh);
     this.items.push({ f, clip, pts, mesh, stop: o.stop, tail: o.tail || 0.1, tau: pts[0].t, wo: new THREE.Vector3(), wi: new THREE.Vector3() });
   }
@@ -74,7 +75,7 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
       const head = Math.min(it.tau, it.stop, P[P.length - 1].t);
       // 머리가 멈춘 뒤(막힘·맞음)에는 꼬리를 세 배 빠르게 거둔다: 칼은 이미 지나갔는데 빛이 허공에 남지 않게
       const start = Math.max(P[0].t, it.tau - it.tail, it.tau > head ? head - it.tail + (it.tau - head) * 3 : -1);
-      if (start >= head - 1e-4) { if (it.tau > P[0].t + 0.01) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); this.items.splice(k, 1); } else it.mesh.geometry.setDrawRange(0, 0); continue; }
+      if (start >= head - 1e-4) { if (it.tau > P[0].t + 0.01) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); this.pool.push(it.mesh.material); this.items.splice(k, 1); } else it.mesh.geometry.setDrawRange(0, 0); continue; }
       const at = t => { let j = 0; while (j < P.length - 2 && P[j + 1].t < t) j++; const a = P[j], b = P[j + 1], u = Math.max(0, Math.min(1, (t - a.t) / ((b.t - a.t) || 1))); return [a.o.clone().lerp(b.o, u), a.i.clone().lerp(b.i, u)]; };
       const list = [at(start)]; for (const p of P) if (p.t > start && p.t < head) list.push([p.o, p.i]); list.push(at(head));
       const M = f.root.matrixWorld, pos = it.mesh.geometry.attributes.position.array, uv = it.mesh.geometry.attributes.uv2.array, n = list.length;
@@ -85,7 +86,8 @@ export class Arcs {   // 검광: 휘두르는 칼끝 바로 뒤를 따라가는 
       it.mesh.geometry.attributes.position.needsUpdate = true; it.mesh.geometry.attributes.uv2.needsUpdate = true; it.mesh.geometry.setDrawRange(0, (n - 1) * 6);
     }
   }
-  clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); } this.items.length = 0; }
+  clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); } this.items.length = 0; this.pool.forEach(m => m.dispose()); this.pool.length = 0; }
+  warm() { const m = this.pool.pop() || this.mat.clone(); this.pool.push(m); return [m]; }   // 미리 컴파일할 재질
 }
 
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -105,27 +107,34 @@ const blobTex = () => canvasTex(128, 128, (g, w, h) => { const gr = g.createRadi
 
 export class Bursts {   // 카메라를 보는 납작한 그림들: 검기 초승달, 먹 얼룩, 바닥 충격파
   constructor(scene) {
-    this.scene = scene; this.items = [];
+    this.scene = scene; this.items = []; this.pool = {};
     this.tex = { crescent: crescent(), ring: ringTex(), blob: blobTex(), splat: [splat(7), splat(31), splat(113)] };
     this.plane = new THREE.PlaneGeometry(1, 1);
   }
   add(kind, p, o = {}) {
-    const m = new THREE.MeshBasicMaterial({ map: kind === 'splat' ? this.tex.splat[(Math.random() * 3) | 0] : this.tex[kind], transparent: true, depthWrite: false, depthTest: kind !== 'splat' && !o.front,
-      blending: kind === 'splat' ? THREE.NormalBlending : THREE.AdditiveBlending, color: o.color === undefined ? 0xffffff : o.color, side: THREE.DoubleSide });
+    const m = this.mat(kind, !!o.front); m.map = kind === 'splat' ? this.tex.splat[(Math.random() * 3) | 0] : this.tex[kind]; m.color.set(o.color === undefined ? 0xffffff : o.color); m.opacity = 1;
     const mesh = new THREE.Mesh(this.plane, m); mesh.position.copy(p); mesh.renderOrder = kind === 'splat' ? 3 : 6;
     if (kind === 'ring') mesh.rotation.x = -Math.PI / 2;
     this.scene.add(mesh);
     const fl = o.follow; this.items.push({ mesh, kind, follow: fl, fx0: fl ? fl.x + fl.kx : 0, px: p.x, t: 0, ttl: o.ttl || 0.3, s0: o.s0 || 0.3, s1: o.s1 || 1.2, roll: o.roll === undefined ? Math.random() * 6.283 : o.roll, a: o.a === undefined ? 1 : o.a, flat: kind === 'ring' });
   }
+  mat(kind, front) {   // 종류(+앞에 그리기)마다 재질 묶음에서 꺼내고, 다 쓰면 돌려놓는다
+    const key = kind + (front ? 'F' : ''), P = this.pool[key] || (this.pool[key] = []);
+    const m = P.pop() || new THREE.MeshBasicMaterial({ map: kind === 'splat' ? this.tex.splat[0] : this.tex[kind], transparent: true, depthWrite: false, depthTest: kind !== 'splat' && !front,
+      blending: kind === 'splat' ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide });
+    m.userData.key = key; return m;
+  }
+  give(m) { (this.pool[m.userData.key] || (this.pool[m.userData.key] = [])).push(m); }
+  warm() { const out = []; for (const k of ['crescent', 'ring', 'splat']) for (const f of [false, true]) { const m = this.mat(k, f); this.give(m); out.push(m); } return out; }
   update(dt, cam) {
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i]; it.t += dt; const k = it.t / it.ttl;
-      if (k >= 1) { this.scene.remove(it.mesh); it.mesh.material.dispose(); this.items.splice(i, 1); continue; }
+      if (k >= 1) { this.scene.remove(it.mesh); this.give(it.mesh.material); this.items.splice(i, 1); continue; }
       const e = 1 - Math.pow(1 - k, 3), s = it.s0 + (it.s1 - it.s0) * e; it.mesh.scale.setScalar(s);
       it.mesh.material.opacity = it.a * (it.kind === 'splat' ? Math.min(1, (1 - k) * 2.2) : 1 - k * k);
       if (it.follow) it.mesh.position.x = it.px + (it.follow.x + it.follow.kx - it.fx0);   // 맞고 밀려나는 사람을 따라간다(허공에 남지 않게)
       if (!it.flat) { it.mesh.quaternion.copy(cam.quaternion); it.mesh.rotateZ(it.roll); }
     }
   }
-  clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.material.dispose(); } this.items.length = 0; }
+  clear() { for (const it of this.items) { this.scene.remove(it.mesh); it.mesh.material.dispose(); } this.items.length = 0; for (const k in this.pool) this.pool[k].forEach(m => m.dispose()); this.pool = {}; }
 }

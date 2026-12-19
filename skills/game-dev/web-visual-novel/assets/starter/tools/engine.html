@@ -485,6 +485,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
   <div class="ltn" id="ltn"></div>
   <div class="loc" id="loc" aria-live="polite"></div>
   <span class="badge" id="badge" hidden data-i="autoBadge">자동</span>
+  <span class="badge skipb" id="skipBadge" hidden data-i="skipBadge">건너뛰기</span>
   <button type="button" class="gear" id="gear" aria-label="메뉴 열기" data-ia="gearLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   <div class="choices" id="choices" hidden></div>
   <div class="book" id="book" hidden><span class="lab" data-i="bookLab"></span><p id="bookText"></p></div>
@@ -542,6 +543,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
     <button type="button" class="resume" id="resume" data-game data-i="resume">이어서 보기</button>
     <div class="grid2" data-game>
       <button type="button" class="tbtn" id="auto" aria-pressed="false"><span data-i="auto">자동 넘김</span><small data-i="autoS">대사를 저절로 넘깁니다</small></button>
+      <button type="button" class="tbtn" id="skipBtn" aria-pressed="false"><span data-i="skip">읽은 대사 건너뛰기</span><small data-i="skipS">이미 본 대사를 빠르게 넘깁니다</small></button>
       <button type="button" class="tbtn" id="logbtn"><span data-i="log">지난 대사</span><small data-i="logS">지나온 대사 다시 읽기</small></button>
       <button type="button" class="tbtn" id="bareBtn"><span data-i="bare">그림만 보기</span><small data-i="bareS">대사창을 잠시 숨깁니다</small></button>
       <button type="button" class="tbtn" id="full"><span data-i="full">전체 화면</span><small data-i="fullS">화면을 가득 채웁니다</small></button>
@@ -588,7 +590,7 @@ h2{font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margi
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SAVE = CFG.id + "-save", SEEN = CFG.id + "-seen", CONF = CFG.id + "-conf", ENDK = CFG.id + "-endings", MAXK = CFG.id + "-maxch";
+const READK = CFG.id + "-read", SAVE = CFG.id + "-save", SEEN = CFG.id + "-seen", CONF = CFG.id + "-conf", ENDK = CFG.id + "-endings", MAXK = CFG.id + "-maxch";
 const load = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const fresh = () => ({i:0, reply:null, ri:0, score:0, log:[], f:{}, obg:null});
@@ -618,6 +620,19 @@ const heart = () => Math.max(0, Math.min(10, Math.round(HEART.start + (st.score|
 const BOOK = CFG.book_speaker || "\u0000";   // 이 이름의 대사는 책 페이지처럼 보여 줍니다
 let conf = Object.assign({speed:22, volB:45, volS:70, sound:true, emo:true}, load(CONF, {}));
 let seen = new Set(load(SEEN, []));
+/* 읽은 대사: 위치(대본 번호, 응답 줄 번호)를 기억해 두고, 건너뛰기를 켜면 이미 본 줄만 빠르게 넘긴다.
+   처음 보는 줄·선택지·엔딩·연출(전투 등)에서는 멈춘다. 엔딩이 넷이라 두 번째 길부터 필요하다 */
+const readSet = new Set(load(READK, [])); let readDirty = 0, skipOn = false, skipT = null;
+const posKey = () => st.reply ? st.i + "." + st.ri : String(st.i);
+function markRead(){ const k = posKey(); if(!readSet.has(k)){ readSet.add(k); if(!readDirty) readDirty = setTimeout(()=>{ readDirty = 0; store(READK, [...readSet]); }, 800); } }
+function setSkip(on){ skipOn = !!on; clearTimeout(skipT); $("skipBadge").hidden = !skipOn; $("skipBtn").setAttribute("aria-pressed", String(skipOn)); if(skipOn){ setAuto(false); if(view==="play") skipStep(); } }
+function skipStep(){
+  clearTimeout(skipT); if(!skipOn || view!=="play" || away || !$("menu").hidden || endOn) return;
+  const n = cur();
+  if(actOn || !n || n.c || n.end || n.act || !readSet.has(posKey())){ setSkip(false); return; }   // 처음 보는 줄·선택·연출에서 멈춤
+  if(typing){ finishType(); return; }   // finishType → afterType → 여기로 다시 온다
+  skipT = setTimeout(()=>{ if(skipOn) advance(); }, 45);
+}
 let view = "title", timer = null, full = "", typing = false, typeEl = null;
 let curBg = "", curVar = "", curFx = "", layerOn = "la", locT = null, pendingLoc = "";
 let auto = false, autoT = null, armed = false, lastSfxKey = "", track = "", away = false;   // away: 페이지가 화면 밖(백그라운드)에 있음
@@ -868,10 +883,26 @@ function lightning(){
   }catch(e){} }, 300 + Math.random()*900);
 }
 // 효과음마다 크기를 따로 맞춥니다(game.json sfx의 vol, 높고 날카로운 소리는 작게).
+/* 짧은 효과음은 Web Audio로 미리 풀어 둔 소리(AudioBuffer)를 튼다.
+   칠 때마다 new Audio()를 만들면 휴대폰(특히 iOS)에서 0.1초 넘게 늦게 나고, 그때마다 메인 스레드가 잠깐 멈춰
+   칼이 닿는 순간과 소리가 어긋나고 화면이 한 박자 끊겼다. 음성(v_*)처럼 긴 소리는 예전대로 <audio>로 흘려 보낸다. */
+const sfxBuf = {}, sfxLoading = {};
+function sfxLoad(file){
+  if(sfxBuf[file] || sfxLoading[file] || !ac() || location.protocol==="file:") return;
+  sfxLoading[file] = fetch(file).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => actx.decodeAudioData(b, res, rej))).then(buf => { sfxBuf[file] = buf; }).catch(() => {});
+}
+function sfxWarm(){ for(const id in SFX){ const f = SFX[id]; if(f && f.file && !/^v_/.test(id)) sfxLoad(f.file); } }
+document.addEventListener("pointerdown", function w(){ document.removeEventListener("pointerdown", w, true); if(conf.sound) sfxWarm(); }, true);
 function sfx(id){
   const f = (L!==SRC && SFX[id + "_" + L]) || SFX[id];   // 음성은 언어마다 따로 둘 수 있다(v_open_en)
   if(!conf.sound || view!=="play" || !f || !f.file || !conf.volS || away) return;
-  const a = new Audio(f.file); a.volume = Math.min(1, conf.volS/100*(f.vol||1)); a.play().catch(()=>{});
+  const vol = Math.min(1, conf.volS/100*(f.vol||1));
+  if(!/^v_/.test(id)){
+    const buf = sfxBuf[f.file];
+    if(buf && actx && actx.state === "running"){ const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol; src.buffer = buf; src.connect(g).connect(actx.destination); src.start(); return; }
+    sfxLoad(f.file);   // 아직 안 풀렸으면 이번만 <audio>로 내고 다음부터 버퍼로
+  }
+  const a = new Audio(f.file); a.volume = vol; a.play().catch(()=>{});
   sfxLive.add(a); a.onended = () => sfxLive.delete(a);   // 긴 효과음(징, 음성)도 화면을 벗어나면 멈췄다가 돌아오면 이어지게 기억해 둔다
 }
 const sfxLive = new Set();
@@ -946,7 +977,9 @@ function showScene(src, same){
     L.classList.add("on"); O.classList.remove("on"); layerOn = nextId;
     blurBg(img, src);
   };
-  img.onload = go; img.onerror = go;
+  // 그림을 다 풀어 둔 뒤에 바꾼다(decode): 보이는 순간 1280×720 그림을 푸느라 전환 첫 프레임이 멈추지 않게
+  const ready = () => { if(img.decode) img.decode().then(go, go); else go(); };
+  img.onload = ready; img.onerror = go;
   if(img.getAttribute("src")===src && img.complete) go(); else img.src = src;
 }
 function showLoc(name){
@@ -1003,6 +1036,7 @@ function render(){
   store(SAVE, st);
   clearChoices();
   if(!(Array.isArray(node) && node[0]===BOOK)) hideBook();
+  if(skipOn && !Array.isArray(node) && !node.iff) setSkip(false);   // 선택지·연출·장 표지·엔딩에서 건너뛰기를 끈다
   if(Array.isArray(node)) return say(node);
   if(node.act) return runAct(node);
   if(node.ch) return showCard(node);
@@ -1033,7 +1067,7 @@ function say(n){
 function typeInto(el, s){
   clearInterval(timer); full = s; typeEl = el; $("next").hidden = true;
   $("face").classList.add("talk");
-  if(reduce || !conf.speed || !s){ el.textContent = s; doneType(); return; }
+  if(reduce || !conf.speed || !s || skipOn){ el.textContent = s; doneType(); return; }   // 건너뛰는 중에는 한 번에
   let k = 0; typing = true; el.textContent = "";
   timer = setInterval(()=>{ k++; el.textContent = s.slice(0,k); if(k>=s.length){ clearInterval(timer); doneType(); } }, conf.speed);
 }
@@ -1041,6 +1075,7 @@ function doneType(){ typing = false; $("face").classList.remove("talk"); const n
 function finishType(){ clearInterval(timer); if(typeEl) typeEl.textContent = full; doneType(); }
 function afterType(){
   clearTimeout(autoT); const n = cur();
+  if(skipOn){ skipStep(); return; }
   if(auto && !away && view==="play" && $("menu").hidden && !(n && (n.c||n.end))) autoT = setTimeout(()=>{ if(auto && !away) advance(); }, 1400+full.length*55);
 }
 function advance(){
@@ -1050,6 +1085,7 @@ function advance(){
   clearTimeout(autoT);
   if(typing){ finishType(); return; }
   if(cardOn) hideCard();
+  markRead();
   const node = S[st.i];
   if(st.reply){ st.ri++; if(st.ri>=st.reply.length){ st.reply=null; st.ri=0; st.i++; } return render(); }
   if(node.c || node.end) return;
@@ -1287,9 +1323,9 @@ function drawMenu(){
   }
 }
 function openMenu(){ clearTimeout(autoT); drawMenu(); $("menu").hidden = false; $("resume").focus({preventScroll:true}); }
-function closeMenu(){ $("menu").hidden = true; if(view==="play"){ $("box").focus({preventScroll:true}); if(auto && !typing) afterType(); } }
+function closeMenu(){ $("menu").hidden = true; if(view==="play"){ $("box").focus({preventScroll:true}); if((auto || skipOn) && !typing) afterType(); } }
 function setBare(on){ bare = on; $("game").classList.toggle("bare", on); }
-function setAuto(on){ auto = on; $("badge").hidden = !on; $("auto").setAttribute("aria-pressed", String(on)); }
+function setAuto(on){ if(on && skipOn) setSkip(false); auto = on; $("badge").hidden = !on; $("auto").setAttribute("aria-pressed", String(on)); }
 function drawGallery(){
   $("eCount").textContent = U("eCount", endsSeen.size, Object.keys(ENDS).length);
   document.querySelectorAll("[data-album]").forEach(el=>el.hidden = !hasAlbum());
@@ -1329,6 +1365,7 @@ document.addEventListener("keydown", e => {
   if(view!=="play" || !$("menu").hidden || !$("logm").hidden) return;
   if(e.key===" "||e.key==="Enter"||e.key==="ArrowRight"){ if(e.target.closest("button")&&e.target!==$("box")) return; e.preventDefault(); advance(); }
   if(e.key==="a"||e.key==="A"){ setAuto(!auto); if(auto && !typing) afterType(); }
+  if(e.key==="s"||e.key==="S") setSkip(!skipOn);
   if(e.key==="l"||e.key==="L") showLog();
   if(e.key==="h"||e.key==="H") setBare(!bare);
 });
@@ -1336,6 +1373,7 @@ $("gear").onclick = e => { e.stopPropagation(); openMenu(); };
 $("resume").onclick = closeMenu; $("menuClose").onclick = closeMenu;
 $("menu").addEventListener("click", e => { if(e.target===$("menu")) closeMenu(); });
 $("auto").onclick = () => { setAuto(!auto); closeMenu(); };
+$("skipBtn").onclick = () => { closeMenu(); setSkip(!skipOn); };
 $("logbtn").onclick = () => { $("menu").hidden = true; showLog(); };
 $("logClose").onclick = () => { $("logm").hidden = true; };
 $("logm").addEventListener("click", e => { if(e.target===$("logm")) $("logm").hidden = true; });

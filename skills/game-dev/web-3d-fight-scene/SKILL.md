@@ -35,7 +35,7 @@ battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실
 
 - VARCO 3D 커넥터(`Generate3D`, `Rig`, `Animate`). 포인트는 '무명검' 기준 모델 1개 200, 리깅 0, 모션 1개 10(2026-12 확인). 잔액은 커넥터로 볼 수 없으니 사용자에게 묻는다.
 - `npm i three esbuild @gltf-transform/core`, `pip install playwright pillow && playwright install chromium`
-- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `pack_models.mjs`(`npm i meshoptimizer`), `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`
+- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `pack_models.mjs`(`npm i meshoptimizer`), `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`, `motion_probe.py`·`motion_jerk.py`(끊김 진단: 1/60초씩 기록해 전환 튐·떨림·셰이더 재컴파일을 전후 비교)
 - 이 스킬의 `assets/runtime/`: `fighter.js`(인물 만들기, 윤곽선, 주먹 쥐기), `sword.js`(칼 모델: 검·도, 수술), `assets.js`(모델·모션 불러오기와 압축 풀기), `fx.js`(입자·검광·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
 - 게임 쪽 연결: `game-dev/web-visual-novel` 시작 키트의 `%battle` 연출(엔진이 `battle.js`를 불러 `window.VNBattle.play(id, ctx)`를 부른다)
 
@@ -154,6 +154,7 @@ python3 scripts/battle_check.py --game 게임폴더                             
 - [ ] 페이지가 숨겨지면 전투가 멈춘다(`ctx.away`)
 - [ ] 전투에 조작(타이밍 누르기·시간 제한 선택)이 없고, 건너뛰기와 움직임 줄이기가 된다
 - [ ] 전투가 끝나면 배경음과 대화 화면이 원래대로 돌아온다
+- [ ] 끊김 점검: `motion_probe.py`로 전투 중 셰이더 프로그램 수가 바뀌지 않고, 동작이 바뀌는 프레임에 큰 튐이 없다(런타임은 동작을 불러올 때 다듬어 초당 120장으로 채우고, 동작 전환은 관성 전환이다)
 - [ ] 크레딧에 3D 모델·모션 생성 도구를 적었다
 
 ## 참고 자료

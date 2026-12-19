@@ -287,3 +287,57 @@ lessons:
     level: structure
     where: assets/runtime/battle.js
     count: 1
+
+  - id: motion-30fps-linear
+    problem: "전투 동작이 60fps 화면과 슬로모션(전투의 1/4)에서 뚝뚝 끊겨 보임"
+    cause: "AI 동작 데이터가 초당 30장이고 three.js가 그 사이를 직선으로 이어 두 프레임마다 속도가 꺾임"
+    fix: "불러올 때 Catmull-Rom 곡선으로 초당 120장 채움(buildClips). 칼끝 저크 평균 14.6~24.8 → 9.5~11.5mm"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 1
+
+  - id: ai-motion-jitter
+    problem: "서 있을 때 몸이 바르르 떨림"
+    cause: "AI로 만든 동작에 고주파 떨림(2차 차분/1차 차분 0.6~0.9, 매끈하면 0.2 안팎)"
+    fix: "속도에 따라 폭이 바뀌는 가우스 필터(느린 곳 시그마 1.6프레임, 빠른 곳 0.55)를 불러올 때 적용. 대기 머리 떨림 최대 64% 감소"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 1
+
+  - id: crossfade-pops
+    problem: "동작이 바뀌는 순간 칼끝·머리가 튐(전환 프레임 가속이 평소의 80~250배)"
+    cause: "0.06~0.14초 선형 crossFade는 첫 프레임에 속도가 끊김. 뼈마다 속도를 따로 맞추면 다리와 몸통이 따로 놀아 발이 뜸(14cm)"
+    fix: "관성 전환(inertialization): 새 동작으로 바로 바꾸고 차이를 5차 곡선으로 줄임. 모든 뼈가 같은 정규화 곡선(초기 속도 k=Σv0/Σx0). 검광 길 잴 때도 같은 오프셋을 얹음"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 1
+
+  - id: fx-shader-recompile
+    problem: "첫 검광·첫 타격 순간 한 박자 멈춤, 전투 내내 가끔 멈춤"
+    cause: "이펙트마다 재질을 만들고 버려서 three.js가 셰이더 프로그램까지 지우고 다음에 다시 컴파일(전투 중 프로그램 수 변화 29번)"
+    fix: "재질 묶음에서 꺼내 쓰고 돌려놓기, 불러오는 화면에서 이펙트 재질을 붙여 compileAsync 후 한 번 그림. 변화 0번"
+    scope: general
+    level: structure
+    where: assets/runtime/fx.js
+    count: 1
+
+  - id: blade-base-in-comment
+    problem: "막기·맞기 이펙트 위치 계산에 쓰는 칼날 기준점이 늘 (0,0,0)"
+    cause: "칼끝 줄 뒤에 붙은 주석 안으로 기준점 갱신 줄이 들어가 실행되지 않음"
+    fix: "줄을 분리해 칼날 가운데 좌표를 매 프레임 갱신"
+    scope: general
+    level: structure
+    where: assets/runtime/fighter.js
+    count: 1
+
+  - id: probe-without-microtasks
+    problem: "전투를 직접 넘기며 기록했더니 없는 튐이 잔뜩 보임"
+    cause: "tick을 동기 반복으로 부르고 30프레임마다만 await해서 안무 스크립트(Promise)가 밀렸다가 한꺼번에 따라옴"
+    fix: "기록 도구가 매 프레임 setTimeout으로 마이크로태스크를 비움(motion_probe.py)"
+    scope: general
+    level: structure
+    where: scripts/motion_probe.py
+    count: 1

@@ -5,15 +5,55 @@ import { makeSword, Tassel } from './sword.js';
 const u8 = s => typeof s === 'string' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : s;
 const arr = (T, s) => { const b = u8(s); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 
+// ---- 동작 데이터 다듬기
+// AI로 만든 동작은 초당 30장이고 떨림이 섞여 있다(대기 동작은 2차 차분/1차 차분이 0.6~0.9: 매끈한 움직임은 0.2 안팎).
+// 그대로 선형 보간하면 60fps 화면과 슬로모션에서 30장마다 꺾이고(전투의 약 1/4이 슬로모션) 대기 자세가 바르르 떨린다.
+// 불러올 때 한 번: (1) 느린 곳은 세게·빠른 곳(휘두르기)은 약하게 거르고 (2) Catmull-Rom 곡선으로 UP배(초당 120장) 촘촘히 채운다.
+const UP = 4;
+function smoothSeries(V, frames, dim, loop, speedRef, sMin, sMax) {
+  // V: frames×dim. loop 1=반복(끝과 처음을 이어서), 2·0=끝에서 접는다. 속도가 느릴수록 넓은 가우스 창
+  const at = i => { if (loop === 1) { i = ((i % (frames - 1)) + (frames - 1)) % (frames - 1); } else { while (i < 0 || i >= frames) i = i < 0 ? -i : 2 * (frames - 1) - i; } return i; };
+  const out = new Float32Array(V.length), sp = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) { const a = at(f - 1) * dim, b = at(f + 1) * dim; let d = 0; for (let k = 0; k < dim; k++) d += (V[b + k] - V[a + k]) ** 2; sp[f] = Math.sqrt(d) / 2; }
+  for (let f = 0; f < frames; f++) {
+    const u = Math.min(1, sp[f] / speedRef), sg = sMax + (sMin - sMax) * u, R = Math.ceil(sg * 2.5);
+    let wsum = 0; for (let k = 0; k < dim; k++) out[f * dim + k] = 0;
+    for (let j = -R; j <= R; j++) { const w = Math.exp(-0.5 * (j / sg) ** 2), src = at(f + j) * dim; wsum += w; for (let k = 0; k < dim; k++) out[f * dim + k] += V[src + k] * w; }
+    for (let k = 0; k < dim; k++) out[f * dim + k] /= wsum;
+  }
+  if (loop === 1) for (let k = 0; k < dim; k++) out[(frames - 1) * dim + k] = out[k];   // 반복 동작은 이음매를 맞춘다
+  return out;
+}
+function upsample(V, frames, dim, loop) {   // Catmull-Rom, 끝은 같은 값으로 늘린다(반복은 이어서)
+  const n = (frames - 1) * UP + 1, out = new Float32Array(n * dim);
+  const P = i => loop === 1 ? ((i % (frames - 1)) + (frames - 1)) % (frames - 1) : Math.max(0, Math.min(frames - 1, i));
+  for (let f = 0; f < frames - 1; f++) for (let s = 0; s < UP; s++) {
+    const t = s / UP, t2 = t * t, t3 = t2 * t, a = P(f - 1) * dim, b = f * dim, c = P(f + 1) * dim, d = P(f + 2) * dim, o = (f * UP + s) * dim;
+    for (let k = 0; k < dim; k++) out[o + k] = 0.5 * ((2 * V[b + k]) + (-V[a + k] + V[c + k]) * t + (2 * V[a + k] - 5 * V[b + k] + 4 * V[c + k] - V[d + k]) * t2 + (-V[a + k] + 3 * V[b + k] - 3 * V[c + k] + V[d + k]) * t3);
+  }
+  for (let k = 0; k < dim; k++) out[(n - 1) * dim + k] = V[(frames - 1) * dim + k];
+  return out;
+}
+function normQ(V) { for (let i = 0; i < V.length; i += 4) { const l = Math.hypot(V[i], V[i+1], V[i+2], V[i+3]) || 1; V[i] /= l; V[i+1] /= l; V[i+2] /= l; V[i+3] /= l; } return V; }
+
 export function buildClips(pack, refRoot) {
   // pack: {이름: {fps, frames, rot:{뼈: b64 Int16 사원수}, tr:{Root: b64 Float32}, loop:0|1|2, hit:[초…]}}
-  const clips = {};
+  const clips = {}, raw = typeof window !== 'undefined' && window.__rawClips;   // 검사용: 다듬지 않은 원본
   for (const k in pack) {
-    const c = pack[k], tracks = [], times = new Float32Array(c.frames);
-    for (let f = 0; f < c.frames; f++) times[f] = f / c.fps;
-    for (const b in c.rot) { const q = arr(Int16Array, c.rot[b]), v = new Float32Array(q.length); for (let i = 0; i < q.length; i++) v[i] = q[i] / 32767; tracks.push(new THREE.QuaternionKeyframeTrack(b + '.quaternion', times, v)); }
-    if (c.tr && c.tr.Root) { const p = arr(Float32Array, c.tr.Root), v = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { v[i] = p[i] - refRoot[0]; v[i+1] = p[i+1] - refRoot[1]; v[i+2] = p[i+2] - refRoot[2]; } tracks.push(new THREE.VectorKeyframeTrack('RootDelta.position', times, v)); }
-    clips[k] = new THREE.AnimationClip(k, (c.frames - 1) / c.fps, tracks); clips[k].meta = { loop: c.loop || 0, hit: c.hit || [], reach: c.reach || 0, pos: c.pos || [] };
+    const c = pack[k], tracks = [], F = c.frames, loop = c.loop || 0, n = raw ? F : (F - 1) * UP + 1, times = new Float32Array(n);
+    for (let f = 0; f < n; f++) times[f] = f / (raw ? c.fps : c.fps * UP);
+    for (const b in c.rot) {
+      const q = arr(Int16Array, c.rot[b]); let v = new Float32Array(q.length); for (let i = 0; i < q.length; i++) v[i] = q[i] / 32767;
+      for (let i = 4; i < v.length; i += 4) if (v[i]*v[i-4] + v[i+1]*v[i-3] + v[i+2]*v[i-2] + v[i+3]*v[i-1] < 0) for (let j = 0; j < 4; j++) v[i+j] = -v[i+j];   // 같은 반구로(사이가 짧은 길)
+      if (!raw) v = normQ(upsample(normQ(smoothSeries(v, F, 4, loop, 0.035, 0.55, 1.6)), F, 4, loop));
+      tracks.push(new THREE.QuaternionKeyframeTrack(b + '.quaternion', times, v));
+    }
+    if (c.tr && c.tr.Root) {
+      const p = arr(Float32Array, c.tr.Root); let v = new Float32Array(p.length); for (let i = 0; i < p.length; i += 3) { v[i] = p[i] - refRoot[0]; v[i+1] = p[i+1] - refRoot[1]; v[i+2] = p[i+2] - refRoot[2]; }
+      if (!raw) v = upsample(smoothSeries(v, F, 3, loop, 0.02, 0.6, 1.4), F, 3, loop);
+      tracks.push(new THREE.VectorKeyframeTrack('RootDelta.position', times, v));
+    }
+    clips[k] = new THREE.AnimationClip(k, (F - 1) / c.fps, tracks); clips[k].meta = { loop, hit: c.hit || [], reach: c.reach || 0, pos: c.pos || [] };
   }
   return clips;
 }
@@ -99,29 +139,95 @@ export class Fighter {
     this.sword = sw; this.blade = blade; this.swordLen = len + 0.045; this.grip = grip;
     if (this.bone.RightHand) this.bone.RightHand.add(sw);
     this.tassel = hasSword && S.tassel ? new Tassel(this.root, S.anchor, S.tassel) : null;   // 칼자루 끝 수술
+    this.S = S;
     this.tip = new THREE.Vector3(); this.base = new THREE.Vector3();
     this.lf = []; this.aim = 0;
     // 스프링 상태
     this.x = 0; this.z = 0; this.face = 1; this.kx = 0; this.kv = 0; this.kz = 0; this.kzv = 0; this.tilt = 0; this.tiltV = 0;
   }
-  setClips(clips) { for (const k in clips) { const a = this.mixer.clipAction(clips[k]); a.clampWhenFinished = true; a.setLoop(clips[k].meta.loop === 2 ? THREE.LoopPingPong : clips[k].meta.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); this.actions[k] = a; } }
+  setClips(clips) {
+    const names = new Set();
+    for (const k in clips) { const a = this.mixer.clipAction(clips[k]); a.clampWhenFinished = true; a.setLoop(clips[k].meta.loop === 2 ? THREE.LoopPingPong : clips[k].meta.loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); this.actions[k] = a; clips[k].tracks.forEach(t => names.add(t.name.split('.')[0])); }
+    // 동작이 움직이는 뼈마다: 믹서가 쓴 값(clip), 화면에 낸 값(out), 바로 전 프레임 값(prev), 전환 오프셋(inertial)
+    this.chan = [...names].map(n => { const o = n === 'RootDelta' ? this.rootDelta : this.bone[n]; if (!o) return null; const isQ = n !== 'RootDelta';
+      return { o, isQ, lift: n === 'Neck' ? LIFT_N : n === 'Head' ? LIFT_H : null, clip: isQ ? o.quaternion.clone() : o.position.clone(), out: isQ ? o.quaternion.clone() : o.position.clone(), pre: isQ ? o.quaternion.clone() : o.position.clone(), prev: isQ ? o.quaternion.clone() : o.position.clone(), ax: new THREE.Vector3(), c: null }; }).filter(Boolean);
+    this.it = { t: 0, T: 0 }; this.lastDt = 1 / 60;
+  }
+  // 동작 바꾸기. 예전에는 crossFade(두 동작을 0.06~0.14초 선형으로 섞기)라 바뀌는 첫 프레임에 칼끝·머리가 튀었다(달리기→베기 칼끝 가속이 평소의 250배).
+  // 이제는 관성 전환(inertialization, Bollo 2017 'Gears of War'): 새 동작으로 바로 바꾸되, 바뀌기 직전 자세·속도와의 차이를
+  // 5차 다항식으로 T초 동안 0으로 줄인다. 자세도 속도도 이어지고, 섞을 동작을 두 번 계산하지 않는다.
   play(name, fade = 0.15, speed = 1, at = 0) {
     const a = this.actions[name]; if (!a) return null;
+    const prevA = this.cur, T = fade > 0 && prevA && this.chan ? Math.min(0.42, Math.max(0.1, fade * 1.6)) : 0;
+    if (prevA && prevA !== a) prevA.stop();
     a.reset(); a.time = at; a.setEffectiveTimeScale(speed); a.setEffectiveWeight(1); a.play();
-    if (this.cur && this.cur !== a) a.crossFadeFrom(this.cur, fade, false); 
-    this.cur = a; this.curName = name; return a;
+    this.cur = a; this.curName = name;
+    if (T && !this.sampling) this.inertialize(a, at, speed, T); else if (this.it) { this.it.T = 0; this.velOK = false; this.velN = 0; }
+    return a;
   }
-  lift(b, off, k) {
-    if (!b) return; const st = this.lf[k] || (this.lf[k] = { base: new THREE.Quaternion(), out: new THREE.Quaternion(), init: false }), q = b.quaternion;
-    if (!st.init || !q.equals(st.out)) { st.base.copy(q); st.init = true; }
-    q.copy(st.base).multiply(off); st.out.copy(q);
+  inertialize(a, at, speed, T) {
+    const h = 1 / 60, ch = this.chan, tq = [], tq1 = [];
+    const read = dst => ch.forEach((c, i) => { dst[i] = c.isQ ? c.o.quaternion.clone() : c.o.position.clone(); });
+    a.time = at; this.mixer.update(0); read(tq);                     // 새 동작의 첫 자세
+    a.time = at + h * speed; this.mixer.update(0); read(tq1);       // 한 프레임 뒤(속도)
+    a.time = at; this.mixer.update(0);
+    const dq = new THREE.Quaternion(), vs = new THREE.Vector3(), vt = new THREE.Vector3(), dt = Math.max(1 / 240, this.lastDt);
+    const angVel = (q1, q0, step, out) => { dq.copy(q1).multiply(q0.clone().invert()); if (dq.w < 0) { dq.x = -dq.x; dq.y = -dq.y; dq.z = -dq.z; dq.w = -dq.w; } const s = Math.sqrt(1 - Math.min(1, dq.w * dq.w)), ang = 2 * Math.acos(Math.min(1, dq.w)); return s < 1e-6 ? out.set(0, 0, 0) : out.set(dq.x / s, dq.y / s, dq.z / s).multiplyScalar(ang / step); };
+    ch.forEach((c, i) => {
+      let x0, v0;
+      if (c.isQ) {
+        // 오프셋 = 지금 낸 자세(목·머리 들기 전) × 새 자세⁻¹ → 축 u, 각 x0. 속도 = 두 자세의 각속도 차이를 u에 투영
+        dq.copy(c.pre).multiply(tq[i].clone().invert()); if (dq.w < 0) { dq.x = -dq.x; dq.y = -dq.y; dq.z = -dq.z; dq.w = -dq.w; }
+        const s = Math.sqrt(1 - Math.min(1, dq.w * dq.w)); x0 = 2 * Math.acos(Math.min(1, dq.w));
+        if (s < 1e-6 || x0 < 1e-5) { c.c = null; return; }
+        c.ax.set(dq.x / s, dq.y / s, dq.z / s);
+        angVel(c.pre, c.prev, dt, vs); angVel(tq1[i], tq[i], h, vt); v0 = vs.sub(vt).dot(c.ax);
+      } else {
+        const d = c.pre.clone().sub(tq[i]); x0 = d.length(); if (x0 < 1e-6) { c.c = null; return; }
+        c.ax.copy(d).divideScalar(x0);
+        v0 = c.pre.clone().sub(c.prev).divideScalar(dt).sub(tq1[i].clone().sub(tq[i]).divideScalar(h)).dot(c.ax);
+      }
+      c.c = { x0, v0 };
+    });
+    // 뼈마다 따로 속도를 맞추면 곡선 모양이 달라져 다리와 몸통이 따로 놀고 발이 떴다(10~14cm).
+    // 모든 뼈가 같은 모양으로 줄어들게: 큰 오프셋 위주로 평균한 '정규화 초기 속도' k = Σv0 / Σx0 하나만 쓴다(멀어지는 쪽은 0, 넘치지 않게 −5/T까지)
+    let sx = 0, sv = 0; ch.forEach(c => { if (c.c && c.isQ) { sx += c.c.x0; sv += c.c.v0; } });   // 각도(라디안)만: 뿌리 이동(미터)은 섞지 않는다
+    const k = this.velOK && sx > 1e-6 ? Math.min(0, Math.max(-5 / T, sv / sx)) : 0;
+    const a0n = Math.max(0, (-8 * k * T - 20) / (T * T));
+    ch.forEach(c => { if (!c.c) return; const x0 = c.c.x0, v0 = k * x0, a0 = a0n * x0;
+      c.c = { x0, v0, a0, T, A: -(a0 * T * T + 6 * v0 * T + 12 * x0) / (2 * T ** 5), B: (3 * a0 * T * T + 16 * v0 * T + 30 * x0) / (2 * T ** 4), C: -(3 * a0 * T * T + 12 * v0 * T + 20 * x0) / (2 * T ** 3) }; });
+    this.it.t = 0; this.it.T = T;
+  }
+  // 믹서는 값이 바뀐 프레임에만 뼈에 쓴다(멈춘 동작·히트스톱에서는 안 씀). 그래서 '믹서가 쓴 값'을 따로 기억하고,
+  // 화면에 낼 값 = 전환 오프셋 × 믹서 값 × (목·머리 들기)를 매번 새로 만든다. 덧붙인 회전이 쌓이지 않는다.
+  pose(dt) {
+    // 검광 길을 미리 잴 때(sampling)는 그 동작 시각에 해당하는 전환 시각(sampleIt)의 오프셋을 얹는다: 전환 중에 그은 검광도 보이는 칼을 따라가게
+    const it = this.it, smp = this.sampling && this.sampleIt !== undefined, live = it.T > 0 && (!this.sampling || smp), t = smp ? Math.max(0, this.sampleIt) : it.t, qo = this._qo || (this._qo = new THREE.Quaternion());
+    for (const c of this.chan) {
+      const o = c.o, cur = c.isQ ? o.quaternion : o.position;
+      if (!cur.equals(c.out)) c.clip.copy(cur);                        // 믹서가 새로 쓴 값
+      c.prev.copy(c.pre);
+      let x = 0;
+      if (live && c.c) { const k = c.c; if (t < k.T) x = ((((k.A * t + k.B) * t + k.C) * t + k.a0 / 2) * t + k.v0) * t + k.x0; }
+      if (c.isQ) { if (x) { qo.setFromAxisAngle(c.ax, x); c.pre.copy(qo).multiply(c.clip); } else c.pre.copy(c.clip); cur.copy(c.pre); if (c.lift) cur.multiply(c.lift); }
+      else { c.pre.copy(c.clip); if (x) c.pre.addScaledVector(c.ax, x); cur.copy(c.pre); }
+      c.out.copy(cur);
+    }
+    if (live && !this.sampling) { it.t += dt; if (it.t >= it.T) it.T = 0; }
+    if (dt > 0) { this.lastDt = dt; this.velN = (this.velN || 0) + 1; this.velOK = this.velN >= 2; }
+  }
+  // 칼이 부러진다(배신 전투): 남는 칼날로 바꾸고, 떨어져 나간 칼끝 조각을 세계 좌표 자리와 함께 돌려준다
+  breakSword(frac = 0.48) {
+    if (!this.S || !this.S.snap) return null;
+    this.root.updateMatrixWorld(true); const M = this.blade.matrixWorld.clone();
+    const r = this.S.snap(frac); this.swordLen = r.Lk; this.root.updateMatrixWorld(true);
+    return { geo: r.frag, mat: r.mat, matrix: M.multiply(new THREE.Matrix4().makeTranslation(0, 0, r.fragZ)) };
   }
   kick(v) { this.kv += v; } tip_(v) { this.tiltV += v; }
   update(dt) {
     this.mixer.update(dt);
-    // 모션 데이터가 고개를 숙인 채라 얼굴이 가려진다: 목과 머리를 조금 들어 준다(매 프레임 덧붙임)
-    // 믹서는 값이 바뀐 프레임에만 뼈에 쓰므로(멈춘 동작·히트스톱에서는 안 씀), 덧붙인 회전이 쌓이지 않게 믹서가 쓴 값을 따로 기억한다
-    this.lift(this.bone.Neck, LIFT_N, 0); this.lift(this.bone.Head, LIFT_H, 1);
+    // 모션 데이터가 고개를 숙인 채라 얼굴이 가려진다: 목과 머리를 조금 들어 준다. 전환 오프셋과 함께 pose()가 매번 새로 만든다
+    if (this.chan) this.pose(dt);
     // 밀림·기울어짐 스프링(임계 감쇠)
     const w = 5.5; this.kv += (-w * w * this.kx - 2 * w * this.kv) * dt; this.kx += this.kv * dt;
     const w2 = 8; this.tiltV += (-w2 * w2 * this.tilt - 2 * w2 * this.tiltV) * dt; this.tilt += this.tiltV * dt;
@@ -130,7 +236,8 @@ export class Fighter {
     this.lean.rotation.x = -this.tilt;
     this.root.updateMatrixWorld(true);
     if (this.tassel && !this.sampling) this.tassel.update(dt, this.sword.visible && this.root.visible);
-    this.tip.set(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld);   // 칼날 모양의 실제 끝 this.base.set(0, 0, -this.swordLen * 0.02).applyMatrix4(this.blade.matrixWorld);
+    this.tip.set(0, 0, -this.swordLen / 2).applyMatrix4(this.blade.matrixWorld);   // 칼날 모양의 실제 끝
+    this.base.set(0, 0, -this.swordLen * 0.02).applyMatrix4(this.blade.matrixWorld);   // 칼날 가운데(닿는 자리는 가운데~끝). 예전에는 이 줄이 위 주석 안에 들어가 (0,0,0) 그대로였다
   }
   dispose() { this.mesh.geometry.dispose(); this.mat.dispose(); if (this.mat.map) this.mat.map.dispose(); }
 }

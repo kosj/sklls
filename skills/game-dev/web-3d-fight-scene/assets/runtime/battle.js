@@ -33,7 +33,7 @@ const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e
 
 const CSS = `
 .b3{position:absolute;inset:0;overflow:hidden;font-family:"Gowun Batang","Noto Serif KR",serif;color:#f4ecdc;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.b3 .bg{position:absolute;inset:-9%;background-size:cover;background-position:50% 62%;will-change:transform}   /* filter 를 걸면 매 프레임 움직이는 이 큰 판을 프레임마다 다시 계산한다 */
+.b3 .bg{position:absolute;inset:-9%;background-size:cover;background-position:50% 62%;will-change:transform}   /* filter 를 걸면 매 프레임 움직이는 이 큰 판(화면의 1.2배)을 프레임마다 다시 계산한다: saturate(.92)는 빼도 거의 같다 */
 .b3 .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 42%,rgba(6,5,4,.62)),linear-gradient(180deg,rgba(6,5,4,.25),transparent 30%,transparent 62%,rgba(6,5,4,.5))}
 .b3 canvas{position:absolute;inset:0;width:100%;height:100%}
 .b3 .bar{position:absolute;left:0;right:0;height:7.5%;background:#070605;z-index:3;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -256,11 +256,11 @@ class Battle {
     const d = a.getClip().duration, h0 = a.time, st = 1 / 240, pts = [], inv = new THREE.Matrix4(), V3 = THREE.Vector3;
     f.root.updateMatrixWorld(true); inv.copy(f.root.matrixWorld).invert(); f.sampling = true; const tip0 = f.tip.clone();
     for (let t = Math.max(0, hit - 0.26); t <= Math.min(d, hit + 0.12) + 1e-6; t += st) {
-      a.time = t; f.update(0);
+      a.time = t; f.sampleIt = f.it.t + (t - h0) / (a.getEffectiveTimeScale() || 1); f.update(0);
       const root = new V3(0, 0, f.swordLen / 2).applyMatrix4(f.blade.matrixWorld);   // 칼날 뿌리
       pts.push({ t, o: f.tip.clone().lerp(root, -0.03).applyMatrix4(inv), i: root.lerp(f.tip, 0.7).applyMatrix4(inv) });
     }
-    a.time = h0; f.update(0); f.sampling = false;
+    a.time = h0; f.sampling = false; f.sampleIt = undefined; f.update(0);   // 되돌린 자세에는 전환 오프셋도 다시 얹는다
     this.events.push([this.rt, 'slash', +tip0.distanceTo(f.tip).toFixed(3), this.fighters.indexOf(f), clipName]);   // 검사용: 돌려 본 뒤 자세가 제자리로 돌아왔나
     if (pts.length < 3) return;
     const stop = res === 'block' || res === 'stop' ? hit : res === 'hit' ? hit + 0.03 : hit + 0.1;   // 막히면 닿는 데서 멈춤, 맞으면 거의 바로, 빗나가면 조금 더
@@ -401,7 +401,11 @@ class Battle {
     const a = await this.addFighter(cfg.a || 'mj', cfg.b ? -0.85 : 0, 1);
     const b = cfg.b ? await this.addFighter(cfg.b, 0.85, -1) : null;
     if (this.dead) return this.result;
-    R.compile(this.scene, this.cam);
+    // 셰이더를 불러오는 화면 뒤에서 미리 컴파일하고 한 번 그려 둔다: 첫 검광·첫 타격·첫 프레임에 휴대폰이 0.1~0.3초 멈추던 것
+    const warm = [...this.arcs.warm(), ...this.bursts.warm()].map(m => { const w = new THREE.Mesh(this.bursts.plane, m); w.frustumCulled = false; w.position.set(0, -5, 0); this.scene.add(w); return w; });
+    try { if (R.compileAsync) await R.compileAsync(this.scene, this.cam); else R.compile(this.scene, this.cam); } catch (e) { R.compile(this.scene, this.cam); }
+    R.render(this.scene, this.cam); warm.forEach(w => this.scene.remove(w));
+    if (this.dead) return this.result;
     this.loadEl.style.opacity = 0; setTimeout(() => this.loadEl.remove(), 420);
     this.frame(b ? 'wide' : 'solo', { cut: true });
     try { await SCRIPTS[this.id](this, a, b); await this.real(0.2); }
