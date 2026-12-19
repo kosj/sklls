@@ -16,6 +16,11 @@
   - 대사창이 화면 안에 있고, 대사가 대사창을 넘치지 않는다
   - 선택지 단추가 얼굴 창·이름표·대사창과 겹치지 않는다 (단추가 선택지 칸 안에서 스크롤돼야 보이면 경고)
   - 엔딩: 올라가는 글 칸 높이가 60px 이상이고, 엔딩 사진이 화면 안에 있으며 아래 단추와 겹치지 않는다
+  - 회전: 휴대폰 세로 → 가로 → 세로로 돌린 뒤에도 화면 배율이 1이다(축소된 채 남지 않는다)
+    '빛 없는 자'는 가로 크기로 잡힌 무대가 회전 순간 세로 화면을 넘쳐, 휴대폰 브라우저가 페이지를 0.5배로 줄인 채 남았다.
+    고침: viewport 메타에 minimum-scale=1, 무대 요소에 max-width:100vw; max-height:100vh.
+  --rotate-js  회전 검사 전에 게임을 진행시키는 JS(기본: 새 게임 단추를 누르고 advance() 40번). '' 이면 타이틀에서만 검사
+  --sizes ''   크기별 검사를 건너뛰고 회전 검사만 한다
 엔진 약속: 시작 키트·'우리 아빠' 엔진의 #box #face #who #text #choices #title h1 .menu .rollwin .polaroid .endbtns, advance()
 요구: pip install playwright && playwright install chromium
 """
@@ -27,6 +32,7 @@ ap.add_argument('--url', required=True); ap.add_argument('--init-js', default=''
 ap.add_argument('--sizes', default='390x844,375x667,844x390,844x340,667x375,667x320,1280x720')
 ap.add_argument('--start', default='#mNew'); ap.add_argument('--card', default='#chcard')
 ap.add_argument('--ending', default="typeof ENDS==='object' && showEnding(Object.keys(ENDS)[0])")
+ap.add_argument('--rotate-js', default=None); ap.add_argument('--no-rotate', action='store_true')
 ap.add_argument('--max-steps', type=int, default=1500); ap.add_argument('--shots'); ap.add_argument('--no-fail', action='store_true')
 a = ap.parse_args()
 if a.shots: os.makedirs(a.shots, exist_ok=True)
@@ -49,7 +55,7 @@ def inside(r, vw, vh, pad=1):
 fails, warns, report = [], [], []
 with sync_playwright() as pw:
     br = pw.chromium.launch()
-    for size in a.sizes.split(','):
+    for size in [x for x in a.sizes.split(',') if x]:
         w, h = (int(v) for v in size.split('x')); tag = size
         ctx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=1, is_mobile=w < 1000, has_touch=w < 1000)
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
@@ -103,6 +109,27 @@ with sync_playwright() as pw:
                 warns.append(f'{tag} 엔딩 검사를 못 함: {str(ex)[:80]}')
         if errs: fails.append(f'{tag} 페이지 오류: {errs[0]}')
         report.append({'size': tag, 'line': bool(line), 'choice': bool(choice)})
+        ctx.close()
+    if not a.no_rotate:   # 회전: 세로 → 가로 → 세로
+        VV = "({iw:innerWidth, sc:visualViewport?visualViewport.scale:1})"
+        ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        pg = ctx.new_page(); pg.goto(a.url)
+        if a.init_js: pg.evaluate(a.init_js); pg.reload()
+        pg.wait_for_timeout(2600)
+        try:
+            if a.rotate_js is None:
+                pg.locator(a.start).first.click(); pg.wait_for_timeout(700)
+                for i in range(40): pg.evaluate('advance()'); pg.wait_for_timeout(20)
+            elif a.rotate_js: pg.evaluate(a.rotate_js); pg.wait_for_timeout(700)
+        except Exception as ex:
+            warns.append(f'회전 검사: 게임을 진행하지 못해 타이틀에서 검사함 ({str(ex)[:60]})')
+        for vw, vh in ((844, 390), (390, 844)):
+            pg.set_viewport_size({'width': vw, 'height': vh}); pg.wait_for_timeout(900)
+            r = pg.evaluate(VV)
+            if r['sc'] < 0.99 or r['iw'] != vw:
+                fails.append(f'회전 {vw}x{vh}: 화면이 {r["sc"]:.2f}배로 줄어든 채 남음 (innerWidth {r["iw"]})'); break
+        if a.shots: pg.screenshot(path=os.path.join(a.shots, 'rotate_back.png'))
+        report.append({'size': 'rotate 390x844>844x390>390x844'})
         ctx.close()
     br.close()
 

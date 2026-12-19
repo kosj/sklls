@@ -100,7 +100,7 @@ itch.io 규칙은 공식 문서(https://itch.io/docs/creators/html5, https://itc
 | 2 iframe | 다른 출처 iframe에서 소리·저장·진행·전체 화면·휴대폰이 된다 | `scripts/embed_test.py` (종료 코드 0) |
 | 4 묶음 | 표지·스크린샷·움짤 크기와 용량, 스크린샷이 지금 빌드 이후 것 | `scripts/kit_check.py` (종료 코드 0) |
 | 4 업로드 | 입력·클릭은 사람이 하고, 문구·파일은 PC에 있다 | 사람이 확인(사이트 정책이라 자동화 불가) |
-| 5 라이선스 | 모든 에셋이 목록에 있고 AI 생성물을 표시했다. 약관은 원문을 다시 읽었다 | [references/license-audit.md](references/license-audit.md), `THIRD_PARTY_NOTICES.md` |
+| 5 라이선스 | 모든 에셋이 목록에 있고 AI 생성물을 표시했다. 약관은 원문을 다시 읽었다. 도구 이름을 크레딧에서 뺄 때는 그 도구·요금제의 표기 의무를 확인했다 | [references/license-audit.md](references/license-audit.md), `THIRD_PARTY_NOTICES.md` |
 | 8 업데이트 | 새 zip이 폴더와 `same` | `scripts/zip_check.py diff` |
 | 공개 전 | 폰과 PC에서 페이지 안·전체 화면 모두 실행된다 | Draft로 저장해 직접 실행 |
 

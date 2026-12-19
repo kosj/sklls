@@ -71,6 +71,16 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
 `references/script-grammar.md`의 문법으로 장마다 파일 하나를 쓴다. 모든 대사에 표정 키를 적고, 대사 10~15줄마다 컷이나 표정 변형으로 화면을 바꾼다.
 1장을 먼저 써서 변환 → 브라우저 실행까지 확인한 뒤 나머지를 쓴다.
 
+장별 줄거리를 확정하기 전에 아래 구조를 작가와 함께 점검한다. 이야기 판단은 작가 몫이고, 여기서는 빠진 것을 짚기만 한다.
+'빛 없는 자' 완성판은 장마다 같은 공식(도착 → 설명 → 위기 → 지움 → 화해)으로 써서 다 만든 뒤 '밋밋하다'는 말을 들었다.
+
+- 중간 반전: 앞 장면의 의미를 바꾸는 사실이 하나 있다. 이미 짐작되는 진실을 확인하는 것만으로는 반전이 아니다.
+- 악역: 서장이나 1장에 얼굴을 보이고, 주인공과 개인적인 악연이 있다.
+- 장 끝: 다음 장의 핵심 질문이나 위기로 끝난다. 일정 안내로 끝나지 않는다.
+- 대가: 잃은 것(기억·사람)이 나중 장면에서 대사나 선택으로 돌아와 아프게 한다. 설명 대사로만 끝나지 않는다.
+- 손으로 하는 연출: 몇몇 장에 몰리지 않고 고르게 나온다. 장별로 세어 본다.
+- 일상: 잃게 될 사람·물건을 미리 보여 주는 짧은 장면이 있다. 웃음이 한 번은 있다.
+
 ### 3. 엔진과 빌드
 
 - 엔진은 `index.html` 한 파일이다. 넣을 기능, 연출, 그림 불러오기, 테스트용 전역은 `references/engine.md`.
@@ -95,6 +105,7 @@ python3 tools/build.py && python3 tools/placeholders.py && python3 tools/build.p
   ```bash
   python3 scripts/scene_sheet.py --game 게임폴더 --script 게임폴더/build/S.gen.js --from 5 --to 9 --out /tmp/sheets
   ```
+- 여러 장을 한 번에 돌리기 전에 `get_account_and_pricing`으로 비용과 남은 포인트를 비교한다. VARCO 포인트가 모자라면 ElevenLabs 커넥터로 이어 만든다: VARCO 결과 주소(`/api/objects/<hash>.png`)를 `creative_attach_reference_file`로 붙이고, 같은 모델(`gpt-image-2.5-flare`)로 `creative_edit_image`·`creative_generate_image`를 돌리면 그림체가 이어진다. 기본 4장 중 하나를 골라 1280×720으로 줄이고 깊이 지도를 다시 만든다.
 - 그림 내용만 바꿨으면 빌드는 필요 없다. 형식을 바꿨으면(AVIF ↔ JPG) 옛 파일을 지우고 빌드한다.
 
 ### 5. 소리
@@ -121,6 +132,8 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
   휴대폰 세로(390×844·375×667), 가로(844×390·844×340·667×375·667×320), 데스크톱(1280×720)에서 제목 잘림, 선택지와 얼굴 창·이름표 겹침,
   대사 넘침, 엔딩의 올라가는 글 자리를 검사한다. 휴대폰 가로는 주소창 때문에 높이가 320~340px까지 줄어든다.
   '우리 아빠'는 세로 배치만 있어 가로에서 이 네 가지가 모두 깨졌다. 시작 키트 엔진에는 가로(높이 500px 이하)·노치 배치가 들어 있다.
+  마지막으로 휴대폰 세로 → 가로 → 세로로 돌린 뒤 화면 배율이 1인지 본다. 무대를 px로 잡는 엔진은 회전 순간 화면을 넘쳐 0.5배로 줄어든 채 남는다
+  (viewport 메타에 `minimum-scale=1`, 무대에 `max-width:100vw; max-height:100vh`). 시작 키트가 아닌 엔진은 `--start` 대신 `--rotate-js "start(...)"`로 게임을 진행시킨다.
 
 ### 8. 출시와 수정 배포
 
@@ -141,7 +154,7 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 | 3 빌드 | 의도한 파일만 바뀌었다 | 빌드 뒤 `git status` |
 | 4 그림 | 전후 비교표와 장면 순서 대조표를 검수 목록으로 모두 훑었다 | `scripts/scene_sheet.py`, `art-animation/ai-character-consistency` 6번 |
 | 6 번역 | 빈 번역과 형식(속마음 괄호, 문자 표식) 경고가 없다 | `tools/build.py --strict` 경고 0 |
-| 7 테스트 | 전략마다 의도한 엔딩에 도착하고 `errors`, `missing_files`, `broken_scene_images`가 비어 있다. 휴대폰 세로·가로 배치 검사가 ok | `scripts/playtest.py`, `scripts/layout_check.py` |
+| 7 테스트 | 전략마다 의도한 엔딩에 도착하고 `errors`, `missing_files`, `broken_scene_images`가 비어 있다. 휴대폰 세로·가로 배치와 회전 검사가 ok | `scripts/playtest.py`, `scripts/layout_check.py` |
 | 8 출시 | 빠진 그림·소리가 없다. 숨겨지면 소리가 멈춘다. 공개 폴더에 내부 자료가 없다. zip이 폴더와 같다 | `tools/build.py --strict`, `web-frontend/web-game-mobile-polish`의 `check_background_audio.py`, `game-dev/itch-io-html5-release`의 `zip_check.py` |
 
 ## 확인 목록
@@ -152,7 +165,8 @@ python3 scripts/playtest.py --url file:///게임폴더/index.html first --pick '
 - [ ] 휴대폰에서 홈 버튼·화면 잠금 때 소리가 멈추고 돌아오면 이어짐
 - [ ] 저장 후 새로고침해서 이어하기
 - [ ] 장면 순서 대조표로 인물 나이·옷·소품이 이어짐
-- [ ] 크레딧과 스토어 페이지에 AI 사용과 도구 이름 표기
+- [ ] 크레딧과 스토어 페이지에 AI 사용 표기. 도구 이름은 약관에 표기 의무가 있으면 넣는다(빼 달라는 요청이 오면 `itch-io-html5-release`의 라이선스 관문)
+- [ ] 판이 둘(체험판·완성판)이면 판마다 타이틀 부제·정보 화면·엔딩 문구를 직접 열어 확인
 - [ ] 공개 빌드에 제작 자료·프롬프트가 없음
 
 ## 참고 자료

@@ -170,4 +170,5 @@ lessons:
     scope: general
     level: guide
     where: references/license-audit.md
-    count: 1
+    count: 2
+    manual_reason: "표기 의무는 도구·요금제마다 약관 원문을 사람이 읽어야 알 수 있어 스크립트로 판단할 수 없음. 관문 5 라이선스에서 사람이 확인"
