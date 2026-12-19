@@ -340,3 +340,39 @@ lessons:
     level: checklist
     where: SKILL.md
     count: 1
+
+  - id: bg-pan-repaints
+    problem: "휴대폰 세로 화면 대화 장면에서 메인 스레드가 매 프레임 배경 그림 전체를 다시 그림(페인트 22ms/초, CPU 4배 감속)"
+    cause: "세로 화면 배경 좌우 흐름을 object-position 애니메이션으로 만듦. transform·opacity가 아닌 속성은 합성기가 못 맡음"
+    fix: "그림을 높이에 맞춘 넓은 상자(aspect-ratio 16/9)로 두고 translateX(p*100cqw - p*100%)만 움직임. 시작 틀 engine.html에 반영"
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
+    count: 1
+
+  - id: blur-filter-every-frame
+    problem: "화면 둘레 흐린 배경에 CSS blur(30px)가 걸려 있어 3배 화면에서 매 프레임 큰 흐림을 계산함"
+    cause: "장면이 바뀔 때 한 번이면 되는 흐림을 CSS filter로 둠. 위에서 무엇이 움직이면 합성기가 다시 계산"
+    fix: "그림을 16×9 캔버스로 줄였다 64×36으로 늘리고 어둡게 한 작은 그림을 한 번 만들어 배경으로 깜(file://이면 예전 CSS로)"
+    scope: general
+    level: structure
+    where: assets/starter/tools/engine.html
+    count: 1
+
+  - id: covered-layers-draw
+    problem: "불투명한 전체 화면 전투 중에도 뒤의 배경 흐름·눈비 입자·스탠딩이 계속 그려짐"
+    cause: "전투(연출) 층만 띄우고 아래 층을 멈추지 않음"
+    fix: "전투 동안 #game.battling으로 장면·입자를 visibility hidden, 배경 애니메이션 일시정지, fx.pause(true). 시작 틀 acts.js에 반영"
+    scope: general
+    level: structure
+    where: assets/starter/tools/ext/acts.js
+    count: 1
+
+  - id: headless-software-compositing
+    problem: "성능을 고쳤는데 헤드리스 측정의 대화 장면 fps가 오히려 내려감(21.5→17)"
+    cause: "헤드리스 크롬은 GPU 없이 소프트웨어로 합성해 WebGL 읽어 오기(ReadPixels)와 큰 레이어 합성이 휴대폰보다 훨씬 비쌈"
+    fix: "fps는 같은 조건 전후 비교로만 보고, 페인트 발생·가려진 층·움직이는 필터·캔버스 해상도처럼 기기와 무관한 기준으로 판단. perf_trace.py로 메인 스레드 일 종류를 봄"
+    scope: general
+    level: guide
+    where: references/engine.md
+    count: 1

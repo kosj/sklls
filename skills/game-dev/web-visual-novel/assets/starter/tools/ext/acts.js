@@ -65,11 +65,11 @@ ACT_PRE.battle = node => {
 };
 ACT.battle = (node, done) => {
   const id = node.a, cfg = (CFG.battles||{})[id] || {}, root = $("battle");
-  const back = () => { root.hidden = true; root.textContent = ""; Stage.hide(false); setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); done(); };
+  const back = () => { $("game").classList.remove("battling"); fx.pause(false); root.hidden = true; root.textContent = ""; Stage.hide(false); setBgm((SCENE_AUDIO[curBg]||[CFG.default_bgm])[0]); done(); };
   Stage.hide(true);
   const quick = !!navigator.webdriver && !window.__fullBattle;   // 자동 플레이는 전투를 건너뛴다(화면 검사는 __fullBattle 로 켠다)
   loadBattle().then(B => {
-    root.hidden = false;
+    root.hidden = false; $("game").classList.add("battling"); fx.pause(true);   // 가려지는 장면·입자는 쉬게 한다
     if(cfg.bgm) setBgm(cfg.bgm);
     let live = true;
     actSkip = quick ? () => { if(live){ live = false; B.stop(); back(); } } : null;

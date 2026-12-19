@@ -33,7 +33,7 @@ const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e
 
 const CSS = `
 .b3{position:absolute;inset:0;overflow:hidden;font-family:"Gowun Batang","Noto Serif KR",serif;color:#f4ecdc;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.b3 .bg{position:absolute;inset:-9%;background-size:cover;background-position:50% 62%;will-change:transform;filter:saturate(.92)}
+.b3 .bg{position:absolute;inset:-9%;background-size:cover;background-position:50% 62%;will-change:transform}   /* filter 를 걸면 매 프레임 움직이는 이 큰 판을 프레임마다 다시 계산한다 */
 .b3 .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 42%,rgba(6,5,4,.62)),linear-gradient(180deg,rgba(6,5,4,.25),transparent 30%,transparent 62%,rgba(6,5,4,.5))}
 .b3 canvas{position:absolute;inset:0;width:100%;height:100%}
 .b3 .bar{position:absolute;left:0;right:0;height:7.5%;background:#070605;z-index:3;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -434,4 +434,5 @@ window.VNBattle = {
   stop() { if (current) { current.kill(); current = null; } },
   pause(p) { if (current) current.paused = !!p; },
   get current() { return current; },
+  get renderer() { return R; },   // 검사 도구용(그리기 호출 수·삼각형 수)
 };

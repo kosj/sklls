@@ -278,3 +278,12 @@ lessons:
     level: structure
     where: assets/runtime/battle.js
     count: 1
+
+  - id: filter-on-moving-layer
+    problem: "전투 배경판(화면 1.2배, 카메라 따라 매 프레임 움직임)에 saturate(.92) 필터가 걸려 프레임마다 다시 계산됨"
+    cause: "거의 보이지 않는 색 보정을 움직이는 큰 판의 CSS filter로 둠"
+    fix: "필터를 뺌(필요하면 그림 자체를 보정). 런타임 battle.js에 반영"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1

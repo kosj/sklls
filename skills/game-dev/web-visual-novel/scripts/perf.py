@@ -63,7 +63,7 @@ res['gzip_kb'] = {k: round((gz(os.path.join(a.game, k)) or 0) / 1e3) for k in ['
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '-d', a.game], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.7)
 try:
     with sync_playwright() as p:
-        br = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'])
+        br = p.chromium.launch(args=(os.environ.get('PERF_FLAGS') or '--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist').split() + ['--autoplay-policy=no-user-gesture-required'])
         ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True)
         pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg); pg.context.cdp = cdp
         cdp.send('Performance.enable'); cdp.send('Network.enable')

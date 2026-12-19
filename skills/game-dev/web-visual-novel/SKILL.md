@@ -30,7 +30,7 @@ metadata:
 ## 준비물
 
 - **시작 키트 `assets/starter/`**: 엔진(`tools/engine.html`), 빌드(`tools/build.py`), 자리표시 그림·소리(`tools/placeholders.py`), 설정 `game.json`, 예제 대본(2장, 엔딩 2개, 한·영·일 번역). 작품마다 바뀌는 것은 모두 `game.json`·`script/`·`i18n/strings.json`에 있다. 사용법은 `assets/starter/README.md`.
-- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/layout_check.py`(휴대폰 세로·가로 화면 배치 검사), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도), `scripts/perf.py`(휴대폰 흉내 성능 측정: 용량·첫 화면·프레임·메모리, `references/engine.md`)
+- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/layout_check.py`(휴대폰 세로·가로 화면 배치 검사), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도), `scripts/perf.py`(휴대폰 흉내 성능 측정: 용량·첫 화면·프레임·메모리, `references/engine.md`, 병목 찾기는 `scripts/perf_trace.py`)
 - 캐릭터 스탠딩을 투명하게: `art-animation/anime-sprite-matting`
 - 그림: 원본 + 레퍼런스를 받는 이미지 편집 도구(VARCO 등). 절차는 `art-animation/ai-character-consistency`
 - 소리: ElevenLabs 등. `references/sound.md`
