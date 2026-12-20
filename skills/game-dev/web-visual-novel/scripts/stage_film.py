@@ -1,9 +1,9 @@
-"""브라우저 시계를 한 프레임씩 돌려 실제 속도(30fps) 화면을 찍는다. 헤드리스에서도 프레임이 빠지지 않아 움직임을 프레임마다 볼 수 있다.
+"""무대 시계를 1/30초씩 직접 돌려(Stage.filmStep) 실제 속도 화면과 움직임 값을 찍는다.
 
-  python3 stage_film.py <게임 폴더> <줄 번호> <초> <출력 폴더> [x,y,w,h]
-  → <출력 폴더>/f0000.jpg … (1280×720 화면 또는 잘라 낸 부분). 처음 1초는 인물이 들어오는 중이니 비교할 때 빼고 본다.
+  python3 scripts/stage_film.py <게임 폴더> <줄 번호> <초> <출력 폴더> [x,y,w,h]
+  → <출력 폴더>/f0000.jpg …, info.json(프레임마다 Stage.info())
   영상: ffmpeg -framerate 30 -i <출력 폴더>/f%04d.jpg -c:v libx264 -pix_fmt yuv420p out.mp4
-엔진은 fresh(), store(SAVE, st), advance(), setLang()을 전역에 내놓아야 한다(시작 키트 그대로).
+브라우저 시계를 가짜로 바꾸는 방법(page.clock)이나 실시간 캡처는 캡처하는 동안 실제 시간이 흘러 움직임이 3~7배 빨리 찍힌다.
 """
 import time, subprocess, sys, io, os
 from playwright.sync_api import sync_playwright
@@ -16,16 +16,18 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader'])
         pg = b.new_page(viewport={'width': 1280, 'height': 720})
-        pg.clock.install()
-        pg.goto(f'http://localhost:{port}/index.html'); pg.clock.run_for(1500); pg.mouse.click(10, 10)
-        pg.evaluate("([i])=>{ st = fresh(); st.i = i-1; store(SAVE, st); if(L!=='ko') setLang('ko'); location.hash = '#play'; }", [line]); pg.clock.run_for(3000)
-        pg.evaluate("advance()"); pg.clock.run_for(50)
-        if pg.evaluate("st.i") != line: pg.evaluate("advance()"); pg.clock.run_for(50)
+        pg.goto(f'http://localhost:{port}/index.html'); pg.wait_for_timeout(1200); pg.mouse.click(10, 10)
+        pg.evaluate("([i])=>{ st = fresh(); st.i = i-1; store(SAVE, st); if(L!=='ko') setLang('ko'); location.hash = '#play'; }", [line]); pg.wait_for_timeout(2500)
+        pg.evaluate("advance()"); pg.wait_for_timeout(50)
+        if pg.evaluate("st.i") != line: pg.evaluate("advance()"); pg.wait_for_timeout(50)
+        pg.wait_for_timeout(600)   # 그림을 다 받을 때까지(이 사이 실제 시간으로 움직인 것은 버린다)
         n = int(secs * 30)
-        acc = 0
+        acc = 0; infos = []
         for k in range(n):
-            t1 = round((k + 1) * 1000 / 30); pg.clock.run_for(t1 - acc); acc = t1
+            pg.evaluate("Stage.filmStep(1/30)")
             pg.screenshot(path=f'{out}/f{k:04d}.jpg', clip={'x': clip[0], 'y': clip[1], 'width': clip[2], 'height': clip[3]}, type='jpeg', quality=85)
+            infos.append(pg.evaluate("Stage.info()"))
         b.close()
+        import json; json.dump(infos, open(f'{out}/info.json', 'w'))
 finally: srv.terminate()
 print(n)

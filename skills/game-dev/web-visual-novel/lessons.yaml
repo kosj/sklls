@@ -470,11 +470,11 @@ lessons:
   - id: stepped-target-jerk
     problem: "스탠딩 움직임이 툭툭 끊기고 경련하듯 보였다"
     cause: "새 고개 목표를 용수철에 바로 넣어 출발이 튀었고, 강세마다 좌우 속도를 더했으며, 새 대사 때 끄덕임 값을 1로 바로 넣어 머리가 순간 이동했다"
-    fix: "목표를 1차 필터로 먼저 부드럽게 따라가게 한 뒤 용수철(감쇠 0.9)이 따라가게 하고, 강세 좌우 튕김을 빼고, 값 대입 대신 속도 충격을 줬다. stage_probe.py의 jerk·vmax로 전후를 잰다(저크 35~60% 감소)"
+    fix: "고개는 새 자세마다 최소 저크 곡선(10u³−15u⁴+6u⁵, 0.9~1.6초)으로 옮기고 옮긴 뒤 잠시 머문다. 끄덕임은 짧은 펄스를 두 번 걸러 혹 모양으로(속도 충격 금지), 강세 좌우 튕김은 뺐다. stage_film.py의 info.json에서 고개 가속을 잰다(2회째: 1차 필터 + 용수철로 바꿨던 첫 수정도 출발이 갑작스러워 가속 최대 14/s²였고, 최소 저크 곡선으로 2.7/s²)"
     scope: general
     level: structure
     where: assets/starter/tools/ext/stage.js
-    count: 1
+    count: 2
 
   - id: layered-face-seam
     problem: "설하를 파츠 셋(뒤 몸·얼굴·앞머리)으로 나눴더니 고개를 돌릴 때 볼 옆에 뒤 몸 판의 메운 자리(곧은 경계, 검은 띠)가 보였다"
@@ -488,8 +488,8 @@ lessons:
   - id: realtime-capture-misjudge
     problem: "헤드리스 브라우저에서 실시간으로 찍은 영상으로는 스탠딩 움직임의 끊김·흔들림을 판단할 수 없었다"
     cause: "소프트웨어 그리기라 프레임이 빠지고 화면 캡처 시간만큼 시계가 흘러 실제 속도와 달랐다"
-    fix: "브라우저 시계를 설치하고 1/30초씩 돌려 찍는 scripts/stage_film.py를 만들어 프레임마다 본다"
+    fix: "scripts/stage_film.py가 엔진의 Stage.filmStep(1/30)으로 무대 시계를 직접 1/30초씩 돌려 찍고 프레임마다 Stage.info()를 남긴다. 판단은 info.json의 고개 속도·가속으로 한다(2회째: 처음에는 page.clock으로 시계를 바꿨는데 캡처하는 동안 실제 시간이 흘러 3~7배 빨리 찍혔다)"
     scope: general
     level: structure
     where: scripts/stage_film.py
-    count: 1
+    count: 2

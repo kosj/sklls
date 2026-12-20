@@ -30,8 +30,8 @@ const Stage = (() => {
   let gl = null, c2 = null, prog = null, U_ = {}, nIdx = 0, raf = 0, last = 0, hidden = false, speaker = null, talker = null, lost = false;
   const tex = new Map();
   const mk = side => ({side, who:"", set:"", cur:"", a:0, ta:0, dim:1, tdim:1, A:null, B:null, K:null, mix:1, meta:DEF,
-    yaw:0, vyaw:0, tyaw:0, gyaw:0, pit:0, vpit:0, tpit:0, gpit:0, rol:0, vrol:0, trol:0, grol:0, lean:0, vlean:0, nod:0, vnod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
-    hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, hx:0, vhx:0, hpt:0, vhpt:0, H:null, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
+    yaw:0, tyaw:0, pit:0, tpit:0, rol:0, vrol:0, trol:0, grol:0, lean:0, vlean:0, nod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
+    hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, hx:0, vhx:0, hpt:0, vhpt:0, H:null, y0:0, p0:0, mT:1, mD:1, n1:0, nA:0, nP:0, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
     look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0, Hp:null, hap:0, hapA:0, L:null});
   const slots = {left: mk("left"), right: mk("right")};
   /* 고개 돌림은 머리를 공으로 보고 휜다: 얼굴 가운데(이목구비)는 많이, 윤곽은 덜, 머리 밖(옆·뒷머리)은 더 덜 움직여 입체로 보인다.
@@ -168,13 +168,15 @@ void main(){
     if(s.blink) s.K = s.noblink.includes(e) ? null : T(file(sp.set, (sp.bex||[]).includes(e) ? e + "_blink" : "blink"));   // 지금 표정의 눈 감은 그림
     s.M = (sp.mex||[]).includes(e) && s.meta.mouth ? T(file(sp.set, e + "_o")) : null;   // 이 표정의 입 벌린 그림
     s.Hp = (sp.hex||[]).includes(e) && s.meta.eye ? T(file(sp.set, e + "_happy")) : null;   // 이 표정의 웃는 눈 그림
-    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.vnod += 5; s.trol = (Math.random()-.5)*.03; speaker = s; talker = s; kick();
+    s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nA = .45; s.nP = .14; s.trol = (Math.random()-.5)*.03; speaker = s; talker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
   function hide(h){ hidden = !!h; kick(); }
-  function kick(){ if(!raf && cv && view==="play") { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  let film = false, simT = 0;   // 검사용 촬영: 시계를 1/30초씩 직접 돌려 그린다(헤드리스 캡처는 실제 시간이 흘러 움직임이 빨라 보인다)
+  function kick(){ if(film) return; if(!raf && cv && view==="play") { last = performance.now(); raf = requestAnimationFrame(tick); } }
   function stop(){ cancelAnimationFrame(raf); raf = 0; }
   let cap = 2; const pf = {t: 0, n: 0};   // 해상도 상한(느리면 낮춤)과 프레임 시간 누적
+  const ea = s => { const a = Math.min(1, Math.max(0, s.a)); return a * a * (3 - 2 * a); };
   const spring = (s, x, v, t, w, dt, z = 1) => { const a = w*w*(s[t]-s[x]) - 2*z*w*s[v]; s[v] += a*dt; s[x] += s[v]*dt; };
   const pend = (s, x, v, w, z, f, dt) => { s[v] += (f - w*w*s[x] - 2*z*w*s[v]) * dt; s[x] += s[v]*dt; s[x] = Math.max(-1.6, Math.min(1.6, s[x])); };
   const noise = t => Math.sin(t*0.83) * .55 + Math.sin(t*1.97 + 1.3) * .3 + Math.sin(t*3.71 + 4.1) * .15;   // 쉬지 않는 잔움직임(주기가 맞지 않는 사인 셋)
@@ -191,31 +193,32 @@ void main(){
     s.en += (e - s.en) * Math.min(1, dt * (e > s.en ? 25 : 8));
     if(talk && s.en > .05) s.talkT = .5; else s.talkT = Math.max(0, s.talkT - dt);
     const busy = s.talkT > 0;
-    // 새 자세: 말하는 동안 0.7~1.4초, 듣거나 쉴 때 1.2~2.4초마다. 화면 가운데(상대 쪽)를 조금 더 본다
+    // 새 자세: 크게 옮길수록 오래(0.9~1.6초) 걸려 옮기고, 옮긴 뒤 잠시 머문다. 화면 가운데(상대 쪽)를 조금 더 본다
     s.look -= dt;
     if(s.look <= 0){
-      s.look = busy ? 1.0 + Math.random() * 1.0 : 1.8 + Math.random() * 1.8;   // 고개를 옮긴 뒤 잠시 머문다(계속 흔들리면 어색하다)
-      const span = busy ? 1.5 : 1.0, bias = s.side==="left" ? .15 : -.15, old = s.tyaw;
+      const span = busy ? 1.2 : .8, bias = s.side==="left" ? .15 : -.15, old = s.tyaw;
       const flip = Math.random() < .7 ? -Math.sign(old - bias * amp || 1) : Math.sign(Math.random() - .5);   // 대개 반대쪽으로 고개를 옮긴다
-      s.tyaw = (bias + flip * (.25 + Math.random() * .5) * span * .5 * 1.6) * amp;
-      s.tpit = (Math.random() - .5) * (busy ? .8 : .5) * amp;
-      s.trol = (Math.random() - .5) * (busy ? .09 : .05) * amp;
+      s.tyaw = (bias + flip * (.2 + Math.random() * .45) * span * .8) * amp;
+      s.tpit = (Math.random() - .5) * (busy ? .5 : .3) * amp;
+      s.trol = (Math.random() - .5) * (busy ? .07 : .04) * amp;
+      s.y0 = s.yaw; s.p0 = s.pit; s.mT = 0; s.mD = Math.min(1.6, .9 + Math.abs(s.tyaw - s.yaw) * .8);
+      s.look = s.mD + (busy ? .4 + Math.random() * .9 : 1.0 + Math.random() * 1.6);
       if(Math.abs(s.tyaw - old) > .5 * amp && Math.random() < .5 && s.bl === 0 && (s.blT > .3)) s.blT = .05;   // 고개를 크게 돌릴 때 같이 깜박인다
     }
-    // 음절 강세: 기운이 낮았다가 올라가면 끄덕(0.25초에 한 번까지), 가끔 갸웃
+    // 음절 강세: 기운이 낮았다가 올라가면 가끔 끄덕(0.5초에 한 번까지), 가끔 갸웃
     s.beatT -= dt;
     if(s.en < .25) s.low = true;
-    if(s.low && s.en > .5 && s.beatT <= 0){ s.low = false; s.beatT = .25; s.vnod += 1.6 * amp * (.6 + s.en * .6); if(Math.random() < .3) s.trol = (Math.random() - .5) * .1 * amp; if(s.Hp && s.hapA <= 0 && Math.random() < .3) s.hapA = .45; }
+    if(s.low && s.en > .5 && s.beatT <= 0){ s.low = false; s.beatT = .5; if(Math.random() < .6){ s.nA = .3 * amp * (.6 + s.en * .6); s.nP = .12; } if(Math.random() < .25) s.trol = (Math.random() - .5) * .08 * amp; if(s.Hp && s.hapA <= 0 && Math.random() < .3) s.hapA = .45; }
     // 말이 끝나면(기운이 0이 된 지 0.5초) 고개를 바로 세운다
     if(!busy && Math.abs(s.tpit) > .15 * amp) s.tpit *= Math.exp(-dt * 2);
     const px = s.yaw + s.lean;
-    // 목표로 바로 튀지 않게 목표 자체를 먼저 따라가게(1차) 하고 그 뒤를 용수철이 따라간다 → 출발과 멈춤이 부드러운 S자 움직임
-    const f1 = 1 - Math.exp(-dt * 5);
-    s.gyaw += (s.tyaw - s.gyaw) * f1; s.gpit += (s.tpit - s.gpit) * f1; s.grol += (s.trol - s.grol) * f1;
-    spring(s, "yaw", "vyaw", "gyaw", 7, dt, .9); spring(s, "pit", "vpit", "gpit", 7, dt, .9); spring(s, "rol", "vrol", "grol", 6, dt, .9);
-    s.yaw = Math.max(-.85, Math.min(.85, s.yaw));
+    // 최소 저크 곡선(10u³−15u⁴+6u⁵): 출발과 도착에서 속도·가속도가 0이라 툭 튀지 않는다. 용수철에 목표를 바로 주면 출발이 갑작스럽다
+    s.mT += dt; const u = Math.min(1, s.mT / s.mD), ez = u * u * u * (10 - 15 * u + 6 * u * u);
+    s.yaw = Math.max(-.85, Math.min(.85, s.y0 + (s.tyaw - s.y0) * ez)); s.pit = s.p0 + (s.tpit - s.p0) * ez;
+    s.grol += (s.trol - s.grol) * (1 - Math.exp(-dt * 4)); spring(s, "rol", "vrol", "grol", 5, dt, 1);
     spring(s, "hx", "vhx", "yaw", 3.6, dt, .55); spring(s, "hpt", "vhpt", "pit", 4.2, dt, .5);   // 늘어진 머리카락이 따라가는 고개(늦고 살짝 넘침)
-    s.vnod += (-60 * s.nod - 10 * s.vnod) * dt; s.nod += s.vnod * dt;   // 끄덕임은 튕겼다 돌아오는 용수철
+    // 끄덕임: 짧은 펄스를 두 번 걸러 출발·멈춤이 부드러운 혹으로(속도를 순간에 넣으면 머리가 툭 튄다)
+    s.nP -= dt; const kN = 1 - Math.exp(-dt * 14); s.n1 += ((s.nP > 0 ? s.nA : 0) - s.n1) * kN; s.nod += (s.n1 - s.nod) * kN;
     s.tlean = s.yaw * .35; spring(s, "lean", "vlean", "tlean", 3.5, dt, .9);   // 몸은 고개를 0.2초쯤 늦게 1/3만큼 따라간다
     // 머리카락 세 갈래: 고개·몸이 움직인 가속도의 반대로 밀리고, 짧은 앞머리는 빨리, 긴 아래 머리·옷자락은 느리게 흔들리다 멈춘다
     const hv = ((s.yaw + s.lean) - px) / Math.max(dt, .001), acc = (hv - s.pv) / Math.max(dt, .001); s.pv = hv;
@@ -235,10 +238,10 @@ void main(){
     for(const k in slots){
       const s = slots[k]; if(!s.who) continue;
       const vis = hidden ? 0 : (portrait && speaker && s!==speaker ? 0 : s.ta);
-      s.a += (vis - s.a) * Math.min(1, dt*7);
+      s.a += Math.max(-dt*3, Math.min(dt*3, vis - s.a));   // 들어오고 나가기 0.33초, 화면에는 부드러운 곡선(ea)으로
       if(s.gone && s.a < .01){ s.who = ""; s.gone = false; s.A = s.B = s.K = s.L = null; continue; }
       s.dim += (s.tdim - s.dim) * Math.min(1, dt*5);
-      s.mix = Math.min(1, s.mix + dt*5.5);
+      s.mix = Math.min(1, s.mix + dt*3);   // 표정 바꿈 0.33초(그림마다 이목구비 자리가 조금 달라 빨리 바꾸면 얼굴이 튀어 보인다)
       move(s, dt, now/1000, still ? 1/3 : (s===speaker ? 1 : .7));
       if(s.blink){
         s.blT -= dt;
@@ -257,12 +260,12 @@ void main(){
     // 느린 기기: 2초 평균 프레임이 24ms보다 길면 무대 해상도를 한 단계 낮춘다(2 → 1.5 → 1.25 → 1)
     pf.t += Math.min(real, .5); pf.n++;
     if(pf.t > 2){ if(pf.t/pf.n > .024 && cap > 1) cap = cap > 1.5 ? 1.5 : cap > 1.25 ? 1.25 : 1; pf.t = 0; pf.n = 0; }
-    if(alive && !lost) raf = requestAnimationFrame(tick);
+    if(alive && !lost && !film) raf = requestAnimationFrame(tick);
   }
   function rect(s, W, H, portrait){
     const h = H * (portrait ? 1.0 : 1.06), w = h * .75;
     const cx = portrait ? W*.5 : W*(s.side==="left" ? .255 : .745);
-    const slide = (1 - Math.min(1, s.a)) * (s.side==="left" ? -34 : 34);
+    const slide = (1 - ea(s)) * (s.side==="left" ? -34 : 34);
     return [cx - w/2 + slide, H - h*.985, w, h];
   }
   function draw(W, H, portrait, time){
@@ -272,7 +275,7 @@ void main(){
     if(c2){
       c2.clearRect(0, 0, pw, ph);
       for(const s of order){
-        const r = rect(s, W, H, portrait); c2.globalAlpha = s.a; c2.filter = "brightness(" + s.dim.toFixed(2) + ")"; c2.drawImage(s.B.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr);
+        const r = rect(s, W, H, portrait); c2.globalAlpha = ea(s); c2.filter = "brightness(" + s.dim.toFixed(2) + ")"; c2.drawImage(s.B.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr);
         const M = s.M;   // 입 벌린 그림은 입 부분만 불투명(알파 = 입 모양)
         if(M && M.ready && s.mo > .5) c2.drawImage(M.im, r[0]*dpr, r[1]*dpr, r[2]*dpr, r[3]*dpr);
       }
@@ -304,12 +307,12 @@ void main(){
       gl.vertexAttribPointer(locW, 1, gl.FLOAT, false, 0, 0);
       gl.uniform4f(U_.uFol, P ? (P.yaw||0) : s.hx, Hw ? 1 : 0, P ? (P.swing||0) : (reduce ? (s.hx - s.yaw) / 3 : s.hx - s.yaw), P ? (P.pit||0) : s.hpt);
       gl.uniform3f(U_.uLife, reduce ? 0 : breath, s.nod, time);
-      gl.uniform1f(U_.uMix, s.mix); gl.uniform1f(U_.uAlpha, Math.min(1, s.a)); gl.uniform1f(U_.uDim, s.dim);
+      gl.uniform1f(U_.uMix, s.mix * s.mix * (3 - 2 * s.mix)); gl.uniform1f(U_.uAlpha, ea(s)); gl.uniform1f(U_.uDim, s.dim);
       const hp = s.Hp && s.Hp.ready && s.hap > 0 && m.eye;
       if(hp){ gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, s.Hp.t); if(!bk) gl.uniform4f(U_.uEye, m.eye[0], m.eye[1], m.eye[2], m.eye[3]); }
       gl.uniform1f(U_.uHappy, hp ? s.hap : 0);
       const L = s.L, lay = L && L.back.ready && L.face.ready && L.hair.ready;
-      if(!lay){ gl.uniform4f(U_.uDepth, .06, .26, 0, 1); gl.uniform1f(U_.uMode, 0); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0); continue; }
+      if(!lay){ gl.uniform4f(U_.uDepth, .06, .22, 0, 1); gl.uniform1f(U_.uMode, 0); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0); continue; }
       // 파츠 셋: 뒤 몸(턱 높이는 얼굴과 같이, 머리 윗부분은 절반만) → 얼굴(윤곽은 덜, 이목구비는 더) → 앞머리(통째로 가장 많이, 앞머리 흔들림도 실음)
       gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, L.back.t); gl.uniform1f(U_.uMode, 2); gl.uniform4f(U_.uDepth, .06, 0, 0, .45); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
       gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, L.face.t); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, L.hair.t);
@@ -320,5 +323,6 @@ void main(){
   const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf,
     yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], hx:+s.hx.toFixed(3), hw:!!(s.H && s.H.w), en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
-  return {say, clear, hide, stop, kick, info, pre, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
+  const filmStep = dt => { if(!film){ film = true; stop(); simT = performance.now() / 1000; } last = simT * 1000; simT += dt; tick(simT * 1000); };
+  return {say, clear, hide, stop, kick, info, pre, filmStep, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
 })();
