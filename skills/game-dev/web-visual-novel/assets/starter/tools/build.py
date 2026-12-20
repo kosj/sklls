@@ -505,6 +505,13 @@ def main():
                 need('images/ch/%s_%s_blink.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_blink')
         if sp.get('mex') and not (G.get('stage_meta', {}).get(sp['set'], {}) or {}).get('mouth'):
             sys.exit('설정 오류\n  %s 의 mex(입 벌린 그림)가 있는데 stage_meta.%s.mouth(입 상자)가 없습니다' % (w, sp['set']))
+        for ex in sp.get('hex', []):
+            if ex not in sp['ex']:
+                sys.exit('설정 오류\n  %s 의 hex 에 ex 에 없는 표정 %s' % (w, ex))
+            need('images/ch/%s_%s_happy.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_happy')
+        if sp.get('layers'):
+            for part in ('back', 'face', 'hair'):
+                need('images/ch/%s_%s.webp' % (sp['set'], part), 'sprite', set=sp['set'], expr=part)
         for ex in sp.get('mex', []):
             if ex not in sp['ex']:
                 sys.exit('설정 오류\n  %s 의 mex 에 ex 에 없는 표정 %s' % (w, ex))

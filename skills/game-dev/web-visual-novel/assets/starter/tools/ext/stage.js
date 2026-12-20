@@ -5,6 +5,11 @@
               sprite.mex = [입 벌린 그림이 있는 표정] → images/ch/<set>_<표정>_o.webp, stage_meta.<set>.mouth = [x,y,w,h]
               입 벌린 그림의 알파는 입 모양 가림이다(나머지는 투명). 음성(v_*)이 나오는 동안 소리 크기만큼 윗입술(입 상자 위에서 30%)을 기준으로
               아래로 펼쳐 덮어, 반쯤 연 입부터 다 연 입까지 이어진다(립싱크).
+   sprite.hex = [웃는 눈 그림이 있는 표정] → images/ch/<set>_<표정>_happy.webp: 말하다 강세에서 가끔 0.45초 눈을 반달로 감는다(눈 상자만).
+   sprite.layers = true → 파츠 셋으로 나눠 그린다(Live2D 방식, VARCO 편집으로 만든 그림):
+              <set>_back.webp(얼굴·앞머리 자리를 뒷머리로 채운 몸), <set>_face.webp(rgb = 앞머리를 걷은 얼굴, 알파 = 얼굴 가림), <set>_hair.webp(앞머리만)
+              얼굴은 지금 표정 그림을 얼굴 가림으로 잘라 그리고 앞머리 밑은 걷은 얼굴로 채운다. 고개를 돌리면 앞머리 > 얼굴 > 뒷머리 순으로 많이 움직여
+              가려졌던 뒷머리가 드러난다.
    움직임: 말하는 기운(음성 소리 크기, 음성 없으면 글자 찍히는 동안의 가짜 곡선)에 맞춰 끄덕·갸웃하고, 0.7~2.4초마다 새 자세로
            살짝 넘쳤다 돌아오며, 몸은 고개를 늦게 따라가고, 머리카락은 세 갈래(앞·옆·아래)가 따로 흔들린다.
    그림: images/ch/<set>_<표정>.webp, images/ch/<set>_blink.webp (중립 표정의 눈 감은 그림, 같은 크기), images/ch/<set>_<표정>_blink.webp (bex 표정)
@@ -24,11 +29,11 @@ const Stage = (() => {
   const mk = side => ({side, who:"", set:"", cur:"", a:0, ta:0, dim:1, tdim:1, A:null, B:null, K:null, mix:1, meta:DEF,
     yaw:0, vyaw:0, tyaw:0, pit:0, vpit:0, tpit:0, rol:0, vrol:0, trol:0, lean:0, vlean:0, nod:0, vnod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
     hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
-    look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0});
+    look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0, Hp:null, hap:0, hapA:0, L:null});
   const slots = {left: mk("left"), right: mk("right")};
   /* 고개 돌림은 머리를 공으로 보고 휜다: 얼굴 가운데(이목구비)는 많이, 윤곽은 덜, 머리 밖(옆·뒷머리)은 더 덜 움직여 입체로 보인다.
      uMove = (좌우 yaw, 상하 pitch, 갸웃 roll, 몸 기울기 lean), uHair = (앞머리, 옆머리, 아래 머리·옷자락) 흔들림, uLife = (숨, 끄덕임, 시각) */
-  const VS = `attribute vec2 aUV; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uHair; uniform vec3 uLife; uniform float uAsp; varying vec2 vUV;
+  const VS = `attribute vec2 aUV; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uHair; uniform vec3 uLife; uniform float uAsp; uniform vec3 uDepth; varying vec2 vUV;
 void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r = uHead.z;
   float hw = 1.0 - smoothstep(neck - 0.015, neck + 0.05, p.y);
   float up = clamp((waist - p.y) / (waist - neck), 0.0, 1.0);
@@ -41,8 +46,8 @@ void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r =
   vec2 q = (p - vec2(uHead.x, neck)) * vec2(uAsp, 1.0);
   q = vec2(q.x * cos(ang) - q.y * sin(ang), q.x * sin(ang) + q.y * cos(ang));
   p = mix(p, q / vec2(uAsp, 1.0) + vec2(uHead.x, neck), hw);
-  p.x += uMove.x * (0.08 + 0.24 * z) * r / uAsp * hw;
-  p.y += (uMove.y * (0.04 + 0.13 * z) + uLife.y * (0.03 + 0.05 * z)) * r * hw;
+  p.x += uMove.x * (uDepth.x + uDepth.y * z) * r / uAsp * hw + uHair.x * uDepth.z * r / uAsp * hw;
+  p.y += (uMove.y * (uDepth.x * .5 + uDepth.y * .55 * z) + uLife.y * (0.03 + 0.05 * z)) * r * hw;
   float rad = length(d), outer = smoothstep(0.75, 1.6, rad) * hw;
   float side = smoothstep(0.9, 1.8, abs(d.x)) * (1.0 - hw) * smoothstep(waist, neck, aUV.y);
   float low = smoothstep(waist, 1.0, aUV.y);
@@ -51,11 +56,16 @@ void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r =
   p.x += uHair.z * 0.08 * r / uAsp * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
   p.x += sin(uLife.z * 1.1 + aUV.y * 7.0) * 0.0035 * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
   gl_Position = vec4(uRect.x + p.x * uRect.z, uRect.y - p.y * uRect.w, 0.0, 1.0); }`;
-  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM; uniform float uMix, uAlpha, uDim, uBlink, uTalk; uniform vec4 uEye, uMouth;
-void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
+  const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM, uH, uF, uP; uniform float uMix, uAlpha, uDim, uBlink, uTalk, uHappy, uMode; uniform vec4 uEye, uMouth;
+void main(){
+  if(uMode > 1.5){ vec4 t = texture2D(uP, vUV); t.rgb *= uDim; gl_FragColor = t * uAlpha; return; }   // 파츠(뒤 몸·앞머리) 그대로
+  vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
   if(uBlink > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uK, vUV), m * uBlink); }
+  if(uHappy > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uH, vUV), m * uHappy); }
   if(uTalk > 0.0){ float top = uMouth.y + uMouth.w * 0.3; vec2 mu = vec2(vUV.x, top + (vUV.y - top) / (0.6 + 0.4 * uTalk));   // 60% 아래로 접으면 위아래 입술이 겹쳐 보여 60~100%만 쓴다
     vec4 o = texture2D(uM, mu); float w = min(1.0, uTalk * 5.0); c = c * (1.0 - o.a * w) + o * w; }
+  if(uMode > 0.5){ vec4 f = texture2D(uF, vUV); float hb = texture2D(uP, vUV).a;   // 얼굴 층: 얼굴 가림으로 자르고 앞머리 밑은 걷은 얼굴로
+    vec3 under = f.rgb / max(f.a, 0.001), col = c.rgb / max(c.a, 0.001); c = vec4(mix(col, under, hb) * f.a, f.a); }
   c.rgb *= uDim; gl_FragColor = c * uAlpha; }`;
   function init(){
     if(gl || c2 || !cv) return;
@@ -67,7 +77,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     }catch(e){ console.warn("stage: 셰이더를 만들지 못해 스탠딩을 끕니다", e); gl = null; lost = true; return; }
     gl.useProgram(prog);
-    ["uRect","uHead","uBody","uMove","uHair","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
+    ["uRect","uHead","uBody","uMove","uHair","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth","uDepth","uH","uF","uP","uHappy","uMode"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
     const GX = 28, GY = 38, v = [], ix = [];
     for(let y=0; y<=GY; y++) for(let x=0; x<=GX; x++) v.push(x/GX, y/GY);
     for(let y=0; y<GY; y++) for(let x=0; x<GX; x++){ const a = y*(GX+1)+x, b = a+1, c = a+GX+1, d = c+1; ix.push(a,c,b, b,c,d); }
@@ -76,7 +86,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const loc = gl.getAttribLocation(prog, "aUV"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2); gl.uniform1i(U_.uM, 3);
+    gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2); gl.uniform1i(U_.uM, 3); gl.uniform1i(U_.uH, 4); gl.uniform1i(U_.uF, 5); gl.uniform1i(U_.uP, 6);
   }
   if(cv){
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); lost = true; });
@@ -105,7 +115,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     im.onerror = () => { o.bad = true; };
     im.src = src;
     if(tex.size > 16){   // 오래 안 쓴 그림부터 버린다
-      const live = new Set(); for(const k in slots){ const s = slots[k]; [s.A, s.B, s.K, s.M].forEach(x => x && live.add(x)); }
+      const live = new Set(); for(const k in slots){ const s = slots[k]; [s.A, s.B, s.K, s.M, s.Hp].concat(s.L ? [s.L.back, s.L.face, s.L.hair] : []).forEach(x => x && live.add(x)); }
       [...tex.values()].filter(x => !live.has(x)).sort((a,b) => a.used - b.used).slice(0, tex.size - 12).forEach(x => { if(gl && x.t) gl.deleteTexture(x.t); tex.delete(x.src); });
     }
     return o;
@@ -121,9 +131,11 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     if(s.who!==who){
       s.who = who; s.set = sp.set; s.a = 0; s.A = s.B = T(src); s.mix = 1; s.meta = Object.assign({}, DEF, META[sp.set]||{});
       s.blink = !!(sp.blink && s.meta.eye); s.noblink = sp.noblink || [];
+      s.L = sp.layers ? {back: T(file(sp.set, "back")), face: T(file(sp.set, "face")), hair: T(file(sp.set, "hair"))} : null;
     } else if(s.cur!==src){ s.A = s.B; s.B = T(src); s.mix = 0; }
     if(s.blink) s.K = s.noblink.includes(e) ? null : T(file(sp.set, (sp.bex||[]).includes(e) ? e + "_blink" : "blink"));   // 지금 표정의 눈 감은 그림
     s.M = (sp.mex||[]).includes(e) && s.meta.mouth ? T(file(sp.set, e + "_o")) : null;   // 이 표정의 입 벌린 그림
+    s.Hp = (sp.hex||[]).includes(e) && s.meta.eye ? T(file(sp.set, e + "_happy")) : null;   // 이 표정의 웃는 눈 그림
     s.cur = src; s.ex = e; s.ta = 1; s.tdim = 1; s.nod = 1; s.trol = (Math.random()-.5)*.03; speaker = s; talker = s; kick();
   }
   function clear(){ for(const k in slots){ slots[k].ta = 0; slots[k].gone = true; } speaker = null; kick(); }
@@ -161,7 +173,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     // 음절 강세: 기운이 낮았다가 올라가면 끄덕(0.25초에 한 번까지), 가끔 갸웃
     s.beatT -= dt;
     if(s.en < .25) s.low = true;
-    if(s.low && s.en > .5 && s.beatT <= 0){ s.low = false; s.beatT = .25; s.vnod += 2.4 * amp * (.6 + s.en * .6); s.vyaw += (Math.random() - .5) * 1.6 * amp; if(Math.random() < .3) s.trol = (Math.random() - .5) * .1 * amp; }
+    if(s.low && s.en > .5 && s.beatT <= 0){ s.low = false; s.beatT = .25; s.vnod += 2.4 * amp * (.6 + s.en * .6); s.vyaw += (Math.random() - .5) * 1.6 * amp; if(Math.random() < .3) s.trol = (Math.random() - .5) * .1 * amp; if(s.Hp && s.hapA <= 0 && Math.random() < .3) s.hapA = .45; }
     // 말이 끝나면(기운이 0이 된 지 0.5초) 고개를 바로 세운다
     if(!busy && Math.abs(s.tpit) > .15 * amp) s.tpit *= Math.exp(-dt * 2);
     const px = s.yaw + s.lean;
@@ -172,6 +184,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
     const hv = ((s.yaw + s.lean) - px) / Math.max(dt, .001), acc = (hv - s.pv) / Math.max(dt, .001); s.pv = hv;
     const f = Math.max(-40, Math.min(40, -acc * .9 - s.vrol * 3));
     pend(s, "hf", "vhf", 9, .25, f, dt); pend(s, "hs", "vhs", 6, .18, f * .8, dt); pend(s, "hb", "vhb", 3.5, .15, f * .5, dt);
+    if(s.hapA > 0){ s.hapA -= dt; const u = .45 - s.hapA; s.hap = u < .06 ? u/.06 : u < .36 ? 1 : Math.max(0, 1 - (u - .36)/.09); } else s.hap = 0;
     s.ph += dt; s.nz += dt * (busy ? 1.4 : .8);
   }
   const cost = {t: 0, n: 0};   // 검사용: 한 프레임 계산·그리기 명령에 든 JS 시간
@@ -186,7 +199,7 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       const s = slots[k]; if(!s.who) continue;
       const vis = hidden ? 0 : (portrait && speaker && s!==speaker ? 0 : s.ta);
       s.a += (vis - s.a) * Math.min(1, dt*7);
-      if(s.gone && s.a < .01){ s.who = ""; s.gone = false; s.A = s.B = s.K = null; continue; }
+      if(s.gone && s.a < .01){ s.who = ""; s.gone = false; s.A = s.B = s.K = s.L = null; continue; }
       s.dim += (s.tdim - s.dim) * Math.min(1, dt*5);
       s.mix = Math.min(1, s.mix + dt*5.5);
       move(s, dt, now/1000, still ? 1/3 : (s===speaker ? 1 : .7));
@@ -247,11 +260,20 @@ void main(){ vec4 c = mix(texture2D(uA, vUV), texture2D(uB, vUV), uMix);
       gl.uniform3f(U_.uHair, s.hf, s.hs, s.hb);
       gl.uniform3f(U_.uLife, reduce ? 0 : breath, s.nod, time);
       gl.uniform1f(U_.uMix, s.mix); gl.uniform1f(U_.uAlpha, Math.min(1, s.a)); gl.uniform1f(U_.uDim, s.dim);
-      gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+      const hp = s.Hp && s.Hp.ready && s.hap > 0 && m.eye;
+      if(hp){ gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, s.Hp.t); if(!bk) gl.uniform4f(U_.uEye, m.eye[0], m.eye[1], m.eye[2], m.eye[3]); }
+      gl.uniform1f(U_.uHappy, hp ? s.hap : 0);
+      const L = s.L, lay = L && L.back.ready && L.face.ready && L.hair.ready;
+      if(!lay){ gl.uniform3f(U_.uDepth, .08, .24, 0); gl.uniform1f(U_.uMode, 0); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0); continue; }
+      // 파츠 셋: 뒤 몸(머리는 거의 안 따라감) → 얼굴 → 앞머리(가장 많이, 앞머리 흔들림도 실음)
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, L.back.t); gl.uniform1f(U_.uMode, 2); gl.uniform3f(U_.uDepth, .05, .04, 0); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+      gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, L.face.t); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, L.hair.t);
+      gl.uniform1f(U_.uMode, 1); gl.uniform3f(U_.uDepth, .08, .26, 0); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+      gl.uniform1f(U_.uMode, 2); gl.uniform3f(U_.uDepth, .10, .34, .10); gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
     }
   }
   const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf,
-    yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], en:+s.en.toFixed(2), bl:+s.bl.toFixed(2)}));
+    yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
   return {say, clear, hide, stop, kick, info, pre, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
 })();
