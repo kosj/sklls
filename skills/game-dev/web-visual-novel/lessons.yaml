@@ -443,11 +443,11 @@ lessons:
   - id: mouth-squash-double-lip
     problem: "입 벌린 그림을 소리 크기만큼 접어 반쯤 연 입을 만들었더니 작게 열 때 입술이 두 겹으로 보임"
     cause: "60% 밑으로 접으면 접힌 그림의 아랫입술이 원래 그림의 아랫입술 위에 따로 놓임"
-    fix: "시작 키트 셰이더가 60~100%만 펼치고 그 아래는 섞는 양(×5)으로만 줄인다. 입 벌린 그림의 알파를 입 모양 가림으로 만들어(scripts/mouth_open.py) 접어도 볼·턱이 끌려오지 않게 했다. 단계별(0·0.25·0.4·0.6·1) 화면을 나란히 놓고 확인"
+    fix: "시작 키트 셰이더가 60~100%만 펼치고, 겹침은 말하기 값 0.04~0.12에서 거의 켜고 끄기만 한다(2회째: 섞는 양 ×5로 반투명하게 겹치면 반쯤 열 때마다 입이 두 겹으로 비쳤다). 입 벌린 그림의 알파를 입 모양 가림으로 만들어(scripts/mouth_open.py) 접어도 볼·턱이 끌려오지 않게 했다. 단계별(0·0.25·0.4·0.6·1) 화면을 나란히 놓고 확인"
     scope: general
     level: structure
     where: assets/starter/tools/ext/stage.js
-    count: 1
+    count: 2
 
   - id: shader-uniform-name-clash
     problem: "파츠 셋을 넣었더니 모든 스탠딩이 사라짐(오류 창 없음, 콘솔 경고만)"
@@ -474,4 +474,22 @@ lessons:
     scope: general
     level: structure
     where: assets/starter/tools/ext/stage.js
+    count: 1
+
+  - id: layered-face-seam
+    problem: "설하를 파츠 셋(뒤 몸·얼굴·앞머리)으로 나눴더니 고개를 돌릴 때 볼 옆에 뒤 몸 판의 메운 자리(곧은 경계, 검은 띠)가 보였다"
+    cause: "얼굴 층이 움직이면 그 밑의 뒤 몸 판이 드러나는데, VARCO로 메운 뒷머리와 늘인 목 기둥이 곧은 경계를 가져 그대로 보였다"
+    fix: "얼굴을 층으로 떼지 않고 한 장을 휘되 머리카락 지도(sprite.hw)로 머리카락만 따로 움직이게 바꿨다. 파츠 셋은 메운 자리를 끝까지 손볼 수 있을 때만 쓴다"
+    scope: general
+    level: guide
+    where: references/living-stage.md
+    count: 1
+
+  - id: realtime-capture-misjudge
+    problem: "헤드리스 브라우저에서 실시간으로 찍은 영상으로는 스탠딩 움직임의 끊김·흔들림을 판단할 수 없었다"
+    cause: "소프트웨어 그리기라 프레임이 빠지고 화면 캡처 시간만큼 시계가 흘러 실제 속도와 달랐다"
+    fix: "브라우저 시계를 설치하고 1/30초씩 돌려 찍는 scripts/stage_film.py를 만들어 프레임마다 본다"
+    scope: general
+    level: structure
+    where: scripts/stage_film.py
     count: 1

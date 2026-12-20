@@ -57,7 +57,7 @@ for who, seq in by.items():
     rep[who] = {'jerk': round(jerk, 1) if jerk else None, 'vmax': round(vmax, 3) if vmax else None, 'n': len(seq), 'range_all': round(max(xs) - min(xs), 3),
                 'range_talk': round(max(talk) - min(talk), 3) if talk else None, 'range_idle': round(max(idle) - min(idle), 3) if idle else None,
                 'turn_gap_median': st.median(gaps) if gaps else None, 'turn_gaps': gaps[:12],
-                'blink_gaps': [round(b - a, 2) for a, b in zip(bl, bl[1:])], 'nod_max': round(max(abs(i['nod']) for _, _, i in seq), 3),
+                'blink_gaps': [round(b - a, 2) for a, b in zip(bl, bl[1:])], 'nod_max': round(max(abs(i['nod']) for _, _, i in seq), 3), 'swing_max': round(max(abs(i.get('hx', i['yaw']) - i['yaw']) for _, _, i in seq), 3),
                 'hair_max': [round(max(abs(i['hair'][k]) for _, _, i in seq), 3) for k in range(3)], 'mouth_max': max(i['mo'] for _, _, i in seq),
                 'talk_frames': len(talk)}
 rep['lines'] = sorted(set(si for _, si, _ in rows))

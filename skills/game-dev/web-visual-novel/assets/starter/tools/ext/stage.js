@@ -10,8 +10,10 @@
               <set>_back.webp(얼굴·앞머리 자리를 뒷머리로 채운 몸), <set>_face.webp(rgb = 앞머리를 걷은 얼굴, 알파 = 얼굴 가림), <set>_hair.webp(앞머리만)
               얼굴은 지금 표정 그림을 얼굴 가림으로 잘라 그리고 앞머리 밑은 걷은 얼굴로 채운다. 고개를 돌리면 앞머리 > 얼굴 > 뒷머리 순으로 많이 움직여
               가려졌던 뒷머리가 드러난다.
-   움직임: 말하는 기운(음성 소리 크기, 음성 없으면 글자 찍히는 동안의 가짜 곡선)에 맞춰 끄덕·갸웃하고, 0.7~2.4초마다 새 자세로
-           살짝 넘쳤다 돌아오며, 몸은 고개를 늦게 따라가고, 머리카락은 세 갈래(앞·옆·아래)가 따로 흔들린다.
+   sprite.hw = true → images/ch/<set>_hw.webp(머리카락 지도, 흰색 = 머리카락, 작게 192×256): 앞머리는 이마보다 조금 더 돌고, 목 아래로 늘어진 머리는
+              고개를 늦게 따라가며 끝으로 갈수록 크게 흔들린다. 지도는 VARCO로 머리카락만 자홍으로 칠한 편집본에서 tools/make_hairmap.py로 만든다.
+   움직임: 말하는 기운(음성 소리 크기, 음성 없으면 글자 찍히는 동안의 가짜 곡선)에 맞춰 끄덕·갸웃하고, 1~3.6초마다 새 자세로
+           부드럽게 옮겨 잠시 머물고, 몸은 고개를 늦게 따라가고, 머리카락은 세 갈래(앞·옆·아래)가 따로 흔들린다.
    그림: images/ch/<set>_<표정>.webp, images/ch/<set>_blink.webp (중립 표정의 눈 감은 그림, 같은 크기), images/ch/<set>_<표정>_blink.webp (bex 표정)
    눈 감은 그림은 그 표정 그림에서 '눈만' 바꾼 것이어야 한다. 다른 표정의 눈 감은 그림을 쓰면 깜박일 때 눈썹이 그 표정으로 튄다. */
 const Stage = (() => {
@@ -24,16 +26,17 @@ const Stage = (() => {
     return sp.ex.includes(e) ? e : "n";
   };
   const file = (set, e) => "images/ch/" + set + "_" + e + ".webp";
+  let locW = -1, zeroW = null, UVS = null; const HW = new Map();   // 머리카락 무게: 인물(set)마다 격자 꼭짓점 값
   let gl = null, c2 = null, prog = null, U_ = {}, nIdx = 0, raf = 0, last = 0, hidden = false, speaker = null, talker = null, lost = false;
   const tex = new Map();
   const mk = side => ({side, who:"", set:"", cur:"", a:0, ta:0, dim:1, tdim:1, A:null, B:null, K:null, mix:1, meta:DEF,
     yaw:0, vyaw:0, tyaw:0, gyaw:0, pit:0, vpit:0, tpit:0, gpit:0, rol:0, vrol:0, trol:0, grol:0, lean:0, vlean:0, nod:0, vnod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
-    hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
+    hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, hx:0, vhx:0, hpt:0, vhpt:0, H:null, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
     look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0, Hp:null, hap:0, hapA:0, L:null});
   const slots = {left: mk("left"), right: mk("right")};
   /* 고개 돌림은 머리를 공으로 보고 휜다: 얼굴 가운데(이목구비)는 많이, 윤곽은 덜, 머리 밖(옆·뒷머리)은 더 덜 움직여 입체로 보인다.
      uMove = (좌우 yaw, 상하 pitch, 갸웃 roll, 몸 기울기 lean), uHair = (앞머리, 옆머리, 아래 머리·옷자락) 흔들림, uLife = (숨, 끄덕임, 시각) */
-  const VS = `attribute vec2 aUV; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uHair; uniform vec3 uLife; uniform float uAsp; uniform vec4 uDepth; varying vec2 vUV;
+  const VS = `attribute vec2 aUV; attribute float aW; uniform vec4 uFol; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uHair; uniform vec3 uLife; uniform float uAsp; uniform vec4 uDepth; varying vec2 vUV;
 void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r = uHead.z;
   float hw = 1.0 - smoothstep(neck - 0.02, neck + 0.08, p.y);   // 목이 길게 휘어 턱과 목선이 끊기지 않게
   float up = clamp((waist - p.y) / (waist - neck), 0.0, 1.0);
@@ -50,12 +53,21 @@ void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r =
   float k0 = uDepth.x * mix(1.0, uDepth.w, top);
   p.x += uMove.x * (k0 + uDepth.y * z) * r / uAsp * hw + uHair.x * uDepth.z * r / uAsp * hw;
   p.y += (uMove.y * (k0 * .5 + uDepth.y * .55 * z) + uLife.y * (0.03 + 0.04 * z)) * r * hw;
-  float rad = length(d), outer = smoothstep(0.75, 1.6, rad) * hw;
-  float side = smoothstep(0.9, 1.8, abs(d.x)) * (1.0 - hw) * smoothstep(waist, neck, aUV.y);
+  float rad = length(d), hh = aW * uFol.y;   // hh = 머리카락 무게(머리카락 지도가 없으면 0 → 머리 반지름으로 짐작)
+  float outer = mix(smoothstep(0.75, 1.6, rad), hh * smoothstep(0.5, 1.3, rad), uFol.y) * hw;
+  float side = smoothstep(0.9, 1.8, abs(d.x)) * (1.0 - hw) * smoothstep(waist, neck, aUV.y) * (1.0 - uFol.y);
   float low = smoothstep(waist, 1.0, aUV.y);
   p.x += (uHair.x * (1.0 - smoothstep(1.1, 1.7, rad)) + uHair.y * smoothstep(1.1, 1.7, rad)) * 0.16 * r / uAsp * outer;
   p.x += (uHair.y * 0.3 + uHair.z * 0.3 * smoothstep(neck, waist, aUV.y)) * 0.16 * r / uAsp * side;   // 어깨선까지 흔들리지 않게 작게
-  p.x += uHair.z * 0.08 * r / uAsp * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
+  // 머리카락 지도: 앞머리는 이마보다 조금 더 돌고, 목 아래로 늘어진 머리는 고개를 늦게 따라가며(uFol.x = 늦은 고개) 끝으로 갈수록 크게 흔들린다
+  float L = smoothstep(neck, waist + 0.1, aUV.y), below = hh * (1.0 - hw);
+  p.x += (uMove.x * 0.07 * z + uHair.x * 0.05) * hh * hw * r / uAsp;
+  // uFol.z = 늦은 고개 − 고개: 고개를 돌리면 머리카락이 반대로 남았다가 따라와 넘친다(끝으로 갈수록 크게). 쉴 때도 바람처럼 천천히 흔들린다
+  p.x += below * (uFol.x * uDepth.x * (1.0 - 0.35 * L) + uFol.z * 0.55 * (0.15 + 0.85 * L) + uHair.y * 0.10 * (0.3 + L) + uHair.z * 0.25 * L
+                  + sin(uLife.z * 1.1 + aUV.y * 5.0 + aUV.x * 3.0) * 0.05 * L) * r / uAsp;
+  p.x += hh * hw * smoothstep(0.5, 1.3, rad) * (uFol.z * 0.30 + sin(uLife.z * 1.3 + aUV.y * 6.0) * 0.015) * r / uAsp;   // 얼굴 옆 머리 가닥
+  p.y += below * uFol.w * uDepth.x * 0.5 * (1.0 - 0.5 * L) * r;
+  p.x += uHair.z * 0.08 * r / uAsp * low * (0.3 + abs(aUV.x - uHead.x) * 3.0) * (1.0 - hh);
   p.x += sin(uLife.z * 1.1 + aUV.y * 7.0) * 0.0035 * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
   gl_Position = vec4(uRect.x + p.x * uRect.z, uRect.y - p.y * uRect.w, 0.0, 1.0); }`;
   const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM, uH, uF, uP; uniform float uMix, uAlpha, uDim, uBlink, uTalk, uHappy, uMode; uniform vec4 uEye, uMouth;
@@ -65,7 +77,7 @@ void main(){
   if(uBlink > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uK, vUV), m * uBlink); }
   if(uHappy > 0.0){ vec2 e = (vUV - uEye.xy) / uEye.zw; float m = smoothstep(0.0, 0.2, e.x) * smoothstep(1.0, 0.8, e.x) * smoothstep(0.0, 0.25, e.y) * smoothstep(1.0, 0.75, e.y); c = mix(c, texture2D(uH, vUV), m * uHappy); }
   if(uTalk > 0.0){ float top = uMouth.y + uMouth.w * 0.3; vec2 mu = vec2(vUV.x, top + (vUV.y - top) / (0.6 + 0.4 * uTalk));   // 60% 아래로 접으면 위아래 입술이 겹쳐 보여 60~100%만 쓴다
-    vec4 o = texture2D(uM, mu); float w = min(1.0, uTalk * 5.0); c = c * (1.0 - o.a * w) + o * w; }
+    vec4 o = texture2D(uM, mu); float w = smoothstep(0.04, 0.12, uTalk); c = c * (1.0 - o.a * w) + o * w; }   // 반투명으로 겹치면 입이 두 겹으로 보여 거의 켜고 끄기만 한다
   if(uMode > 0.5){ vec4 f = texture2D(uF, vUV); float hb = texture2D(uP, vUV).a;   // 얼굴 층: 얼굴 가림으로 자르고 앞머리 밑은 걷은 얼굴로
     vec3 under = f.rgb / max(f.a, 0.001), col = c.rgb / max(c.a, 0.001); c = vec4(mix(col, under, hb) * f.a, f.a); }
   c.rgb *= uDim; gl_FragColor = c * uAlpha; }`;
@@ -79,13 +91,16 @@ void main(){
       if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     }catch(e){ console.warn("stage: 셰이더를 만들지 못해 스탠딩을 끕니다", e); gl = null; lost = true; return; }
     gl.useProgram(prog);
-    ["uRect","uHead","uBody","uMove","uHair","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth","uDepth","uH","uF","uP","uHappy","uMode"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
-    const GX = 28, GY = 38, v = [], ix = [];
+    ["uRect","uHead","uBody","uMove","uHair","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth","uDepth","uH","uF","uP","uHappy","uMode","uFol"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
+    const GX = 72, GY = 96, v = [], ix = [];   // 머리카락 가닥을 따라 휘도록 촘촘히(꼭짓점 사이 약 11px)
     for(let y=0; y<=GY; y++) for(let x=0; x<=GX; x++) v.push(x/GX, y/GY);
     for(let y=0; y<GY; y++) for(let x=0; x<GX; x++){ const a = y*(GX+1)+x, b = a+1, c = a+GX+1, d = c+1; ix.push(a,c,b, b,c,d); }
     nIdx = ix.length;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, "aUV"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    UVS = new Float32Array(v); zeroW = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, zeroW); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(UVS.length / 2), gl.STATIC_DRAW);
+    locW = gl.getAttribLocation(prog, "aW"); gl.enableVertexAttribArray(locW); gl.vertexAttribPointer(locW, 1, gl.FLOAT, false, 0, 0);
+    HW.forEach(o => o.buf = null);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1i(U_.uA, 0); gl.uniform1i(U_.uB, 1); gl.uniform1i(U_.uK, 2); gl.uniform1i(U_.uM, 3); gl.uniform1i(U_.uH, 4); gl.uniform1i(U_.uF, 5); gl.uniform1i(U_.uP, 6);
@@ -122,6 +137,20 @@ void main(){
     }
     return o;
   }
+  /* 머리카락 지도 images/ch/<set>_hw.webp(흰색 = 머리카락)를 격자 꼭짓점마다 읽어 둔다. 못 읽으면(file:// 등) 머리 반지름으로 짐작하는 옛 방식 */
+  function hairW(set){
+    let o = HW.get(set); if(o) return o;
+    o = {w:null, buf:null}; HW.set(set, o);
+    const im = new Image();
+    im.onload = () => { try{
+      const c = document.createElement("canvas"), W = c.width = im.width, H = c.height = im.height, x = c.getContext("2d"); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, W, H).data, n = UVS.length / 2, w = new Float32Array(n), g = (i, j) => d[(Math.min(H-1, j) * W + Math.min(W-1, i)) * 4] / 255;
+      for(let k=0; k<n; k++){ const u = UVS[k*2] * (W-1), v = UVS[k*2+1] * (H-1), i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+        w[k] = (g(i,j) * (1-fu) + g(i+1,j) * fu) * (1-fv) + (g(i,j+1) * (1-fu) + g(i+1,j+1) * fu) * fv; }
+      o.w = w; kick(); }catch(e){} };
+    im.src = "images/ch/" + set + "_hw.webp";
+    return o;
+  }
   function say(who, ex){
     if(!cv) return;
     const sp = SPR[who];
@@ -133,6 +162,7 @@ void main(){
     if(s.who!==who){
       s.who = who; s.set = sp.set; s.a = 0; s.A = s.B = T(src); s.mix = 1; s.meta = Object.assign({}, DEF, META[sp.set]||{});
       s.blink = !!(sp.blink && s.meta.eye); s.noblink = sp.noblink || [];
+      s.H = sp.hw && gl && UVS ? hairW(sp.set) : null;
       s.L = sp.layers ? {back: T(file(sp.set, "back")), face: T(file(sp.set, "face")), hair: T(file(sp.set, "hair"))} : null;
     } else if(s.cur!==src){ s.A = s.B; s.B = T(src); s.mix = 0; }
     if(s.blink) s.K = s.noblink.includes(e) ? null : T(file(sp.set, (sp.bex||[]).includes(e) ? e + "_blink" : "blink"));   // 지금 표정의 눈 감은 그림
@@ -164,8 +194,8 @@ void main(){
     // 새 자세: 말하는 동안 0.7~1.4초, 듣거나 쉴 때 1.2~2.4초마다. 화면 가운데(상대 쪽)를 조금 더 본다
     s.look -= dt;
     if(s.look <= 0){
-      s.look = busy ? .7 + Math.random() * .7 : 1.2 + Math.random() * 1.2;
-      const span = busy ? 1.7 : 1.15, bias = s.side==="left" ? .15 : -.15, old = s.tyaw;
+      s.look = busy ? 1.0 + Math.random() * 1.0 : 1.8 + Math.random() * 1.8;   // 고개를 옮긴 뒤 잠시 머문다(계속 흔들리면 어색하다)
+      const span = busy ? 1.5 : 1.0, bias = s.side==="left" ? .15 : -.15, old = s.tyaw;
       const flip = Math.random() < .7 ? -Math.sign(old - bias * amp || 1) : Math.sign(Math.random() - .5);   // 대개 반대쪽으로 고개를 옮긴다
       s.tyaw = (bias + flip * (.25 + Math.random() * .5) * span * .5 * 1.6) * amp;
       s.tpit = (Math.random() - .5) * (busy ? .8 : .5) * amp;
@@ -184,6 +214,7 @@ void main(){
     s.gyaw += (s.tyaw - s.gyaw) * f1; s.gpit += (s.tpit - s.gpit) * f1; s.grol += (s.trol - s.grol) * f1;
     spring(s, "yaw", "vyaw", "gyaw", 7, dt, .9); spring(s, "pit", "vpit", "gpit", 7, dt, .9); spring(s, "rol", "vrol", "grol", 6, dt, .9);
     s.yaw = Math.max(-.85, Math.min(.85, s.yaw));
+    spring(s, "hx", "vhx", "yaw", 3.6, dt, .55); spring(s, "hpt", "vhpt", "pit", 4.2, dt, .5);   // 늘어진 머리카락이 따라가는 고개(늦고 살짝 넘침)
     s.vnod += (-60 * s.nod - 10 * s.vnod) * dt; s.nod += s.vnod * dt;   // 끄덕임은 튕겼다 돌아오는 용수철
     s.tlean = s.yaw * .35; spring(s, "lean", "vlean", "tlean", 3.5, dt, .9);   // 몸은 고개를 0.2초쯤 늦게 1/3만큼 따라간다
     // 머리카락 세 갈래: 고개·몸이 움직인 가속도의 반대로 밀리고, 짧은 앞머리는 빨리, 긴 아래 머리·옷자락은 느리게 흔들리다 멈춘다
@@ -215,7 +246,10 @@ void main(){
         if(s.blA > 0){ s.blA -= dt; const t = .15 - s.blA; s.bl = t < .03 ? t/.03 : t < .10 ? 1 : Math.max(0, 1-(t-.10)/.05); } else s.bl = 0;
       }
       // 입: 음성 소리 크기만큼 연다(0~1, 반쯤 연 입도 된다). 열 때는 빠르게, 닫을 때는 조금 천천히
-      const lv = s===talker && s.M && window.voiceLevel ? window.voiceLevel() : 0, mt = Math.min(1, Math.max(0, (lv - .1) / .45));
+      // 음성이 없는 대사는 글자가 찍히는 동안 음절처럼 입을 여닫는다(초당 약 4번, 크기도 오르내림)
+      const vo = s===talker && s.M && window.voiceLevel && typeof voice!=="undefined" && voice, tt = now/1000;
+      const lv = !(s===talker && s.M) ? 0 : vo ? window.voiceLevel() : (typeof typing!=="undefined" && typing ? .55 * Math.max(0, Math.sin(tt*24) * .75 + Math.sin(tt*9.1 + 1) * .35) : 0);
+      const mt = Math.min(1, Math.max(0, (lv - .1) / .45));
       s.mo += (mt - s.mo) * Math.min(1, dt * (mt > s.mo ? 30 : 16)); if(s.mo < .02) s.mo = 0;
       if(s.a > .004 || vis > 0) alive = true;
     }
@@ -260,10 +294,15 @@ void main(){
       gl.uniform4f(U_.uRect, r[0]/W*2-1, 1 - r[1]/H*2, r[2]/W*2, r[3]/H*2);
       gl.uniform3f(U_.uHead, m.head[0], m.head[1], m.head[2]); gl.uniform2f(U_.uBody, m.neck, m.waist); gl.uniform1f(U_.uAsp, .75);
       const b = (s.ph % s.per)/s.per, breath = b < .4 ? .5 - .5*Math.cos(b/.4*Math.PI) : .5 + .5*Math.cos((b-.4)/.6*Math.PI);
-      const n1 = noise(s.nz) * .06 * (reduce ? 1/3 : 1), n2 = noise(s.nz * 1.3 + 17) * .05 * (reduce ? 1/3 : 1);
+      const n1 = noise(s.nz) * .04 * (reduce ? 1/3 : 1), n2 = noise(s.nz * 1.3 + 17) * .035 * (reduce ? 1/3 : 1);
       const P = window.__pose;   // 검사용: 자세를 고정해 끝 자세 화면을 찍는다
       if(P) gl.uniform4f(U_.uMove, P.yaw||0, P.pit||0, P.rol||0, P.lean||0); else gl.uniform4f(U_.uMove, s.yaw + n1, s.pit + n2, s.rol + n1 * .15, s.lean);
       gl.uniform3f(U_.uHair, s.hf, s.hs, s.hb);
+      const Hw = s.H && s.H.w;
+      if(Hw){ if(!s.H.buf){ s.H.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, s.H.buf); gl.bufferData(gl.ARRAY_BUFFER, s.H.w, gl.STATIC_DRAW); } else gl.bindBuffer(gl.ARRAY_BUFFER, s.H.buf); }
+      else gl.bindBuffer(gl.ARRAY_BUFFER, zeroW);
+      gl.vertexAttribPointer(locW, 1, gl.FLOAT, false, 0, 0);
+      gl.uniform4f(U_.uFol, P ? (P.yaw||0) : s.hx, Hw ? 1 : 0, P ? (P.swing||0) : (reduce ? (s.hx - s.yaw) / 3 : s.hx - s.yaw), P ? (P.pit||0) : s.hpt);
       gl.uniform3f(U_.uLife, reduce ? 0 : breath, s.nod, time);
       gl.uniform1f(U_.uMix, s.mix); gl.uniform1f(U_.uAlpha, Math.min(1, s.a)); gl.uniform1f(U_.uDim, s.dim);
       const hp = s.Hp && s.Hp.ready && s.hap > 0 && m.eye;
@@ -279,7 +318,7 @@ void main(){
     }
   }
   const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf,
-    yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
+    yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], hx:+s.hx.toFixed(3), hw:!!(s.H && s.H.w), en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
   return {say, clear, hide, stop, kick, info, pre, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
 })();
