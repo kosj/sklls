@@ -19,7 +19,8 @@ jobs.json 예:
   3. 그 덩어리를 넓혀(15px) 부드럽게 한 뒤 스탠딩에 open 을 그 부분만 덮는다(알파는 스탠딩 것).
   4. 세트의 모든 입 덩어리를 덮는 상자를 2.5배로 넓혀 mouth 로 낸다. 엔진 셰이더는 상자 가장자리 30%를 흐리게 섞으므로
      가운데 40%가 입 덩어리를 다 덮어야 한다.
-  5. _o 그림은 입 상자 밖을 비운다(투명). 엔진은 상자 안만 쓰므로 그림 한 장이 100KB → 8KB 안팎이 된다.
+  5. _o 그림의 알파는 입 모양 가림(부드러운 가장자리)이고 나머지는 투명이다. 엔진은 소리 크기만큼 윗입술(입 상자 위 30%)을 기준으로
+     60~100% 아래로 펼쳐 덮는다(60% 밑으로 접으면 위아래 입술이 겹쳐 보인다). 14장 64KB.
   편집본 바깥 영역 평균 차이(off)가 8을 넘으면 편집이 그림을 밀었다는 뜻이니 그 장은 다시 만든다.
 """
 import json, os, sys
@@ -55,15 +56,12 @@ def main():
             s = np.asarray(spr, np.float32)
             o = np.asarray(Image.fromarray(op.astype(np.uint8)).resize((sw, sh), Image.LANCZOS), np.float32)
             mm = cv2.resize(cv2.GaussianBlur(m, (0, 0), 5), (sw, sh), interpolation=cv2.INTER_AREA)[..., None]
-            rgb = s[..., :3]*(1-mm) + o*mm
-            made.append(('%s_%s_o.webp' % (st, it['ex']), np.dstack([rgb.clip(0, 255), s[..., 3]]).astype(np.uint8)))
+            al = (mm[..., 0] * s[..., 3]).clip(0, 255); rgb = o.clip(0, 255).astype(np.uint8); rgb[al < 1] = 0
+            made.append(('%s_%s_o.webp' % (st, it['ex']), np.dstack([rgb, al.astype(np.uint8)])))
         if ub[2] < 0: continue
         w, h = ub[2]-ub[0], ub[3]-ub[1]; mx, my = (ub[0]+ub[2])/2, (ub[1]+ub[3])/2
         box = [round(mx-w*1.25, 4), round(my-h*1.25, 4), round(w*2.5, 4), round(h*2.5, 4)]; out[st] = box
         for name, im in made:
-            H, W = im.shape[:2]; keep = np.zeros((H, W), bool)
-            keep[max(0, int(box[1]*H)-2):int((box[1]+box[3])*H)+3, max(0, int(box[0]*W)-2):int((box[0]+box[2])*W)+3] = True
-            im[~keep] = 0
             Image.fromarray(im, 'RGBA').save(os.path.join(ch, name), quality=90, method=6)
     print(json.dumps({'mouth': out, 'problems': bad}, ensure_ascii=False, indent=1))
     sys.exit(1 if bad else 0)

@@ -430,3 +430,21 @@ lessons:
     level: structure
     where: scripts/voice_post.py
     count: 1
+
+  - id: standing-motion-too-small
+    problem: "Live2D 진행자 영상과 견주어 스탠딩에 생동감이 없다는 지적. 말하는 동안 고개·몸이 거의 가만히 있음"
+    cause: "고개 좌우 범위가 얼굴 너비의 12%(영상 60%), 새 자세 간격 2.5~6초(영상 0.5~1.5초), 대사 시작에 끄덕 한 번뿐이라 말과 몸이 따로 놂. 고개 돌림이 머리를 통째로 밀어 평면으로 보임"
+    fix: "시작 키트 stage.js move(): 말하는 기운(음성 크기·글자 찍히는 동안 가짜 곡선)의 강세마다 끄덕·갸웃, 자세 간격 0.7~2.4초·살짝 넘치는 용수철, 공처럼 휘는 고개 돌림, 몸 따라 기울기, 머리카락 세 진자. scripts/stage_probe.py로 영상과 같은 지표(범위·자세 바뀜 간격·깜박임)를 재서 목표(영상의 절반) 안인지 확인"
+    scope: general
+    level: structure
+    where: assets/starter/tools/ext/stage.js
+    count: 1
+
+  - id: mouth-squash-double-lip
+    problem: "입 벌린 그림을 소리 크기만큼 접어 반쯤 연 입을 만들었더니 작게 열 때 입술이 두 겹으로 보임"
+    cause: "60% 밑으로 접으면 접힌 그림의 아랫입술이 원래 그림의 아랫입술 위에 따로 놓임"
+    fix: "시작 키트 셰이더가 60~100%만 펼치고 그 아래는 섞는 양(×5)으로만 줄인다. 입 벌린 그림의 알파를 입 모양 가림으로 만들어(scripts/mouth_open.py) 접어도 볼·턱이 끌려오지 않게 했다. 단계별(0·0.25·0.4·0.6·1) 화면을 나란히 놓고 확인"
+    scope: general
+    level: structure
+    where: assets/starter/tools/ext/stage.js
+    count: 1

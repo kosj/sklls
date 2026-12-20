@@ -30,7 +30,7 @@ metadata:
 ## 준비물
 
 - **시작 키트 `assets/starter/`**: 엔진(`tools/engine.html`), 빌드(`tools/build.py`), 자리표시 그림·소리(`tools/placeholders.py`), 설정 `game.json`, 예제 대본(2장, 엔딩 2개, 한·영·일 번역). 작품마다 바뀌는 것은 모두 `game.json`·`script/`·`i18n/strings.json`에 있다. 사용법은 `assets/starter/README.md`.
-- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/layout_check.py`(휴대폰 세로·가로 화면 배치 검사), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도), `scripts/perf.py`(휴대폰 흉내 성능 측정: 용량·첫 화면·프레임·메모리, `references/engine.md`, 병목 찾기는 `scripts/perf_trace.py`)
+- 이 스킬의 `scripts/playtest.py`(자동 플레이), `scripts/layout_check.py`(휴대폰 세로·가로 화면 배치 검사), `scripts/scene_sheet.py`(장면 순서 대조표), `scripts/store_shots.py`(출시 스크린샷), `scripts/depth_map.py`(2.5D 배경 깊이 지도), `scripts/perf.py`(휴대폰 흉내 성능 측정: 용량·첫 화면·프레임·메모리, `references/engine.md`, 병목 찾기는 `scripts/perf_trace.py`), `scripts/stage_probe.py`(스탠딩 움직임 측정: 고개 범위·자세 바뀜 간격·깜박임, `references/living-stage.md`)
 - 캐릭터 스탠딩을 투명하게: `art-animation/anime-sprite-matting`
 - 그림: 원본 + 레퍼런스를 받는 이미지 편집 도구(VARCO 등). 절차는 `art-animation/ai-character-consistency`
 - 소리: ElevenLabs 등. `references/sound.md`
@@ -47,6 +47,7 @@ pip install pillow numpy opencv-python-headless playwright pillow-avif-plugin &&
 - 그림을 고치면 항상 수정 전후 비교 이미지를 보여 준다.
 - 공개(Publish), 결제, 커밋·푸시는 사용자가 요청했을 때만 한다. 같은 흐름으로 요청받은 수정은 빌드·배포까지 이어서 한다.
 - 순서: 결정 → 대본 1장으로 엔진 검증 → 그림 → 번역 → 테스트 → 출시. 그림은 늦게 고칠수록 비싸다.
+- 이 저장소 사용자의 규칙(2026-12-20): 그림은 VARCO로만 만든다(파츠 분리·가려진 부분 채우기도 VARCO 편집). 외부 생성·분리 서비스 대신 필요한 도구는 직접 만들어 쓴다.
 
 ## 작업 순서
 
