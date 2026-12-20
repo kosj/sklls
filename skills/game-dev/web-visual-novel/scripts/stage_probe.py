@@ -1,4 +1,4 @@
-"""스탠딩 움직임 측정(시작 키트 엔진용, 사용: python3 stage_probe.py <게임 폴더> <시작 줄> <초>): 실제 진행(음성 줄 포함)에서 프레임마다 Stage.info()를 기록해
+"""스탠딩 움직임 측정: 실제 진행(음성 줄 포함)에서 프레임마다 Stage.info()를 기록해
 눈 위치 이동(얼굴 너비 단위), 방향 바뀜 간격, 깜박임 간격, 말할 때/쉴 때 크기를 영상 측정값과 같은 지표로 낸다."""
 import time, subprocess, sys, json, statistics as st
 from playwright.sync_api import sync_playwright
@@ -22,7 +22,7 @@ try:
 finally:
   srv.terminate()
 # 눈 위치(얼굴 너비 단위): 셰이더와 같은 식, 눈 근처 z≈0.95
-def eye(i): return ((i.get('yaw',0))*(0.08+0.24*0.95) + i.get('lean',0)*0.10) / 1.6
+def eye(i): return ((i.get('yaw',0))*(0.06+0.26*0.9) + i.get('lean',0)*0.10) / 1.6
 by = {}
 for t, si, info in rows:
     for i in info:
@@ -49,7 +49,12 @@ for who, seq in by.items():
     for t, _, i in seq:
         if i['bl'] > .5 and prev <= .5: bl.append(t)
         prev = i['bl']
-    rep[who] = {'n': len(seq), 'range_all': round(max(xs) - min(xs), 3),
+    # 매끄러움: 눈 위치를 1/60초 간격으로 다시 뽑아 3차 차분(저크)의 제곱평균과 최대 속도. 작을수록 툭툭 끊기지 않는다
+    import numpy as _np
+    tt = _np.arange(ts[0], ts[-1], 1/60); xx = _np.interp(tt, ts, xs)
+    jerk = float(_np.sqrt(_np.mean(_np.diff(xx, 3)**2)) * 60**3) if len(xx) > 4 else None
+    vmax = float(_np.max(_np.abs(_np.diff(xx))) * 60) if len(xx) > 2 else None
+    rep[who] = {'jerk': round(jerk, 1) if jerk else None, 'vmax': round(vmax, 3) if vmax else None, 'n': len(seq), 'range_all': round(max(xs) - min(xs), 3),
                 'range_talk': round(max(talk) - min(talk), 3) if talk else None, 'range_idle': round(max(idle) - min(idle), 3) if idle else None,
                 'turn_gap_median': st.median(gaps) if gaps else None, 'turn_gaps': gaps[:12],
                 'blink_gaps': [round(b - a, 2) for a, b in zip(bl, bl[1:])], 'nod_max': round(max(abs(i['nod']) for _, _, i in seq), 3),
