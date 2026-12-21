@@ -493,3 +493,12 @@ lessons:
     level: structure
     where: scripts/stage_film.py
     count: 2
+
+  - id: hair-heat-haze
+    problem: "스탠딩 머리카락 흔들림이 아지랑이처럼 일렁여 부자연스러웠다"
+    cause: "쉴 때 흔들림에 자리마다 위상이 다른 사인 물결(sin(t*1.1 + y*5 + x*3))을 더해 가닥이 통째로 움직이지 않고 제자리에서 물결쳤다(옷자락에도 같은 물결)"
+    fix: "물결을 빼고 늘어진 머리를 세 마디 사슬 물리로 바꿔 가닥 전체가 한 덩어리로 늦게 따라와 넘치고 호를 그리게 했다. 쉴 때 흔들림은 위상이 같은 느린 힘 하나"
+    scope: general
+    level: structure
+    where: assets/starter/tools/ext/stage.js
+    count: 1

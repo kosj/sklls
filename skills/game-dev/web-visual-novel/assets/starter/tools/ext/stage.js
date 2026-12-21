@@ -31,12 +31,12 @@ const Stage = (() => {
   const tex = new Map();
   const mk = side => ({side, who:"", set:"", cur:"", a:0, ta:0, dim:1, tdim:1, A:null, B:null, K:null, mix:1, meta:DEF,
     yaw:0, tyaw:0, pit:0, tpit:0, rol:0, vrol:0, trol:0, grol:0, lean:0, vlean:0, nod:0, ph:Math.random()*4, per:3.7+Math.random()*.9,
-    hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, hx:0, vhx:0, hpt:0, vhpt:0, H:null, y0:0, p0:0, mT:1, mD:1, n1:0, nA:0, nP:0, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
+    hf:0, vhf:0, hs:0, vhs:0, hb:0, vhb:0, hx:0, vhx:0, hpt:0, vhpt:0, H:null, c1:0, v1:0, c2:0, v2:0, rootP:0, y0:0, p0:0, mT:1, mD:1, n1:0, nA:0, nP:0, px:0, pv:0, nz:Math.random()*50, en:0, beatT:0, low:true, talkT:0,
     look:1+Math.random()*2, bl:0, blT:2+Math.random()*3, blink:false, M:null, mo:0, Hp:null, hap:0, hapA:0, L:null});
   const slots = {left: mk("left"), right: mk("right")};
   /* 고개 돌림은 머리를 공으로 보고 휜다: 얼굴 가운데(이목구비)는 많이, 윤곽은 덜, 머리 밖(옆·뒷머리)은 더 덜 움직여 입체로 보인다.
      uMove = (좌우 yaw, 상하 pitch, 갸웃 roll, 몸 기울기 lean), uHair = (앞머리, 옆머리, 아래 머리·옷자락) 흔들림, uLife = (숨, 끄덕임, 시각) */
-  const VS = `attribute vec2 aUV; attribute float aW; uniform vec4 uFol; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uHair; uniform vec3 uLife; uniform float uAsp; uniform vec4 uDepth; varying vec2 vUV;
+  const VS = `attribute vec2 aUV; attribute float aW; uniform vec4 uFol; uniform vec2 uChain; uniform vec4 uRect; uniform vec3 uHead; uniform vec2 uBody; uniform vec4 uMove; uniform vec3 uHair; uniform vec3 uLife; uniform float uAsp; uniform vec4 uDepth; varying vec2 vUV;
 void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r = uHead.z;
   float hw = 1.0 - smoothstep(neck - 0.02, neck + 0.08, p.y);   // 목이 길게 휘어 턱과 목선이 끊기지 않게
   float up = clamp((waist - p.y) / (waist - neck), 0.0, 1.0);
@@ -62,13 +62,14 @@ void main(){ vec2 p = aUV; vUV = aUV; float neck = uBody.x, waist = uBody.y, r =
   // 머리카락 지도: 앞머리는 이마보다 조금 더 돌고, 목 아래로 늘어진 머리는 고개를 늦게 따라가며(uFol.x = 늦은 고개) 끝으로 갈수록 크게 흔들린다
   float L = smoothstep(neck, waist + 0.1, aUV.y), below = hh * (1.0 - hw);
   p.x += (uMove.x * 0.07 * z + uHair.x * 0.05) * hh * hw * r / uAsp;
-  // uFol.z = 늦은 고개 − 고개: 고개를 돌리면 머리카락이 반대로 남았다가 따라와 넘친다(끝으로 갈수록 크게). 쉴 때도 바람처럼 천천히 흔들린다
-  p.x += below * (uFol.x * uDepth.x * (1.0 - 0.35 * L) + uFol.z * 0.55 * (0.15 + 0.85 * L) + uHair.y * 0.10 * (0.3 + L) + uHair.z * 0.25 * L
-                  + sin(uLife.z * 1.1 + aUV.y * 5.0 + aUV.x * 3.0) * 0.05 * L) * r / uAsp;
-  p.x += hh * hw * smoothstep(0.5, 1.3, rad) * (uFol.z * 0.30 + sin(uLife.z * 1.3 + aUV.y * 6.0) * 0.015) * r / uAsp;   // 얼굴 옆 머리 가닥
+  // 늘어진 머리카락은 세 마디 사슬(뿌리 → 가운데 uChain.x → 끝 uChain.y)로 한 덩어리처럼 휜다: 가닥 전체가 같은 때에 움직이고 끝으로 갈수록 늦고 크다.
+  // (자리마다 위상이 다른 사인 물결은 아지랑이처럼 일렁여 보여 쓰지 않는다) 끝이 옆으로 가면 호를 그리며 살짝 올라간다
+  float dyn = uChain.x * 2.0 * L * (1.0 - L) + uChain.y * L * L;
+  p.x += below * (uFol.x * uDepth.x * (1.0 - 0.35 * L) + dyn) * r / uAsp;
+  p.y -= below * dyn * dyn * 0.6 * r;
+  p.x += hh * hw * smoothstep(0.5, 1.3, rad) * uChain.x * 0.5 * r / uAsp;   // 얼굴 옆 머리 가닥도 사슬 첫 마디를 따라
   p.y += below * uFol.w * uDepth.x * 0.5 * (1.0 - 0.5 * L) * r;
   p.x += uHair.z * 0.08 * r / uAsp * low * (0.3 + abs(aUV.x - uHead.x) * 3.0) * (1.0 - hh);
-  p.x += sin(uLife.z * 1.1 + aUV.y * 7.0) * 0.0035 * low * (0.3 + abs(aUV.x - uHead.x) * 3.0);
   gl_Position = vec4(uRect.x + p.x * uRect.z, uRect.y - p.y * uRect.w, 0.0, 1.0); }`;
   const FS = `precision mediump float; varying vec2 vUV; uniform sampler2D uA, uB, uK, uM, uH, uF, uP; uniform float uMix, uAlpha, uDim, uBlink, uTalk, uHappy, uMode; uniform vec4 uEye, uMouth;
 void main(){
@@ -91,7 +92,7 @@ void main(){
       if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
     }catch(e){ console.warn("stage: 셰이더를 만들지 못해 스탠딩을 끕니다", e); gl = null; lost = true; return; }
     gl.useProgram(prog);
-    ["uRect","uHead","uBody","uMove","uHair","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth","uDepth","uH","uF","uP","uHappy","uMode","uFol"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
+    ["uRect","uHead","uBody","uMove","uHair","uLife","uAsp","uA","uB","uK","uMix","uAlpha","uDim","uBlink","uEye","uM","uTalk","uMouth","uDepth","uH","uF","uP","uHappy","uMode","uFol","uChain"].forEach(k => U_[k] = gl.getUniformLocation(prog, k));
     const GX = 72, GY = 96, v = [], ix = [];   // 머리카락 가닥을 따라 휘도록 촘촘히(꼭짓점 사이 약 11px)
     for(let y=0; y<=GY; y++) for(let x=0; x<=GX; x++) v.push(x/GX, y/GY);
     for(let y=0; y<GY; y++) for(let x=0; x<GX; x++){ const a = y*(GX+1)+x, b = a+1, c = a+GX+1, d = c+1; ix.push(a,c,b, b,c,d); }
@@ -224,6 +225,14 @@ void main(){
     const hv = ((s.yaw + s.lean) - px) / Math.max(dt, .001), acc = (hv - s.pv) / Math.max(dt, .001); s.pv = hv;
     const f = Math.max(-40, Math.min(40, -acc * .9 - s.vrol * 3));
     pend(s, "hf", "vhf", 9, .25, f, dt); pend(s, "hs", "vhs", 6, .18, f * .8, dt); pend(s, "hb", "vhb", 3.5, .22, f * .4, dt);   // 긴 머리는 느리게, 너무 오래 출렁이지 않게
+    // 머리카락 사슬: 뿌리(고개를 따라 움직인 목 높이 자리)의 움직임을 6배로 키워 흔들림만 크게 보이게 하고, 가운데·끝 마디가 차례로 늦게 따라와 넘친다
+    { const R = s.yaw * .06 * 6, vR = (R - s.rootP) / Math.max(dt, .001); s.rootP = R;
+      const breeze = (Math.sin(s.ph * 1.3) * .6 + Math.sin(s.ph * .71 + 2) * .4) * .35;   // 바람·숨처럼 느리고 한 덩어리로
+      const a1 = -25 * s.c1 - 2 * .35 * 5 * s.v1, a2 = -12 * s.c2 - 2 * .4 * 3.5 * s.v2 + breeze;
+      // 마디 좌표는 '앞 마디에서 떨어진 정도': 앞 마디가 움직인 만큼 뒤 마디는 반대로 남는다
+      const d1 = -vR * dt, d2 = -s.v1 * dt;
+      s.v1 += a1 * dt; s.c1 += s.v1 * dt + d1; s.v2 += a2 * dt; s.c2 += s.v2 * dt + d2;
+      s.c1 = Math.max(-.25, Math.min(.25, s.c1)); s.c2 = Math.max(-.3, Math.min(.3, s.c2)); }
     if(s.hapA > 0){ s.hapA -= dt; const u = .45 - s.hapA; s.hap = u < .06 ? u/.06 : u < .36 ? 1 : Math.max(0, 1 - (u - .36)/.09); } else s.hap = 0;
     s.ph += dt; s.nz += dt * (busy ? 1.4 : .8);
   }
@@ -305,7 +314,8 @@ void main(){
       if(Hw){ if(!s.H.buf){ s.H.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, s.H.buf); gl.bufferData(gl.ARRAY_BUFFER, s.H.w, gl.STATIC_DRAW); } else gl.bindBuffer(gl.ARRAY_BUFFER, s.H.buf); }
       else gl.bindBuffer(gl.ARRAY_BUFFER, zeroW);
       gl.vertexAttribPointer(locW, 1, gl.FLOAT, false, 0, 0);
-      gl.uniform4f(U_.uFol, P ? (P.yaw||0) : s.hx, Hw ? 1 : 0, P ? (P.swing||0) : (reduce ? (s.hx - s.yaw) / 3 : s.hx - s.yaw), P ? (P.pit||0) : s.hpt);
+      gl.uniform4f(U_.uFol, P ? (P.yaw||0) : s.hx, Hw ? 1 : 0, 0, P ? (P.pit||0) : s.hpt);
+      { const k = P ? 0 : reduce ? 1/3 : 1, c1 = P ? (P.swing||0) * .12 : s.c1 * k, c2 = P ? (P.swing||0) * .2 : s.c2 * k; gl.uniform2f(U_.uChain, c1, c1 + c2); }
       gl.uniform3f(U_.uLife, reduce ? 0 : breath, s.nod, time);
       gl.uniform1f(U_.uMix, s.mix * s.mix * (3 - 2 * s.mix)); gl.uniform1f(U_.uAlpha, ea(s)); gl.uniform1f(U_.uDim, s.dim);
       const hp = s.Hp && s.Hp.ready && s.hap > 0 && m.eye;
@@ -321,7 +331,7 @@ void main(){
     }
   }
   const info = () => Object.values(slots).filter(s => s.who).map(s => ({who:s.who, ex:s.ex, a:+s.a.toFixed(2), side:s.side, mo:+s.mo.toFixed(2), mouth:!!(s.M && s.M.ready), talk:s===talker, run:!!raf,
-    yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], hx:+s.hx.toFixed(3), hw:!!(s.H && s.H.w), en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
+    yaw:+s.yaw.toFixed(3), pit:+s.pit.toFixed(3), rol:+s.rol.toFixed(3), lean:+s.lean.toFixed(3), nod:+s.nod.toFixed(3), hair:[+s.hf.toFixed(3), +s.hs.toFixed(3), +s.hb.toFixed(3)], hx:+s.hx.toFixed(3), chain:[+s.c1.toFixed(3), +s.c2.toFixed(3)], hw:!!(s.H && s.H.w), en:+s.en.toFixed(2), bl:+s.bl.toFixed(2), hap:+s.hap.toFixed(2), happy:!!(s.Hp && s.Hp.ready)}));
   const pre = who => { const sp = SPR[who]; if(sp) fetchImg(file(sp.set, "n")); };
   const filmStep = dt => { if(!film){ film = true; stop(); simT = performance.now() / 1000; } last = simT * 1000; simT += dt; tick(simT * 1000); };
   return {say, clear, hide, stop, kick, info, pre, filmStep, cost: () => { const r = cost.n ? +(cost.t/cost.n).toFixed(3) : 0; cost.t = cost.n = 0; return r; }, off: k => OFF.has(k), has: who => !!SPR[who]};
