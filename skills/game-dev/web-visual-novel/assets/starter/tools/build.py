@@ -509,10 +509,8 @@ def main():
             if ex not in sp['ex']:
                 sys.exit('설정 오류\n  %s 의 hex 에 ex 에 없는 표정 %s' % (w, ex))
             need('images/ch/%s_%s_happy.webp' % (sp['set'], ex), 'sprite', set=sp['set'], expr=ex + '_happy')
-        if sp.get('hw'):   # 머리카락 지도(흰색 = 머리카락)
-            need('images/ch/%s_hw.webp' % sp['set'], 'sprite', set=sp['set'], expr='hw')
-        if sp.get('layers'):
-            for part in ('back', 'face', 'hair'):
+        if sp.get('cut'):   # 컷아웃: 몸 판 + 머리·머리카락 가림(make_cutout.py)
+            for part in ('body', 'cut'):
                 need('images/ch/%s_%s.webp' % (sp['set'], part), 'sprite', set=sp['set'], expr=part)
         for ex in sp.get('mex', []):
             if ex not in sp['ex']:

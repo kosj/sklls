@@ -7,7 +7,7 @@
 | `GenerateImage` 캐릭터 시트 | `aspectRatio` 3:4, 정면 전신 A자 자세, 빈손, 밝은 회색 단색 바탕 | 약 1분 | 50 |
 | `Generate3D` | `image`=시트 주소, `tPose` 1, `polygonCount` 40000, `topology` tri, `textureSize` 2048, `usePbrTexture` 0, `generateTexture` 1 | 약 4분 | 200 |
 | `Rig` | `riggingMode` humanoid, `Generate3D.out → mesh` 간선 | 약 2분 | 0 |
-| `Animate` | `mesh`=[{type:"3d", taskId: 리깅 결과}], `animation`=카탈로그 키, `inPlace` 1 | 약 1분 | 10 |
+| `Animate` | `mesh`=[{type:"3d", taskId: 리깅 결과}], `animation`=카탈로그 키, `inPlace` 1(제자리) 또는 0(나아가는 동작) | 약 1분 | 10 |
 
 - 그림 노드의 프롬프트·원본도 간선 없이 intrinsic(`prompt`, `sourceImage`, `reference`, `referenceText`)으로 넣을 수 있다.
 - 플로가 크면 `get_flow_graph` 결과가 파일로 저장된다. `art-animation/ai-character-consistency`의 `varco_results.py`로 읽는다.

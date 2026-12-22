@@ -22,7 +22,7 @@ try:
 finally:
   srv.terminate()
 # 눈 위치(얼굴 너비 단위): 셰이더와 같은 식, 눈 근처 z≈0.95
-def eye(i): return ((i.get('yaw',0))*(0.06+0.26*0.9) + i.get('lean',0)*0.10) / 1.6
+def eye(i): return i.get('dx', 0) / (1.6 * i.get('R', 0.07))   # 머리가 옮긴 거리 ÷ 얼굴 너비
 by = {}
 for t, si, info in rows:
     for i in info:
@@ -57,9 +57,9 @@ for who, seq in by.items():
     rep[who] = {'jerk': round(jerk, 1) if jerk else None, 'vmax': round(vmax, 3) if vmax else None, 'n': len(seq), 'range_all': round(max(xs) - min(xs), 3),
                 'range_talk': round(max(talk) - min(talk), 3) if talk else None, 'range_idle': round(max(idle) - min(idle), 3) if idle else None,
                 'turn_gap_median': st.median(gaps) if gaps else None, 'turn_gaps': gaps[:12],
-                'blink_gaps': [round(b - a, 2) for a, b in zip(bl, bl[1:])], 'nod_max': round(max(abs(i['nod']) for _, _, i in seq), 3), 'swing_max': round(max(abs(i.get('hx', i['yaw']) - i['yaw']) for _, _, i in seq), 3),
-                'hair_max': [round(max(abs(i['hair'][k]) for _, _, i in seq), 3) for k in range(3)], 'mouth_max': max(i['mo'] for _, _, i in seq),
+                'blink_gaps': [round(b - a, 2) for a, b in zip(bl, bl[1:])], 'nod_max': round(max(abs(i['nod']) for _, _, i in seq), 3), 'swing_max': round(max(abs(h[1]) for _, _, i in seq for h in i['hair']), 3),
+                'hair_max': [round(max(abs(i['hair'][k][1]) for _, _, i in seq), 4) for k in range(2)], 'mouth_max': max(i['mo'] for _, _, i in seq),
                 'talk_frames': len(talk)}
 rep['lines'] = sorted(set(si for _, si, _ in rows))
-rep['sample'] = [ (t, si, [(i['who'], i['a'], i['talk'], i['en'], i['yaw']) for i in info]) for t, si, info in rows[::60] ]
+rep['sample'] = [ (t, si, [(i['who'], i['a'], i['talk'], i['en'], i['dx']) for i in info]) for t, si, info in rows[::60] ]
 print(json.dumps(rep, ensure_ascii=False, indent=1))

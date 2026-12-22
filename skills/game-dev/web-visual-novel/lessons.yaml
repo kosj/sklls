@@ -443,11 +443,11 @@ lessons:
   - id: mouth-squash-double-lip
     problem: "입 벌린 그림을 소리 크기만큼 접어 반쯤 연 입을 만들었더니 작게 열 때 입술이 두 겹으로 보임"
     cause: "60% 밑으로 접으면 접힌 그림의 아랫입술이 원래 그림의 아랫입술 위에 따로 놓임"
-    fix: "시작 키트 셰이더가 60~100%만 펼치고, 겹침은 말하기 값 0.04~0.12에서 거의 켜고 끄기만 한다(2회째: 섞는 양 ×5로 반투명하게 겹치면 반쯤 열 때마다 입이 두 겹으로 비쳤다). 입 벌린 그림의 알파를 입 모양 가림으로 만들어(scripts/mouth_open.py) 접어도 볼·턱이 끌려오지 않게 했다. 단계별(0·0.25·0.4·0.6·1) 화면을 나란히 놓고 확인"
+    fix: "시작 키트 셰이더가 60~100%만 펼치고, 겹침은 말하기 값 0.04~0.12에서 거의 켜고 끄기만 한다(2회째: 섞는 양 ×5로 반투명하게 겹치면 반쯤 열 때마다 입이 두 겹으로 비쳤다). 입 벌린 그림의 알파를 입 모양 가림으로 만들어(scripts/mouth_open.py) 접어도 볼·턱이 끌려오지 않게 했다. 3회째: 접는 축이 다문 입술 선보다 18px 위라 접힌 그림이 올라가 다문 선이 밑에 드러났다. 축을 stage_meta.lip(표정별 다문 선)으로 바꿨다. window.__mouthTest로 0·0.15·0.35·1을 고정해 나란히 놓고 확인"
     scope: general
     level: structure
     where: assets/starter/tools/ext/stage.js
-    count: 2
+    count: 3
 
   - id: shader-uniform-name-clash
     problem: "파츠 셋을 넣었더니 모든 스탠딩이 사라짐(오류 창 없음, 콘솔 경고만)"
@@ -497,8 +497,26 @@ lessons:
   - id: hair-heat-haze
     problem: "스탠딩 머리카락 흔들림이 아지랑이처럼 일렁여 부자연스러웠다"
     cause: "쉴 때 흔들림에 자리마다 위상이 다른 사인 물결(sin(t*1.1 + y*5 + x*3))을 더해 가닥이 통째로 움직이지 않고 제자리에서 물결쳤다(옷자락에도 같은 물결)"
-    fix: "물결을 빼고 늘어진 머리를 세 마디 사슬 물리로 바꿔 가닥 전체가 한 덩어리로 늦게 따라와 넘치고 호를 그리게 했다. 쉴 때 흔들림은 위상이 같은 느린 힘 하나"
+    fix: "물결을 빼고 늘어진 머리를 세 마디 사슬 물리로 바꿔 가닥 전체가 한 덩어리로 늦게 따라와 넘치고 호를 그리게 했다. 쉴 때 흔들림은 위상이 같은 느린 힘 하나(2회째: 그래도 한 장을 휘는 한 일렁여 보여 컷아웃으로 바꿨다)"
     scope: general
     level: structure
     where: assets/starter/tools/ext/stage.js
+    count: 2
+
+  - id: warp-always-shimmers
+    problem: "스탠딩 한 장을 격자로 휘어 움직이면 수치를 다섯 번 다듬어도 '일렁인다, 아지랑이 같다, 어색하다'는 말을 계속 들었다"
+    cause: "휘기는 얼굴·목·옷을 조금씩 늘였다 줄인다. 진폭·주기를 줄여도 살이 고무처럼 변하는 느낌은 남는다. 늘 흔들리는 잔움직임도 같은 느낌을 키웠다"
+    fix: "뒷머리·몸 판·머리 세 겹으로 오려 통째로 옮기고 돌린다(sprite.cut, scripts/make_cutout.py). 잔움직임은 빼고 표정마다 정한 자세로 대사 첫머리에만 옮긴다. 같은 불만을 두 번 들으면 수치 말고 방식을 바꾼다"
+    scope: general
+    level: structure
+    where: assets/starter/tools/ext/stage.js
+    count: 1
+
+  - id: cutout-gap-and-seam
+    problem: "오려 움직이자 옷깃 뒤로 배경이 비치고, 어깨선에 검은 점이 떠다니고, 머리카락에 옅은 가로줄이 보였다"
+    cause: "뒷머리가 비키면 몸 판 바깥이 비었고, 앞머리 가림에 작은 조각이 남았고, 앞뒤 가림이 만나는 곳이 반투명 두 겹이었다"
+    fix: "make_cutout.py가 옷깃 바깥 뒷머리를 몸 판에도 깔고, 1500px보다 작은 앞머리 조각을 빼고, 뒷머리를 머리 층 밑으로 18px 더 깐다. 가장 큰 자세로 고정해 5배로 확대해 본다"
+    scope: general
+    level: structure
+    where: scripts/make_cutout.py
     count: 1

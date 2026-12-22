@@ -550,7 +550,7 @@
         "qa"
       ],
       "status": "stable",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "source": "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)",
       "path": "skills/game-dev/web-3d-fight-scene",
       "skill_md": "skills/game-dev/web-3d-fight-scene/SKILL.md",
@@ -603,7 +603,7 @@
         "interactive"
       ],
       "status": "stable",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "source": "https://github.com/kosj/novel-farther (완성작, 엔진 원본)",
       "path": "skills/game-dev/web-visual-novel",
       "skill_md": "skills/game-dev/web-visual-novel/SKILL.md",

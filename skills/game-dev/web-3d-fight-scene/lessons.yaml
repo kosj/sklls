@@ -341,3 +341,30 @@ lessons:
     level: structure
     where: scripts/motion_probe.py
     count: 1
+
+  - id: in-place-clip-foot-slide
+    problem: "전투 동작이 뻣뻣하고 발이 바닥에서 미끄러졌다"
+    cause: "제자리(inPlace 1) 동작을 엔진이 밀어서 옮겨, 발걸음과 몸이 간 거리가 맞지 않았다"
+    fix: "나아가는 동작은 inPlace 0으로 뽑아 pack_clips.py의 rm으로 이동량을 떼어 담고 drive()가 그만큼 옮긴다. 디딘 발은 feet()가 붙든다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1
+
+  - id: one-strike-then-stop
+    problem: "한 번 치고 둘 다 멈춰 서서 전투가 역동적이지 않았다"
+    cause: "합마다 제자리로 돌아가 다음 합을 기다렸고, 카메라도 구도를 잡은 자리에 멈춰 있었다"
+    fix: "flow()로 합을 잇고, 피하며 바로 반격하게 짜고, follow()가 두 사람을 계속 따라가게 했다. 초당 합 수를 재어 비교한다"
+    scope: general
+    level: structure
+    where: assets/runtime/battle.js
+    count: 1
+
+  - id: build-error-hidden-by-tail
+    problem: "고친 전투 코드가 반영되지 않은 채 검사가 통과했다"
+    cause: "번들러 출력을 마지막 줄만 봐서 '1 error'를 놓쳤고, 검사는 옛 빌드로 돌았다"
+    fix: "빌드 명령은 종료 코드를 그대로 두고(파이프에는 set -o pipefail) error 줄을 찾아본 뒤 검사한다"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1

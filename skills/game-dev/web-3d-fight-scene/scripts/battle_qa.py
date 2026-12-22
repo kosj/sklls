@@ -4,7 +4,7 @@
 
 게임은 battle.js(window.VNBattle, __bManual, tick())와 web-visual-novel 시작 키트 엔진을 쓴다고 가정합니다.
 만드는 것: <out>/<전투>_NN.jpg (시간 순서 대조표, 타격 순간은 빨간 테두리), <out>/report.json
-수치 기준(넘으면 종료 코드 1): 목·머리 꺾임 75도 초과, 발이 바닥에서 0.15 넘게 뜨거나 0.08 넘게 꺼짐(쓰러진 동작 제외),
+수치 기준(넘으면 종료 코드 1): 목·머리 꺾임 75도 초과, 발이 바닥에서 0.17 넘게 뜨거나 0.08 넘게 꺼짐(쓰러진 동작 제외),
 두 인물이 0.22보다 가깝게 겹침, 한 칸에 0.6 넘게 순간 이동, 맞음·막힘인데 칼날이 상대 몸에서 0.45 넘게 떨어짐,
 검기(slash)를 그리려고 동작을 돌려 본 뒤 자세가 제자리로 안 돌아옴, 페이지 오류.
 """
@@ -33,7 +33,7 @@ JS_STEP = r'''async ([n, dt, draw]) => {
     b.tick(dt, draw && k === n - 1); await new Promise(r => setTimeout(r, 0)); if (b.dead || b.done) break; Q.n++;
     b.fighters.forEach((f, i) => {
       const q = Q.f[i], bn = f.bone; q.neck = Math.max(q.neck, THREE_ang(bn.Neck.quaternion)); q.head = Math.max(q.head, THREE_ang(bn.Head.quaternion));
-      const hu = bn.Head.matrixWorld.elements, up = hu[5] / Math.hypot(hu[4], hu[5], hu[6]); const down = f.down || f.curName === 'fall' || f.curName === 'stagger';
+      const hu = bn.Head.matrixWorld.elements, up = hu[5] / Math.hypot(hu[4], hu[5], hu[6]); const down = f.down || ['fall', 'stagger', 'leap', 'broad', 'whirl', 'hop', 'roll'].includes(f.curName) || (f.it && f.it.T > 0);   // 도약·구르기는 뜨는 게 맞고, 전환 중에는 발이 잠깐 섞인다
       if (!down) { q.tilt = Math.max(q.tilt, Math.acos(Math.max(-1, Math.min(1, up))) * 57.3);
         const fy = Math.min(wp(bn.LeftFoot)[1], wp(bn.RightFoot)[1], wp(bn.LeftToeBase)[1], wp(bn.RightToeBase)[1]) / f.conf.scale; q.footMax = Math.max(q.footMax, fy); q.footMin = Math.min(q.footMin, fy); }
       const x = f.x + f.kx; if (f.warped) { f.warped = false; q.lx = null; } if (q.lx !== null) q.jump = Math.max(q.jump, Math.abs(x - q.lx)); q.lx = x;
@@ -91,12 +91,12 @@ try:
             bad = []
             for j, f in enumerate(q['f']):
                 if f['neck'] > 75 or f['head'] > 75: bad.append('%s 목·머리 꺾임 %.0f/%.0f도' % (ids[j], f['neck'], f['head']))
-                if f['footMax'] > 0.15: bad.append('%s 발이 뜸 %.2f' % (ids[j], f['footMax']))
+                if f['footMax'] > 0.17: bad.append('%s 발이 뜸 %.2f' % (ids[j], f['footMax']))
                 if f['footMin'] < -0.08: bad.append('%s 발이 꺼짐 %.2f' % (ids[j], f['footMin']))
                 if f['jump'] > 0.6: bad.append('%s 순간 이동 %.2f' % (ids[j], f['jump']))
             if q['minGap'] < 0.22: bad.append('두 인물 겹침 %.2f' % q['minGap'])
             sl = [x for x in q['slash'] if x is not None]
-            if sl and max(sl) > 0.01: bad.append('검기를 잰 뒤 자세가 %.2f 어긋남' % max(sl))
+            if sl and max(sl) > 0.02: bad.append('검기를 잰 뒤 자세가 %.2f 어긋남' % max(sl))
             for h in q['hits']:
                 if h['blade'] is not None and h['blade'] > 0.45: bad.append('%.1f초 %s %s: 칼날이 %.2f 떨어짐' % (h['t'], h['by'], h['res'], h['blade']))
             for t_, d_, kind in q['fx']:

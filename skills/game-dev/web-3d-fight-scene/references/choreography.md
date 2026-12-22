@@ -14,8 +14,9 @@
 | `o.name`, `o.sub` | 초식 이름 붓글씨(한자 세로쓰기 + 한글) |
 | `o.cam`, `o.camO` | 구도 이름과 덮어쓸 값(`zoom`, `k` 따라가는 빠르기, `cut` 바로 전환) |
 | `o.hits`, `o.speed`, `o.tail`, `o.hold`, `o.keep`, `o.onHit(i, 결과)` | 닿는 순간 덮어쓰기, 재생 속도, 뒤 여운, 멈춰 있기, 대기로 안 돌아가기, 닿을 때 할 일 |
+| `b.flow([[att, def, o], …])` | 합을 끊지 않고 잇는다(각 합이 `keep: true, tail: 0.1`) |
 | `b.reset()` | 둘 다 제자리·대기 자세로 |
-| `b.breath({dur, text})` | 숨 한 번: 고리가 줄어들어 겹치고 화면이 느려진다. 조작 없음 |
+| `b.breath({dur, text})` | 숨 한 번: 둘레가 어두워지고 화면이 느려진다. 조작 없음 |
 | `b.strikePoint(f, clip)`, `b.warp(f, x)`, `b.unaim(f)` | 그 동작에서 칼끝이 지나갈 자리, 화면이 가려진 사이 자리 옮기기, 틀었던 몸 되돌리기 |
 | `b.caption(글, 초)`, `b.title(한자, 한글)` | 아래 자막, 초식 이름 |
 | `b.frame(구도, o)`, `b.cine(bool)`, `b.slow(배율, 초)`, `b.speed(bool, 먹색)`, `b.flashNow(세기, 초, 색)`, `b.shake(크기)` | 구도, 위아래 띠, 느린 화면, 집중선, 번쩍임, 흔들림 |
