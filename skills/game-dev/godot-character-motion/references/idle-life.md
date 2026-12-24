@@ -11,11 +11,12 @@ var life := IdleLife.new()
 life.amount = 1.0          # 영웅 1.0, 보병 0.7 ('Rune Bastion')
 skel.add_child(life)
 # 클립을 바꿀 때마다:
-life.set_idle(clip == "idle", blend_time)
+life.set_clip(clip, blend_time)
 ```
 
 - 대기 클립일 때만 서서히 켜지고(1.6/s) 다른 클립이 시작되면 바로 꺼진다(8/s). 공격·달리기는 애니메이션 그대로.
-- 칼 쥔 손목(`wrist_twist`, `blade_rest`, `blade_in_hand`)은 움직임이 아닌 자세라 클립의 블렌드와 같은 속도로 들어오고 나간다(`set_idle`의 blend). 고정 0.14초였을 때 0.45초 블렌드 중간에 칼날이 뒤집혔다.
+- 칼 쥔 손목(`wrist_twist`, `blade_rest`, `blade_in_hand`)은 움직임이 아닌 자세라 클립의 블렌드와 같은 속도로 들어오고 나간다(`set_clip`의 blend). 고정 0.14초였을 때 0.45초 블렌드 중간에 칼날이 뒤집혔다.
+- VARCO 클립은 팔을 내릴 때 손바닥이 뒤를 본다. `wrist_twist`(대기)와 `carry_twist`(달리기·피격·경례)로 팔뚝과 손을 반씩 돌려 엄지가 앞을 보게 한다(Rune Bastion은 +72도, +55도). 팔이 올라가면 풀리고, 경례에서는 칼날을 위로 세운다. 부호를 거꾸로(-75도) 주면 손목이 85도 꺾인다.
 
 ## 구성 ('Rune Bastion' 값, 영웅 기준)
 

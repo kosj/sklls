@@ -62,7 +62,7 @@ lessons:
   - id: wrist-flip-in-blend
     problem: 대기로 천천히 돌아갈 때 칼날이 팔보다 먼저 뒤집힘
     cause: 손목 자세가 고정 0.14초로 들어옴(클립 블렌드는 0.45초)
-    fix: set_idle에 클립의 블렌드 시간을 넘겨 같은 속도로
+    fix: set_clip에 클립의 블렌드 시간을 넘겨 같은 속도로
     scope: general
     level: structure
     where: assets/idle_life.gd
@@ -147,4 +147,22 @@ lessons:
     scope: general
     level: structure
     where: scripts/wing_rig.py
+    count: 1
+
+  - id: wrist-broken-at-rest
+    problem: "쉬는 자세에서 칼 쥔 손목이 꺾여 어색함"
+    cause: "팔뚝을 엄지가 뒤로 가게 돌려 놓고, 칼끝을 앞으로 끌어오느라 손목을 85도 굽힘"
+    fix: "엄지가 앞을 보게(+72도) 팔뚝과 손에 반씩 나눠 돌리고, 손을 네 방향에서 확대해 봄"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: modifier-switches-itself-off
+    problem: "첫 공격 뒤로 숨쉬기와 손목 보정이 영영 돌아오지 않음"
+    cause: "스켈레톤 모디파이어가 켜진 첫 프레임의 delta가 0이라 가중치 0을 보고 스스로 꺼짐"
+    fix: "꺼지는 조건에 '원하는 상태가 아님'을 넣고, 대기→공격→대기 뒤에 켜져 있는지 확인"
+    scope: general
+    level: guide
+    where: SKILL.md
     count: 1

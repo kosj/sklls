@@ -80,3 +80,21 @@ lessons:
     level: structure
     where: scripts/ground_lift.py
     count: 1
+
+  - id: fingers-through-handle
+    problem: "손가락이 손잡이에 파묻히고 끝만 반대쪽으로 삐져나옴"
+    cause: "주먹을 정해진 각도로 굽혀서 손잡이 굵기를 모름. 생성된 손잡이도 손목만큼 굵음"
+    fix: "손잡이를 slim_grip.py로 줄이고 --right wrap:<반지름>으로 손가락을 감음"
+    scope: general
+    level: structure
+    where: scripts/hand_pose.py
+    count: 1
+
+  - id: weapon-leans-in-file
+    problem: "망치가 어떤 자세에서도 엉뚱한 쪽을 가리킴"
+    cause: "생성된 모델이 파일 안에서 35도 기울어져 있음. 게임은 +Y를 자루로 봄"
+    fix: "straighten.py로 자루를 +Y에 맞춤"
+    scope: general
+    level: structure
+    where: scripts/straighten.py
+    count: 1

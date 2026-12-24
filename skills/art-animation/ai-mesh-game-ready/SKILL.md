@@ -49,6 +49,9 @@ metadata:
    - 옆을 보고 나온 4족은 다시 주문하지 말고 `scripts/retarget_clip.py`로 돌리고, 맞게 나온 옛 모델의 동작을 옮긴다.
 4. **손을 쥐게 한다.** `python3 scripts/hand_pose.py in.glb out.glb --left relaxed --right grip`
    - 자동 리그에는 손가락 뼈가 없어서 바인드 포즈의 손 메시를 직접 굽힌다.
+   - 무기를 쥔 손은 `--right wrap:<손잡이 반지름>:<기울기>`가 `grip`보다 낫다. 손가락을 손잡이에 감고 엄지를 반대쪽에서 닫는다. 반지름은 손 뼈 공간 기준(무기 배율을 곱한 값)이다. 이미 굽힌 손은 `--from <원본 GLB>`으로 되돌리고 다시 잡는다.
+   - 쥐기 전에 무기를 본다: 기울어져 있으면 `scripts/straighten.py`로 자루를 +Y에 세우고, 자루가 주먹보다 굵으면 `scripts/slim_grip.py`로 줄인다.
+   - `assets/hand_test.gd`(Godot)로 대기·달리기·공격의 손을 네 방향에서 확대해 한 장으로 본다.
    - 로그의 `grip centre`(손 뼈 공간)에 무기 손잡이 가운데를 놓고, `toward the thumb` 쪽으로 날을 세운다. 손잡이는 손바닥을 약 40도 비스듬히 지난다.
 5. **땅에 맞춘다.** `blender -b -P scripts/ground_lift.py -- <GLB 폴더> <out.gd>` → 게임에서 `assets/lift_clip.gd`로 적용한다. 동작은 표준 체형으로 만들어져서 덩치 큰 몸은 눕는 순간 등이 묻힌다.
 6. **가까이서 본다.** 하늘을 반사하는 환경에서 렌더링한다(반사할 것이 없으면 쇠가 검게 나온다). 움직임은 `game-dev/godot-character-motion`, 녹화 검토는 `game-dev/godot-movie-review`.
