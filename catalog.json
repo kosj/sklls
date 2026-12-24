@@ -25,6 +25,7 @@
       "path": "skills/art-animation",
       "skills": [
         "ai-character-consistency",
+        "ai-mesh-game-ready",
         "anime-sprite-matting",
         "live2d-workflow"
       ],
@@ -319,6 +320,35 @@
       "source": "https://github.com/kosj/novel-farther (장면 그림 129장, 컷 115장, 표정 14세트 × 16종을 만들고 고친 과정)",
       "path": "skills/art-animation/ai-character-consistency",
       "skill_md": "skills/art-animation/ai-character-consistency/SKILL.md"
+    },
+    {
+      "name": "ai-mesh-game-ready",
+      "category": "art-animation",
+      "description": "AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.",
+      "tags": [
+        "3d",
+        "mesh",
+        "메시",
+        "glb",
+        "gltf",
+        "varco",
+        "blender",
+        "decimate",
+        "삼각형",
+        "normal-map",
+        "노멀맵",
+        "hand-pose",
+        "손모양",
+        "retarget",
+        "godot",
+        "game-ready"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "https://github.com/kosj/rune-bastion-defence",
+      "path": "skills/art-animation/ai-mesh-game-ready",
+      "skill_md": "skills/art-animation/ai-mesh-game-ready/SKILL.md",
+      "lessons": "skills/art-animation/ai-mesh-game-ready/lessons.yaml"
     },
     {
       "name": "anime-sprite-matting",

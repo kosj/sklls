@@ -76,3 +76,21 @@ lessons:
     level: structure
     where: assets/render_backdrops.example.sh
     count: 1
+
+  - id: fullscreen-scrim-murky
+    problem: "공들인 3D 타이틀이 흙빛으로 탁해 보임"
+    cause: "글자를 읽히게 하려고 화면 전체에 75%까지 어두운 막을 덮음"
+    fix: "막은 버튼 뒤 구석에만 두고, 글자는 외곽선과 하늘 색으로 읽히게 함"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: flat-ground-strip
+    problem: "타이틀 바닥의 길이 종이 띠처럼 보이고 땅 끝이 그대로 드러남"
+    cause: "원판 위에 흙 텍스처 띠를 얹음"
+    fix: "전투용 지형 생성기를 그대로 쓰고, 뒤와 옆을 멀티메시 숲으로 막음(lod_bias 0.3)"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1

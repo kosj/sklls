@@ -1,0 +1,82 @@
+# 교훈 장부. 작품을 만들며 겪은 문제를 적고, 어디에 반영했는지 남깁니다.
+# 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 기록 도구: python3 scripts/lessons.py add|bump|premortem
+
+# 이 스킬을 실제로 써서 검증한 작품 (이름과 주소)
+validated_on:
+  - "Rune Bastion (https://github.com/kosj/rune-bastion-defence, Godot 4.7.2, VARCO 3D)"
+
+lessons:
+# 항목 형식 (python3 scripts/lessons.py add 로 넣으면 이 형식으로 붙습니다)
+#   - id: example-id          # 영문 소문자·숫자·하이픈, 이 파일 안에서 하나뿐
+#     problem: ""             # 겪은 문제 (눈에 보인 현상)
+#     cause: ""               # 원인
+#     fix: ""                 # 해결, 다음엔 이렇게
+#     scope: general          # general = 다른 작품에도 해당 | project = 그 작품에만 해당
+#     level: guide            # guide(지침) < checklist(확인 목록) < check(자동 검사) < structure(구조)
+#     where: SKILL.md         # 반영한 파일. check·structure는 scripts/ 또는 assets/ 안의 파일
+#     count: 1                # 겪은 횟수. 다시 겪으면 +1 (2가 되면 check·structure로 올려야 통과)
+#     manual_reason: ""       # 2번 넘게 겪었는데 자동화할 수 없을 때만, 그 이유
+
+  - id: low-poly-order-faceted
+    problem: "얼굴과 장화의 면이 각지고 손이 뭉개짐"
+    cause: "생성기에 6~7천 삼각형으로 바로 주문함"
+    fix: "4만으로 받아 TRIS로 줄이고 원본 노멀을 옮김"
+    scope: general
+    level: structure
+    where: scripts/merge_character.py
+    count: 1
+
+  - id: weapon-fused-to-hand
+    problem: "무기가 손에 녹아 붙고, 뽑아도 주먹이 찢어짐"
+    cause: "무기를 든 원화로 생성함"
+    fix: "원화에서 무기를 지워 빈손으로 받고, 무기는 따로 만들어 쥐게 함"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: seam-tears-on-decimate
+    problem: "줄인 칼 손잡이와 곤봉 머리에 구멍이 남"
+    cause: "glTF가 UV 이음매에서 나눈 정점을 그대로 두고 줄여 양쪽이 벌어짐"
+    fix: "w<개수>로 이음매를 붙이고 줄임"
+    scope: general
+    level: structure
+    where: scripts/process_hq.py
+    count: 1
+
+  - id: hidden-faces-spikes
+    problem: "성의 창틈에서 가시가 자라고 예산이 모자람"
+    cause: "안 보이는 안쪽 면(3분의 1)이 예산을 먹고 접히면서 튀어나옴"
+    fix: "STRIP_HIDDEN=1로 먼저 지움"
+    scope: general
+    level: structure
+    where: scripts/process_hq.py
+    count: 1
+
+  - id: thumb-not-found
+    problem: "손 모양 도구가 엄지를 못 찾음(오크·트롤·해골)"
+    cause: "엄지가 짧거나 손바닥 끝에서야 갈라짐"
+    fix: "자르는 자리를 바꿔 가며 한쪽으로 치우친 조각을 엄지로 봄"
+    scope: general
+    level: structure
+    where: scripts/hand_pose.py
+    count: 1
+
+  - id: generated-sideways
+    problem: "늑대가 옆으로 달림"
+    cause: "비스듬한 원화 때문에 메시가 옆을 보고 나왔는데 동작까지 사 버림"
+    fix: "사기 전에 정면을 확인하고, 이미 샀으면 돌려서 옛 동작을 옮김"
+    scope: general
+    level: structure
+    where: scripts/retarget_clip.py
+    count: 1
+
+  - id: corpse-in-ground
+    problem: "쓰러진 오크의 등이 땅에 묻히고, 일어서는 해골은 떠 있음"
+    cause: "동작이 표준 체형 기준이라 덩치 큰 몸이 바닥 아래로 내려감"
+    fix: "클립마다 가장 낮은 정점을 재서 루트를 올림"
+    scope: general
+    level: structure
+    where: scripts/ground_lift.py
+    count: 1

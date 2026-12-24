@@ -103,3 +103,30 @@ lessons:
     level: guide
     where: references/quality.md
     count: 1
+
+  - id: texture-import-stale
+    problem: "CI에서만 청크 예산 초과로 배포가 멈춤(41.3MB > 41.0MB). 로컬에서는 재현 안 됨"
+    cause: "임포트 설정을 바꾼 뒤의 재임포트가 새 체크아웃에서 일부 텍스처를 건너뛰어 무손실로 남음"
+    fix: "ctex의 WebP 종류를 설정과 비교해 다르면 지우고 다시 임포트"
+    scope: general
+    level: check
+    where: scripts/check_imports.py
+    count: 1
+
+  - id: ci-failure-unnoticed
+    problem: "배포가 실패했는데 열흘 동안 아무도 모름"
+    cause: "푸시만 하고 CI 결과를 보지 않음"
+    fix: "푸시 뒤 gh run list로 성공을 확인하고 나서 끝났다고 말함"
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: previous-build-packed
+    problem: "두 번째 로컬 빌드에 이전 빌드의 아이콘·배경이 게임 에셋으로 들어감"
+    cause: "build 폴더를 엔진이 프로젝트로 임포트함"
+    fix: "빌드 스크립트가 build/.gdignore를 먼저 만듦"
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1

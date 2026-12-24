@@ -49,3 +49,21 @@ lessons:
     level: structure
     where: scripts/record.sh
     count: 1
+
+  - id: stale-screenshot-folder
+    problem: "고친 화면을 확인했는데 고쳐지지 않았거나, 안 고친 것이 고쳐진 줄 앎"
+    cause: "촬영 스크립트가 이미 있는 파일을 건너뛰어 옛 그림을 봄"
+    fix: "고칠 때마다 새 폴더에 찍음"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: uncommitted-work-lost
+    problem: "며칠 작업한 메시·코드가 통째로 사라짐"
+    cause: "작업 환경이 바뀌었는데 커밋하지 않고 있었음"
+    fix: "작업 브랜치에 단계마다 커밋·푸시하고, 생성한 원본의 주소를 남김"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1

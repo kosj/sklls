@@ -70,7 +70,7 @@ Godot 4.7.2 Compatibility 렌더러 3D 타워 디펜스 'Rune Bastion'(kosj/rune
 | 단계 | 통과 기준 | 확인 방법 |
 |---|---|---|
 | 1 측정 | 로딩 타임라인과 실행 중 수치(프레임·드로우·삼각형·VRAM)를 고치기 전에 기록했다. 회선 제한 측정은 서비스 워커 없이 했다 | 측정 표(references/measurement.md 형식) |
-| 2 청크 | 청크 예산을 넘지 않고, 이른 청크가 늦은 청크를 참조하지 않으며, 청크 일부만 온 상태에서 없는 에셋 호출이 0 | 빌드(`assets/chunked-loader/split_pck.py` 예산 검사), `assets/chunked-loader/check_chunks.sh` |
+| 2 청크 | 청크 예산을 넘지 않고, 이른 청크가 늦은 청크를 참조하지 않으며, 청크 일부만 온 상태에서 없는 에셋 호출이 0 | 빌드(`assets/chunked-loader/split_pck.py` 예산 검사), `assets/chunked-loader/check_chunks.sh`, 임포트 설정대로 압축됐는지 `scripts/check_imports.py --fix` |
 | 3 엔진 | 뺀 기능의 클래스를 쓰는 곳이 0이고, 템플릿이 에디터와 같은 버전 | `scripts/check_classes.py` |
 | 4 셰이더 | 워밍업 뒤 플레이 중 GL 프로그램 컴파일 0 | `scripts/shader_compiles.sh` |
 | 5 화질 | 줄인 텍스처·메시가 50dB 이상, 8단계 넘게 바뀐 픽셀 0.1% 미만 | `scripts/texab_cmp.py` |
@@ -80,6 +80,8 @@ Godot 4.7.2 Compatibility 렌더러 3D 타워 디펜스 'Rune Bastion'(kosj/rune
 
 - [ ] 고치기 전·후 수치를 같은 방법으로 쟀다(같은 해상도, 같은 장면, 서비스 워커 끔)
 - [ ] 청크 정의가 한 파일에 있고 빌드·페이지·게임이 그 파일을 읽는다
+- [ ] 빌드 폴더에 `.gdignore`가 있다(없으면 다음 빌드가 이전 결과물의 그림을 게임에 넣음)
+- [ ] main에 푸시한 뒤 CI가 성공했는지 봤다(`gh run list -L 1`)
 - [ ] 에셋 로더가 '없음'을 캐시하지 않는다
 - [ ] `await` 뒤에 씬이 아직 트리에 있는지 확인한다(비동기 짓기 중 씬 전환)
 - [ ] 새 이펙트·투사체·재질을 워밍업에 넣었고 플레이 중 컴파일이 0이다
