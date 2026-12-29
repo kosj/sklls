@@ -1,10 +1,10 @@
 ---
 name: ai-mesh-game-ready
-description: AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.
+description: AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 메시가 깨지거나 뒤집힘, 끝단이 톱니처럼 찢김, 갑옷 속이 비어 보임, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.
 metadata:
   category: art-animation
   tags: [3d, mesh, 메시, glb, gltf, varco, blender, decimate, 삼각형, normal-map, 노멀맵, hand-pose, 손모양, retarget, godot, game-ready]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: "https://github.com/kosj/rune-bastion-defence"
 ---
@@ -54,7 +54,18 @@ metadata:
    - `assets/hand_test.gd`(Godot)로 대기·달리기·공격의 손을 네 방향에서 확대해 한 장으로 본다.
    - 로그의 `grip centre`(손 뼈 공간)에 무기 손잡이 가운데를 놓고, `toward the thumb` 쪽으로 날을 세운다. 손잡이는 손바닥을 약 40도 비스듬히 지난다.
 5. **땅에 맞춘다.** `blender -b -P scripts/ground_lift.py -- <GLB 폴더> <out.gd>` → 게임에서 `assets/lift_clip.gd`로 적용한다. 동작은 표준 체형으로 만들어져서 덩치 큰 몸은 눕는 순간 등이 묻힌다.
-6. **가까이서 본다.** 하늘을 반사하는 환경에서 렌더링한다(반사할 것이 없으면 쇠가 검게 나온다). 움직임은 `game-dev/godot-character-motion`, 녹화 검토는 `game-dev/godot-movie-review`.
+6. **깨진 곳을 찾아 고친다.** `scripts/mesh_closeups.py`
+   ```bash
+   blender -b -P scripts/mesh_closeups.py -- model.glb closeups/           # 빨강 = 뒷면이 보임, 노랑 = 노멀이 어긋남
+   blender -b -P scripts/mesh_closeups.py -- model.glb closeups/ --clay    # 같은 자리를 회색으로
+   ```
+   - 턱 아래, 겨드랑이, 갑옷 밑면처럼 정면에서 안 보이는 곳에 문제가 남는다. 머리나 갑옷을 바꿔 끼웠으면 옛 부위의 끝이 뚫고 나오지 않는지 본다.
+   - 자를 때는 `scripts/clip_mesh.py`의 `clip`으로 선을 따라 자른다. 삼각형을 통째로 버리면 끝단이 톱니가 된다.
+   - 속이 비어 보이는 겹판은 조각마다 메우지 말고, 바로 안쪽에 매끈한 안감을 한 겹 넣는다. 멀쩡한 부분은 건드리지 않는다.
+   - 노멀은 세 모서리가 모두 뒤집힌 넓은 면만 고친다. 바늘처럼 얇은 면까지 고치면 흰 자국이 생긴다.
+   - 앞에서 투영한 문양은 옆을 향한 면에서 옅어지게 한다. 그대로 두면 빗살처럼 늘어난다.
+   - **고칠 때마다 게임 화면에서 같은 카메라로 전후를 나란히 본다.** 블렌더에서 깨끗해도 노멀맵과 UV 때문에 게임에서만 파편이 보일 수 있다.
+7. **가까이서 본다.** 하늘을 반사하는 환경에서 렌더링한다(반사할 것이 없으면 쇠가 검게 나온다). 움직임은 `game-dev/godot-character-motion`, 녹화 검토는 `game-dev/godot-movie-review`.
 
 ## 관문
 
@@ -67,6 +78,7 @@ metadata:
 | 3 캐릭터 | `REDUCED` 줄의 개수가 예산과 같고, 얼굴·장화의 면이 각지지 않는다 | `scripts/merge_character.py` 로그, 가까운 렌더 |
 | 4 손 | 엄지를 찾았고(오류 없음), 손잡이가 주먹을 지난다 | `scripts/hand_pose.py`, 손 확대 렌더 |
 | 5 땅 | 누운 자세에서 몸이 땅 위에 있다 | `scripts/ground_lift.py`의 `LIFT` 줄, 누운 자세 렌더 |
+| 6 부위 | 부위별 확대에서 바깥으로 드러난 빨간 띠·점·톱니가 없고, 게임 화면 전후 비교에서 새 파편이 없다 | `scripts/mesh_closeups.py` (종료 코드 0, 그림은 사람이 봄) |
 
 ## 확인 목록
 

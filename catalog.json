@@ -333,7 +333,7 @@
     {
       "name": "ai-mesh-game-ready",
       "category": "art-animation",
-      "description": "AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.",
+      "description": "AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 메시가 깨지거나 뒤집힘, 끝단이 톱니처럼 찢김, 갑옷 속이 비어 보임, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.",
       "tags": [
         "3d",
         "mesh",
@@ -353,7 +353,7 @@
         "game-ready"
       ],
       "status": "stable",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "source": "https://github.com/kosj/rune-bastion-defence",
       "path": "skills/art-animation/ai-mesh-game-ready",
       "skill_md": "skills/art-animation/ai-mesh-game-ready/SKILL.md",
