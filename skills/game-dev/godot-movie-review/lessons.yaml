@@ -30,7 +30,7 @@ lessons:
     scope: general
     level: structure
     where: scripts/strip.py
-    count: 2
+    count: 3
 
   - id: dark-feet
     problem: 발이 그늘이라 디딤·미끄러짐이 안 보임

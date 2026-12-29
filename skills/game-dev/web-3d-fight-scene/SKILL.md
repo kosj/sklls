@@ -4,7 +4,7 @@ description: 웹 게임·비주얼 노벨 안에 실시간 3D 검술·격투 장
 metadata:
   category: game-dev
   tags: [three.js, webgl, 3d, battle, 전투, 검술, 무협, action, cutscene, varco, rigging, animation, 모션, hitstop, visual-novel, playwright, qa]
-  version: 1.3.0
+  version: 1.4.0
   status: stable
   source: "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)"
 ---
@@ -35,7 +35,7 @@ battle_qa.py(한 칸씩 돌려 수치 + 대조표 검사) · battle_check.py(실
 
 - VARCO 3D 커넥터(`Generate3D`, `Rig`, `Animate`). 포인트는 '무명검' 기준 모델 1개 200, 리깅 0, 모션 1개 10(2026-12 확인). 잔액은 커넥터로 볼 수 없으니 사용자에게 묻는다.
 - `npm i three esbuild @gltf-transform/core`, `pip install playwright pillow && playwright install chromium`
-- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `pack_models.mjs`(`npm i meshoptimizer`), `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`, `motion_probe.py`·`motion_jerk.py`(끊김 진단: 1/60초씩 기록해 전환 튐·떨림·셰이더 재컴파일을 전후 비교)
+- 이 스킬의 `scripts/`: `export_model.mjs`, `pack_clips.py`, `pack_models.mjs`(`npm i meshoptimizer`), `motion_sheet.py`, `hit_points.py`, `battle_qa.py`, `battle_check.py`, `battle_shots.py`, `motion_probe.py`·`motion_jerk.py`(끊김 진단: 1/60초씩 기록해 전환 튐·떨림·셰이더 재컴파일을 전후 비교), `motion_pop_check.py`(그 기록에서 한 프레임 튐을 실패로)
 - 이 스킬의 `assets/runtime/`: `fighter.js`(인물 만들기, 윤곽선, 주먹 쥐기), `sword.js`(칼 모델: 검·도, 수술), `assets.js`(모델·모션 불러오기와 압축 풀기), `fx.js`(입자·검광·먹 얼룩·충격파), `battle.js`(전투 엔진), `scripts.example.js`('무명검' 안무 7개), `preview.js`·`preview.html`(모션 미리 보기), `debug.js`·`debug.html`(손·검 클로즈업, 칼끝 궤적), `assets/clip_table.example.json`
 - 게임 쪽 연결: `game-dev/web-visual-novel` 시작 키트의 `%battle` 연출(엔진이 `battle.js`를 불러 `window.VNBattle.play(id, ctx)`를 부른다)
 
@@ -107,6 +107,15 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 - 카메라는 `follow()`가 두 사람의 자리·간격·도약 높이를 계속 따라가고, 닿는 순간 `punch()`로 훅 당겼다 놓는다. 옷자락은 셰이더가 움직임 반대로 늦게 끌고, 빠른 동작에는 `ghost()` 잔상을 남긴다.
 - 한 번은 `battle_qa.py`와 함께 발 미끄러짐을 잰다: 디딘 발이 움직인 거리 ÷ 몸이 간 거리('무명검' 대련 1.43 → 0.41), 초당 합 수(0.46 → 0.73).
 
+### 코드로 얹는 동작: 내딛기와 조준 (2026-12-29, '무광 수은 화가')
+
+클립이 짧아 찌르기가 '하다 만 것'처럼 보이면 코드로 더 깊게 민다. 정지 화면으로는 안 보이는 튐이 생기기 쉬우니 `motion_pop_check.py`로 확인한다.
+
+- 당기기 → 밀기 → 버티기 → 빼기로 나누고, 밀기는 시작 자세에서 0.22~0.29초짜리 S 곡선으로 한다. 지수 감쇠는 첫 프레임이 가장 빨라 순간 이동처럼 보인다.
+- 버티는 동안 클립은 거의 멈추고(0.04배), 앞으로 간 거리는 뒤이은 걸음에서 조금씩 갚는다. 키 2.8m 보스 기준 깊이 2.6~3.3m, 버티기 0.3~0.6초.
+- 무기 방향은 벡터를 직선으로 섞지 말고 두 방향의 회전축으로 돌리며 각속도에 상한을 둔다. 조준 비율은 당길 때부터 찌르기가 끝날 때까지 유지한다.
+- 얹는 자세의 모든 값에 같은 섞기 비율을 곱한다. 하나라도 빠지면 시작과 끝 프레임에 꺾인다.
+
 ### 5. 타격감
 
 한 번의 '닿는 순간'에 여러 감각을 짧게 겹친다(`battle.js`의 `attack`이 한다): 히트스톱(0.075초, 큰 타격 0.15초) + 흰 번쩍임 + 카메라 흔들림 + 불티·먹물 입자 + 검기 + 먹 얼룩 + 수비자 밀림·기울어짐(스프링) + 소리 둘(베는 소리, 맞는 소리). 결정타는 느린 화면 + 집중선 + 초식 이름 붓글씨.
@@ -141,6 +150,7 @@ python3 scripts/battle_qa.py --game 게임폴더 --out qa                       
 python3 scripts/battle_qa.py --game 게임폴더 --out qa_p --size 390x844        # 세로 화면
 python3 scripts/battle_qa.py --game 게임폴더 --out qa --hit-sheet --no-shots   # 타격마다 [닿는 순간, 2칸 뒤, 4칸 뒤]를 크게: 검·검기 방향 보기
 python3 scripts/battle_check.py --game 게임폴더                               # 실시간 루프로 모든 %battle 이 끝까지 도는가
+python3 scripts/motion_pop_check.py 기록.json --height 1.7                    # motion_probe.py 기록에서 한 프레임에 튀는 곳을 실패로
 ```
 
 - `battle_qa.py`는 `__bManual`로 실시간 루프를 세우고 `tick(1/30)`을 직접 불러, 전투를 처음부터 끝까지 같은 걸음으로 돌린다. 수치 기준: 목·머리 꺾임 75° 이하, 발이 뜨거나 꺼지지 않음, 두 인물 겹침 없음, 순간 이동 없음, **맞음·막힘에서 칼날이 상대 몸 0.45 안**, **타격 이펙트가 칼날 0.2 안**, **합 사이 둘 다 서 있는 시간 1.6초 이하**(끝맺는 장면 제외), **검 없는 인물의 검 동작 없음**, 페이지 오류 없음, 끝난 뒤 다음 대사로 넘어감.
@@ -158,8 +168,9 @@ python3 scripts/battle_check.py --game 게임폴더                             
 | 1 모델 | 필요한 포인트 합계를 사용자에게 알리고 잔액을 확인했다. 가장 중요한 것(모델·모션)부터 실행했다 | 사용자 확인, `get_account_and_pricing` |
 | 2 변환 | 모델이 미리 보기에서 보이고 텍스처가 맞게 입혀졌다 | `scripts/motion_sheet.py` (모델이 안 보이면 실패) |
 | 3 구간 | 쓸 클립마다 대조표로 구간을 읽었다. 손 클로즈업에서 검을 쥐고 있고, 공격 클립마다 칼끝 기준 `hit`·`pos`가 있다 | `scripts/motion_sheet.py`, `scripts/hit_points.py`, `scripts/pack_clips.py` |
-| 4 엔진 | 모든 전투가 가로·세로 화면에서 수치 기준을 통과하고, 실시간으로도 끝나 다음 대사로 넘어간다 | `scripts/battle_qa.py`, `scripts/battle_check.py` |
-| 5 구도 | 전투마다 가로·세로 대조표를 끝까지 봤다: 검을 쥠, 타격이 닿음, 인물이 화면 안, 효과·앞사람이 가리지 않음 | `scripts/battle_qa.py` 대조표 (사람이 봄) |
+| 4 동작 | 전투 한 편의 기록에서 몸이 한 프레임에 튀는 곳이 없다 | `scripts/motion_probe.py`, `scripts/motion_pop_check.py` |
+| 5 엔진 | 모든 전투가 가로·세로 화면에서 수치 기준을 통과하고, 실시간으로도 끝나 다음 대사로 넘어간다 | `scripts/battle_qa.py`, `scripts/battle_check.py` |
+| 6 구도 | 전투마다 가로·세로 대조표를 끝까지 봤다: 검을 쥠, 타격이 닿음, 인물이 화면 안, 효과·앞사람이 가리지 않음 | `scripts/battle_qa.py` 대조표 (사람이 봄) |
 
 ## 확인 목록
 

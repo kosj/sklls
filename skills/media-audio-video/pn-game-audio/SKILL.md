@@ -4,7 +4,7 @@ description: "게임 효과음·기합·배경음을 생성 또는 편집하고 
 metadata:
   category: media-audio-video
   tags: [unreal, audio, sfx, 효과음, 기합, bgm, elevenlabs, varco, loudness]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: ""
 ---
@@ -40,7 +40,7 @@ metadata:
 - 비교 시 모듈·최종 음량·배경 음악·실제 명중 수·녹음 경로를 기록한다. 조건이 다른 전체 믹스의 피크 차이를 특정 음원의 변화로 단정하지 않는다.
 - 대상별 확인표를 채운 뒤 소유한 검수 에디터를 닫는다. 빠진 항목이나 변경된 음량만 추가 확인하고 통과한 전체 동작을 반복하지 않는다.
 
-PCM16 WAV의 신호·샘플 피크·RMS·풀스케일 샘플은 다음 도구로 확인한다. 이 검사는 true peak·왜곡의 부재·음색 적합성·스피커 청취를 증명하지 않는다.
+PCM16 WAV의 신호·샘플 피크·RMS·풀스케일 샘플은 다음 도구로 확인한다. `scripts/sfx_event_split.py`는 생성 파일을 소리 한 번 단위로 쪼개고 `--single`로 단발인지 검사한다. PNInspectAudio 검사는 true peak·왜곡의 부재·음색 적합성·스피커 청취를 증명하지 않는다.
 
 ```text
 python scripts/PNInspectAudio.py <record.wav> --require-signal --require-no-clipping --report <new-report.json>

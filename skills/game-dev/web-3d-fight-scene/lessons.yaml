@@ -5,6 +5,7 @@
 # 이 스킬을 실제로 써서 검증한 작품 (이름과 주소)
 validated_on:
   - "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)"
+  - "무광 수은 화가 — three.js 3D 보스, 붓창 공격과 글씨 연출 (2026-12)"
 
 lessons:
 # 항목 형식 (python3 scripts/lessons.py add 로 넣으면 이 형식으로 붙습니다)
@@ -295,7 +296,7 @@ lessons:
     scope: general
     level: structure
     where: assets/runtime/fighter.js
-    count: 1
+    count: 2
 
   - id: ai-motion-jitter
     problem: "서 있을 때 몸이 바르르 떨림"
@@ -304,7 +305,7 @@ lessons:
     scope: general
     level: structure
     where: assets/runtime/fighter.js
-    count: 1
+    count: 2
 
   - id: crossfade-pops
     problem: "동작이 바뀌는 순간 칼끝·머리가 튐(전환 프레임 가속이 평소의 80~250배)"
@@ -322,7 +323,7 @@ lessons:
     scope: general
     level: structure
     where: assets/runtime/fx.js
-    count: 1
+    count: 2
 
   - id: blade-base-in-comment
     problem: "막기·맞기 이펙트 위치 계산에 쓰는 칼날 기준점이 늘 (0,0,0)"
@@ -364,6 +365,33 @@ lessons:
     problem: "고친 전투 코드가 반영되지 않은 채 검사가 통과했다"
     cause: "번들러 출력을 마지막 줄만 봐서 '1 error'를 놓쳤고, 검사는 옛 빌드로 돌았다"
     fix: "빌드 명령은 종료 코드를 그대로 두고(파이프에는 set -o pipefail) error 줄을 찾아본 뒤 검사한다"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: lunge-teleports
+    problem: "코드로 넣은 찌르기 내딛기에서 몸이 한 프레임에 28~51cm 튐. 정지 화면과 대조표로는 멀쩡해 보임"
+    cause: "목표까지 지수 감쇠로 다가가면 첫 프레임이 가장 빠르다. 1.35m를 0.05초 만에 가려 했다"
+    fix: "내딛기는 시작 자세에서 0.22~0.29초짜리 S 곡선으로 민다(당기기 → 밀기 → 버티기 → 빼기). motion_pop_check.py가 한 프레임 튐을 실패로 잡는다"
+    scope: general
+    level: check
+    where: scripts/motion_pop_check.py
+    count: 1
+
+  - id: overlay-pose-partly-weighted
+    problem: "코드로 얹은 자세가 시작하고 끝나는 프레임에 상체가 툭 꺾임"
+    cause: "섞는 비율을 손에만 곱하고 상체 회전에는 곱하지 않음"
+    fix: "얹는 자세의 모든 값(손, 상체, 고개, 무기)에 같은 비율을 곱한다. motion_pop_check.py로 시작과 끝 프레임까지 기록해 확인한다"
+    scope: general
+    level: check
+    where: scripts/motion_pop_check.py
+    count: 1
+
+  - id: weapon-aim-flips
+    problem: "무기 방향이 반대쪽으로 바뀔 때 한 프레임에 뒤집힘(창끝 56cm). 찌르기 직전에는 붓끝이 위로 들렸다 내려옴"
+    cause: "방향 벡터를 직선으로 섞고 정규화해서, 정반대에 가까우면 가운데를 지나며 뒤집힌다. 조준 비율도 당기기에서 밀기로 넘어갈 때 0으로 떨어졌다"
+    fix: "두 방향의 회전축으로 돌리고 초당 각도에 상한을 둔다(쉴 때 8, 공격 42rad/s). 조준 비율은 당길 때부터 찌르기가 끝날 때까지 유지한다"
     scope: general
     level: guide
     where: SKILL.md

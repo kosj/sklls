@@ -1,6 +1,7 @@
 # 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
 validated_on:
 - ProjectN 여검사·원소 마도사·버서커 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+- 무광 수은 화가 — three.js 3D 보스, 붓창 공격과 글씨 연출 (2026-12)
 lessons:
 - id: silent-recording-passed
   problem: 소리가 난 줄 알았는데 녹음이 무음
@@ -21,7 +22,15 @@ lessons:
 - id: one-shot-prompt-gives-many
   problem: 단발로 요청한 소리에 같은 소리가 4~7번 들어 있음
   cause: 생성 프롬프트의 길이와 단발 요구는 보장되지 않음
-  fix: 사건 단위로 쪼개 재고 골라 씀
+  fix: sfx_event_split.py가 사건 단위로 쪼개 재고 잘라 줌. 넣기 전에 --single로 한 번뿐인지 확인
+  scope: general
+  level: structure
+  where: scripts/sfx_event_split.py
+  count: 2
+- id: ambience-too-short
+  problem: "배경 환경음을 요청했는데 실제 소리가 1.4~1.7초뿐이라 반복하면 티가 남"
+  cause: "varco_text_to_sound는 길이를 지정할 수 없고 짧게 끝날 수 있음"
+  fix: "바람 같은 배경음은 잡음과 대역 필터, 느린 음량 변화로 직접 합성한다(Web Audio). 생성음은 단발에 쓴다"
   scope: general
   level: guide
   where: references/authoring.md
