@@ -1,0 +1,94 @@
+# 교훈 장부. 겪은 문제와 반영한 곳.
+validated_on:
+  - "ProjectN (UE 5.9 실사풍 액션 RPG, 비공개. 마을과 전투 필드 11곳)"
+
+lessons:
+  - id: mirrored-part-is-a-hole
+    problem: 블렌더에서 멀쩡하던 계단이 게임에서 검은 구멍으로 보임
+    cause: 거울로 뒤집은 면의 뒷면을 블렌더는 그리고 엔진은 그리지 않음
+    fix: 반입 전에 사방에서 광선을 쏘아 뒷면이 보이는 비율을 잰다
+    scope: general
+    level: check
+    where: scripts/backface_check.py
+    count: 2
+  - id: map-files-only-on-one-pc
+    problem: 올린 맵이 다른 PC에서 깨질 수 있었음 (맵이 쓰는 새 애셋이 git에 없음)
+    cause: 새 애셋을 눈으로 골라 담음
+    fix: 맵의 의존 목록을 엔진에서 뽑아 git과 맞춰 보고, 빠진 것이 있으면 실패하게 한다
+    scope: general
+    level: check
+    where: scripts/map_needs.py
+    count: 1
+  - id: engine-killed-by-memory
+    problem: 맵 작업이 도중에 죽음
+    cause: 같은 PC에서 다른 에디터가 함께 돌아 메모리 한도를 넘음
+    fix: 시작 전에 빈 메모리를 두 번 확인하고, 모자라면 시작하지 않는다
+    scope: general
+    level: check
+    where: scripts/wait_memory.ps1
+    count: 2
+  - id: unknown-surface-in-the-picture
+    problem: 회색 판, 네모난 구멍, 떠 있는 조각이 어느 물체인지 몰라 엉뚱한 것을 고침
+    cause: 위치나 상자 크기로 짐작함
+    fix: 후보를 하나씩 숨겨 찍고, 후보가 없으면 비트마다 절반씩 숨겨 찍는다
+    scope: general
+    level: checklist
+    where: scripts/hide_by_name.py
+    count: 3
+    manual_reason: 사진에서 그 면이 사라졌는지는 사람이 봐야 한다
+  - id: collision-comes-back
+    problem: 끈 충돌이 맵을 다시 열면 되살아나 장식이 길을 막음
+    cause: 메시의 기본 충돌 사용이 켜진 채로 충돌만 끔
+    fix: 충돌 프로파일 이름으로 끄고, 맵을 다시 연 뒤에 확인한다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+  - id: monster-erases-its-own-path
+    problem: 배치한 몬스터 13마리와 용이 제자리에 서 있음
+    cause: 몬스터의 충돌 상자가 길 지도를 깎음. 용은 바닥의 낮은 돌에 걸림
+    fix: 몬스터는 길 지도에 영향을 주지 않게 하고, 보스 상자 크기로 겹침을 검사한다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+  - id: sun-too-strong-for-effects
+    problem: 배포판에서 날개와 기술의 불 효과가 보이지 않음
+    cause: 해를 실제 한낮 세기로 두어 효과의 발광이 검게 묻힘
+    fix: 해, 노출 범위, 고정 발광을 함께 낮추고 모든 캐릭터의 효과를 다시 찍는다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+  - id: materials-with-the-big-map-open
+    problem: 재질을 다시 만들다 에디터 메모리가 84GB를 넘음
+    cause: 큰 맵을 연 채로 고칠 때마다 렌더 상태를 새로 만듦
+    fix: 재질 작업은 빈 맵에서 한다
+    scope: general
+    level: guide
+    where: references/unreal-traps.md
+    count: 1
+  - id: removed-trees-come-back
+    problem: 손으로 뺀 나무가 다시 나타남
+    cause: 식물 그래프의 자동 재생성이 켜져 있어 다른 물건을 지울 때 다시 돎
+    fix: 자동 재생성을 끄고, 빼는 작업은 마지막에 한다
+    scope: general
+    level: guide
+    where: references/unreal-traps.md
+    count: 1
+  - id: absolute-scores-wobble
+    problem: 분명히 나아졌는데 점수가 내려감
+    cause: 채점마다 심사자가 달라 절대 점수가 움직임
+    fix: 진전은 순서를 섞은 앞뒤 사진의 쌍 비교로 본다
+    scope: general
+    level: guide
+    where: references/review.md
+    count: 1
+  - id: exit-code-zero-after-crash
+    problem: 게임이 죽었는데 작업이 성공으로 적힘
+    cause: 감싼 스크립트가 종료 코드만 봄
+    fix: 나와야 할 사진의 수를 세어 확인한다
+    scope: general
+    level: guide
+    where: references/unreal-traps.md
+    count: 1

@@ -60,7 +60,9 @@
         "godot-title-diorama",
         "godot-web-performance",
         "itch-io-html5-release",
+        "unreal-map-production",
         "unreal-niagara-vfx",
+        "unreal-water-weather-contact",
         "web-3d-fight-scene",
         "web-rhythm-game",
         "web-visual-novel"
@@ -681,6 +683,33 @@
       "lessons": "skills/game-dev/itch-io-html5-release/lessons.yaml"
     },
     {
+      "name": "unreal-map-production",
+      "category": "game-dev",
+      "description": "언리얼 엔진에서 실사풍 게임 맵(마을, 전투 필드, 유적, 절벽, 숲)을 스크립트로 만들고 고치고 검수할 때 사용. 맵 완성도 점수가 오르지 않음, 이상한 면이나 검은 구멍이 어느 물체인지 모름, 물건이 뜨거나 묻힘, 몬스터나 보스가 제자리에 섬, 큰 맵에서 에디터 메모리가 터짐, 맵을 다시 열면 설정이 돌아옴, 다른 PC에서 맵이 깨짐, 게임 화면 촬영과 비교 검수가 필요할 때도 사용. Unreal Engine level design, environment art pipeline, headless editor jobs, PCG, Nanite, navmesh, visual review, capture.",
+      "tags": [
+        "unreal",
+        "언리얼",
+        "level-design",
+        "맵",
+        "환경",
+        "environment",
+        "pcg",
+        "nanite",
+        "landscape",
+        "navmesh",
+        "review",
+        "검수",
+        "촬영",
+        "automation"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/game-dev/unreal-map-production",
+      "skill_md": "skills/game-dev/unreal-map-production/SKILL.md",
+      "lessons": "skills/game-dev/unreal-map-production/lessons.yaml"
+    },
+    {
       "name": "unreal-niagara-vfx",
       "category": "game-dev",
       "description": "Design, author, integrate, bake, cache, and profile Unreal Engine combat VFX with Niagara, Niagara Fluids, materials, ribbons, mesh/sprite renderers, Blueprint, and Sequencer. Use for gameplay-timed effects, Sim Cache versus flipbook decisions, Effect Types, scalability, and packaged-build visual QA. 언리얼 나이아가라 이펙트 제작: 검기, 바닥 균열, 회전 불, 폭발이 어색할 때(검기가 어떤 각도에서 안 보임, 불이 네모나게 잘림, 바위가 떠 보임), Sim Cache와 플립북 선택, 최적화에 사용.",
@@ -701,6 +730,35 @@
       "path": "skills/game-dev/unreal-niagara-vfx",
       "skill_md": "skills/game-dev/unreal-niagara-vfx/SKILL.md",
       "lessons": "skills/game-dev/unreal-niagara-vfx/lessons.yaml"
+    },
+    {
+      "name": "unreal-water-weather-contact",
+      "category": "game-dev",
+      "description": "언리얼 엔진에서 폭포·비·눈이 캐릭터 몸에 실제로 닿는 것처럼 만들 때 사용. 폭포가 투명한 물처럼 안 보임, 몸에 물이 갈라지지 않음, 젖은 피부와 마름, 날개·얼굴에서 떨어지는 물방울, 몸과 머리카락에 쌓이고 떨어지는 눈, 폭포 앞에서 머리카락(Groom)이 사라짐, 호수에 비친 폭포가 검음, 흐린 날·밤·노을의 물보라와 안개 색을 고칠 때도 사용. Unreal Engine waterfall, wet skin, rain, snow accumulation on characters, water interaction, hair strands behind translucency, weather system.",
+      "tags": [
+        "unreal",
+        "언리얼",
+        "waterfall",
+        "폭포",
+        "wetness",
+        "젖음",
+        "rain",
+        "비",
+        "snow",
+        "눈",
+        "weather",
+        "날씨",
+        "shader",
+        "셰이더",
+        "groom",
+        "머리카락"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/game-dev/unreal-water-weather-contact",
+      "skill_md": "skills/game-dev/unreal-water-weather-contact/SKILL.md",
+      "lessons": "skills/game-dev/unreal-water-weather-contact/lessons.yaml"
     },
     {
       "name": "web-3d-fight-scene",

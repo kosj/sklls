@@ -1,0 +1,129 @@
+# 교훈 장부. 겪은 문제와 반영한 곳.
+validated_on:
+  - "ProjectN (UE 5.9 실사풍 액션 RPG, 비공개. 폭포 하나, 날씨 전체, 영웅 셋)"
+
+lessons:
+  - id: two-shader-params-one-line
+    problem: C++ 컴파일은 통과했는데 게임이 시작하자마자 멈춤
+    cause: 전역 셰이더 매개변수 둘을 한 줄에 선언함 (float3 A, B;)
+    fix: 한 줄에 하나씩 선언하고, 빌드 전에 검사 스크립트를 돌린다
+    scope: general
+    level: check
+    where: scripts/usf_lint.py
+    count: 1
+  - id: code-behind-comment
+    problem: 먼지가 쌓이지 않는데 오류가 하나도 없음
+    cause: 한 줄짜리 긴 식 가운데 // 주석을 넣어 뒤의 식이 통째로 사라짐
+    fix: 줄 가운데 주석은 여닫는 주석으로 쓰고 검사 스크립트를 돌린다
+    scope: general
+    level: check
+    where: scripts/usf_lint.py
+    count: 1
+  - id: float-noise-hash
+    problem: 얼룩과 번개 하늘이 네모나게 잘리거나 유리 조각처럼 깨짐
+    cause: 소수로 만든 잡음 해시가 좌표나 게임 시간이 커지면 이웃 칸에서 다른 값을 냄
+    fix: 정수 해시로 바꾸고 검사 스크립트로 남은 곳을 찾는다
+    scope: general
+    level: check
+    where: scripts/usf_lint.py
+    count: 2
+  - id: custom-node-silent-stop
+    problem: 재질을 만들다가 에디터가 아무 말 없이 멈춤
+    cause: Custom 노드의 셰이더 글에 오류가 있었음
+    fix: 엔진을 켜기 전에 밖에서 컴파일한다
+    scope: general
+    level: check
+    where: scripts/custom_node_check.py
+    count: 1
+  - id: film-does-not-open-in-chat
+    problem: 보낸 영상이 받는 쪽에서 보이지 않음
+    cause: 파일이 크고 색인(moov)이 뒤에 있었음
+    fix: 색인을 앞으로 옮기고 크기 한도를 넘으면 실패하게 한다
+    scope: general
+    level: check
+    where: scripts/mp4_faststart.py
+    count: 1
+  - id: points-face-the-wrong-way
+    problem: 날개와 머리에 눈이 쌓이지 않음
+    cause: 고르게 뽑은 점이 깃털 아랫면에 몰리거나 정수리에 하나도 없었음. 먼저 세운 추측(빛나는 재질, 날갯짓, 머리숱)은 틀림
+    fix: 필요한 자리는 반드시 뽑고, 점의 수와 방향을 로그로 먼저 읽는다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 2
+    manual_reason: 점의 분포는 엔진 실행 중의 로그에서 나오고 캐릭터마다 달라, 그 로그를 읽는 관문으로 둔다
+  - id: flakes-hang-in-the-air
+    problem: 머리 둘레에 눈송이가 색종이처럼 떠 있음
+    cause: 넓은 원 안에 뿌린 눈송이 가운데 뒤에 머리가 없는 것도 그림
+    fix: 바로 뒤 몇 cm 안에 표면이 없는 픽셀은 버린다
+    scope: general
+    level: guide
+    where: references/body-contact.md
+    count: 1
+  - id: hair-cut-before-water
+    problem: 폭포 앞에서 머리카락 가장자리가 잘려 사라짐
+    cause: 단일층 물이 있는 화면에서 머리카락 깊이가 남지 않아 뒤의 반투명 물이 덧그려짐
+    fix: 머리카락 합성 순서와 깊이 기록 설정을 둘 다 켠다. 한 가지만으로는 그대로였다
+    scope: general
+    level: guide
+    where: references/body-contact.md
+    count: 1
+  - id: water-opens-above-the-body
+    problem: 물이 보이는 몸보다 1.3m 위에서 갈라짐
+    cause: 앞당겨 적은 범위를 시간으로 잡아, 빠른 물에서 큰 높이가 됨
+    fix: 높이는 미터로 잰다
+    scope: general
+    level: guide
+    where: references/body-contact.md
+    count: 1
+  - id: only-the-clothes-get-wet
+    problem: 옷만 젖고 얼굴과 몸은 마른 채였음
+    cause: 얼굴과 몸 메시가 자식 액터에 있어 영웅 액터만 보면 빠짐
+    fix: 자식 액터까지 모으고 부위별 점의 수를 로그로 확인한다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+  - id: particles-hide-the-water
+    problem: 물막 재질을 맑게 고쳐도 폭포가 여전히 불투명함
+    cause: 앞에 쌓인 물줄기 입자가 가리고 있었음
+    fix: 고치기 전에 층을 하나씩 끄고 찍어 어느 층의 문제인지 가른다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 2
+    manual_reason: 어느 층이 문제인지는 끄고 찍은 사진을 사람이 비교해야 알 수 있다
+  - id: hidden-things-show-through-clear-water
+    problem: 폭포 가운데에 자로 자른 네모난 회색 면과 매끈한 판이 보임
+    cause: 물 뒤에 놓은 각진 바위와 튀어나온 지형 면이 맑은 물 너머로 비침
+    fix: 물 뒤의 바위를 치우고 지형 면을 물린다. 범인은 하나씩 숨겨 찍어 찾는다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 2
+    manual_reason: 네모로 보이는지는 사진을 보고 판단해야 한다. 범인을 찾는 도구는 맵 제작 스킬에 있다
+  - id: lit-translucent-water
+    problem: 맑은 물이 검은 금처럼 보이고 프레임이 8ms 늘어남
+    cause: 빛을 받는 반투명 재질은 옆의 흰 물보다 훨씬 어둡게 계산됨
+    fix: 빛 계산 없는 재질에 해와 하늘 값을 직접 곱한다
+    scope: general
+    level: guide
+    where: references/waterfall-look.md
+    count: 1
+  - id: water-black-in-lake
+    problem: 호수에 비친 폭포가 검은 그물이나 상자로 보임
+    cause: 구멍이 움직이는 얇은 물막은 간접광 장면에 검게 저장됨
+    fix: 물막을 빼고 화면에 보이지 않는 흰 면을 대신 세운다
+    scope: general
+    level: guide
+    where: references/waterfall-look.md
+    count: 1
+  - id: fog-ignores-hills
+    problem: 산이 노을에 붉게 물들고 폭포 발치가 밤에 등불처럼 빛남
+    cause: 안개와 반투명 조명은 언덕과 구름의 그늘을 모름
+    fix: 해가 닿는지 광선으로 재서 안개와 물보라에 그 몫을 곱한다
+    scope: general
+    level: guide
+    where: references/weather-light.md
+    count: 2
+    manual_reason: 언덕 그늘을 엔진이 안개에 주지 않아 맵마다 해가 닿는 자리를 정해야 한다
