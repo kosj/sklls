@@ -124,9 +124,19 @@ def cmd_add(args) -> int:
     def q(v: str) -> str:
         return yaml.safe_dump(v, allow_unicode=True, width=10_000, default_style='"').strip()
 
-    block = (f"  - id: {args.id}\n    problem: {q(args.problem)}\n    cause: {q(args.cause)}\n    fix: {q(args.fix)}\n"
-             f"    scope: {args.scope}\n    level: {args.level}\n    where: {args.where}\n    count: 1\n")
-    path.write_text(text.rstrip("\n") + "\n\n" + block, encoding="utf-8")
+    # 장부마다 목록 들여쓰기가 다르다('- id' 앞 0칸 또는 2칸). 이미 있는 항목에 맞춘다
+    m = re.search(r"^( *)-\s+id:", text, re.M)
+    pad = m.group(1) if m and doc.get("lessons") else "  "
+    block = (f"{pad}- id: {args.id}\n{pad}  problem: {q(args.problem)}\n{pad}  cause: {q(args.cause)}\n{pad}  fix: {q(args.fix)}\n"
+             f"{pad}  scope: {args.scope}\n{pad}  level: {args.level}\n{pad}  where: {args.where}\n{pad}  count: 1\n")
+    new = text.rstrip("\n") + "\n\n" + block
+    try:  # 형식이 깨진 장부는 쓰지 않는다
+        ids = [l.get("id") for l in yaml.safe_load(new)["lessons"]]
+    except (yaml.YAMLError, KeyError, TypeError, AttributeError) as e:
+        sys.exit(f"{path.relative_to(ROOT)}에 넣으면 형식이 깨져 적지 않았습니다. 장부의 들여쓰기를 확인하세요: {e}")
+    if ids.count(args.id) != 1:
+        sys.exit(f"{path.relative_to(ROOT)}에 항목이 제대로 붙지 않아 적지 않았습니다")
+    path.write_text(new, encoding="utf-8")
     print(f"적었습니다: {path.relative_to(ROOT)} [{args.id}]")
     report(skill_dir, args.id)
     return 0
