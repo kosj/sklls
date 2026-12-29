@@ -1,0 +1,71 @@
+{
+ "prefix": "f",
+ "fps": 60,
+ "warmup_s": 3.0,
+ "note": "Struck body check (2026-12-25): basic sword hits on the fire dragon of the combat lab. Compare pn.Combat.HitShake 0 and 1. The dragon comes to the player. Same fight through the player camera.",
+ "camera": {
+  "mode": "game",
+  "game_mode": "BackView"
+ },
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Spine2",
+    "Bip001-Neck2",
+    "Bip001-Head",
+    "Bone-L-Wing_01",
+    "Bone-R-Wing_01",
+    "Bip001-L-Foot",
+    "Bip001-R-Foot"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "ShowHUD",
+    "PNLabFireDragon"
+   ],
+   "capture": false
+  },
+  {
+   "label": "close",
+   "seconds": 2.6,
+   "input": [
+    0,
+    -1
+   ],
+   "capture": false
+  },
+  {
+   "label": "combo",
+   "seconds": 4.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "rest",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+# bash cannot run these with Windows line ends, and this repository turns text files into them on checkout
+*.sh text eol=lf

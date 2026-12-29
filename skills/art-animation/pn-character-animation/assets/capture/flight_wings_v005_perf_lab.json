@@ -1,0 +1,85 @@
+{
+ "note": "GPU cost of the drawn wings: hover in place, 10 s CSV window (GPU stats). Run once with -GameArgs -dpcvars=pn.Swordswoman.WingsV005=0 (old wings) and once without, then compare with PNWingsPerf.py.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 8.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "perf",
+   "seconds": 11.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "r.GPUCsvStatsEnabled 1",
+    "csvprofile START"
+   ]
+  },
+  {
+   "label": "end",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "csvprofile STOP"
+   ]
+  },
+  {
+   "label": "shot",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ]
+  }
+ ]
+}

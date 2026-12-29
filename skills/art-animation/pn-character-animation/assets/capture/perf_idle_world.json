@@ -1,0 +1,62 @@
+{
+ "note": "Perf idle (2026-11-21): stand still in a real map; CSV profile (GPU stats) over a 10 s idle window via segment exec; frames are not written except one.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 230,
+  "height": 135,
+  "look_height": 128,
+  "azimuth_deg": 150,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "idle_perf",
+   "seconds": 10.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "r.GPUCsvStatsEnabled 1",
+    "csvprofile START"
+   ]
+  },
+  {
+   "label": "end",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "csvprofile STOP"
+   ]
+  },
+  {
+   "label": "shot",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  }
+ ]
+}

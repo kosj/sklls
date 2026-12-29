@@ -1,0 +1,28 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+validated_on:
+- ProjectN 원소 마도사 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+lessons:
+- id: no-agreed-target-frame
+  problem: 완성한 뒤 거절되고 다시 만드는 일이 반복됨
+  cause: 어떤 화면이 목표인지 먼저 합의하지 않음
+  fix: 준비/방출/명중/소멸 그림을 게임 화면 위에 그려 먼저 승인받음
+  scope: general
+  level: checklist
+  where: SKILL.md
+  count: 1
+- id: brief-with-missing-parts
+  problem: 역할과 증거가 빠진 채 완료로 적힘
+  cause: 기록 형식을 사람이 기억에 맡겨 채움
+  fix: 제작 기록을 검사기로 확인함
+  scope: general
+  level: check
+  where: scripts/validate_vfx_job.py
+  count: 1
+- id: brightness-instead-of-cause
+  problem: 효과를 밝고 크게만 고쳐도 지적이 그대로 남음
+  cause: 결함의 원인을 찾지 않고 값만 올림
+  fix: 실패 패턴 표에서 원인을 먼저 고름
+  scope: general
+  level: guide
+  where: references/art-craft.md
+  count: 1

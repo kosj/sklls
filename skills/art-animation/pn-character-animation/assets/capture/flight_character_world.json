@@ -1,0 +1,218 @@
+{
+ "note": "Flight through the real inputs (2026-11-27, mage wings; 2026-12-01 kept over the review floor, +-30 m): G take-off (wing summon), Space climb, hover views, forward flight out and back, a cast in flight, Left Ctrl descent and landing on the floor (wing fold + dissolve), ground idle and a short walk. Key presses go through the player controller (segment exec). Camera azimuths are WORLD angles (the character starts at yaw 0: 180 = its back). Check that the landed segment really is on the floor (location z ~92) before judging it. World variant: ProjectN_Main opens its title page over the review session and that page swallows input, so the plan opens the HUD page (exec \"PNPage hud\") and teleports to the Village (FieldArena has monsters that attack). Check the yaw in capture.json before reading camera azimuths as back / front.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 470,
+  "height": 150,
+  "look_height": 105,
+  "azimuth_deg": 150,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false
+  },
+  {
+   "label": "teleport",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNPage hud",
+    "pn.TeleportMain Village"
+   ]
+  },
+  {
+   "label": "stream",
+   "seconds": 12.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false
+  },
+  {
+   "label": "ground_before",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "summon",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "climb",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key SpaceBar 1"
+   ]
+  },
+  {
+   "label": "hover",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key SpaceBar"
+   ]
+  },
+  {
+   "label": "hover_back",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "hover_front",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "hover_side",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "forward_side",
+   "seconds": 1.5,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "stop",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "return_back",
+   "seconds": 1.5,
+   "input": [
+    -1,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "stop2",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 60
+  },
+  {
+   "label": "cast_frost",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_FROST",
+   "camera_azimuth_deg": 60
+  },
+  {
+   "label": "descend",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key LeftControl 1"
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "landed",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key LeftControl"
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "ground_after",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "walk_after",
+   "seconds": 1.5,
+   "input": [
+    1,
+    0
+   ],
+   "scale": 0.5,
+   "camera_azimuth_deg": 90
+  }
+ ]
+}

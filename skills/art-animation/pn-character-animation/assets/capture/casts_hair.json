@@ -1,0 +1,49 @@
+{
+ "note": "Hair in fast casts (2026-11-19): idle, then the two casts with the largest body turns (FrostWave, ElementalStorm), side camera like casts_side.json. Long hair whip / explosion check after a groom simulation change.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 420,
+  "height": 120,
+  "look_height": 105,
+  "azimuth_deg": 90,
+  "fov": 40
+ },
+ "props": [
+  {
+   "mesh": "StaffShaft",
+   "shrink_cm": 0.5,
+   "core_cm": 1.8
+  }
+ ],
+ "segments": [
+  {
+   "label": "idle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "cast_FrostWave",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_FROST"
+  },
+  {
+   "label": "cast_ElementalStorm",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_STORM"
+  }
+ ]
+}

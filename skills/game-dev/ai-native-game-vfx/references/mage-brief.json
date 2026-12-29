@@ -1,0 +1,18 @@
+{
+  "engine": {"name": "Unreal Engine", "version": "unknown"},
+  "brief": {
+    "intent": "ProjectN 원소 마도사의 실제 기본 공격과 원소 스킬4종을 전용 VFX로 제품화한다.",
+    "style": "바로크 금장 천구·남색/보라 보석. 비전 핵, 화염 팽창, 낮은 냉기 부채꼴, 표적 연결 번개, 세 펄스 폭풍을 형태로 구분한다.",
+    "camera": "현재 실제 게임 카메라의 거리·높이·FOV와 HUD를 측정해서 기록한다.",
+    "performance_budget": "미확정: 대상 하드웨어·해상도·품질·동시 시전 조건을 읽고 합격 예산을 정한다.",
+    "source_of_timing": "Source/ProjectN/Private/M01/PNElementalMageRules.cpp; 수정 시 재검증"
+  },
+  "required_checks": ["audio", "low_quality", "scene_change"],
+  "effects": [
+    {"id": "A_MAGE_BOLT", "intent": "작은 비전 핵·가는 꼬리·첫 충돌 섬광", "timing": {"release_seconds": 0.25, "duration_seconds": 0.75, "impact_driver": "collision"}, "runtime_artifact_ids": [], "engine_entries": [], "checks": {}},
+    {"id": "S_MAGE_FIREBALL", "intent": "압축 화염구와 접촉 지점의 불규칙한 팽창/연무", "timing": {"release_seconds": 0.45, "duration_seconds": 0.9, "impact_driver": "collision"}, "runtime_artifact_ids": [], "engine_entries": [], "checks": {}},
+    {"id": "S_MAGE_FROST", "intent": "전방6m/전체60도 경계와 결정 파열, 둔화 명중 피드백", "timing": {"release_seconds": 0.4, "duration_seconds": 0.9, "impact_driver": "authority_event"}, "runtime_artifact_ids": [], "engine_entries": [], "checks": {}},
+    {"id": "S_MAGE_CHAIN", "intent": "실제 최대3표적을 잇는 가는 분기와 접점 스파크", "timing": {"release_seconds": 0.35, "duration_seconds": 0.85, "impact_driver": "authority_event"}, "runtime_artifact_ids": [], "engine_entries": [], "checks": {}},
+    {"id": "S_MAGE_STORM", "intent": "반경3.5m 천구 경계·상승층·실제3회 펄스", "timing": {"release_seconds": 0.7, "duration_seconds": 3.7, "impact_driver": "authority_event", "pulse_seconds_after_approval": [1.7, 2.7, 3.7]}, "runtime_artifact_ids": [], "engine_entries": [], "checks": {}}
+  ]
+}

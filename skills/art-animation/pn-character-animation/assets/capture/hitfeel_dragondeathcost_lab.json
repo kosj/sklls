@@ -1,0 +1,121 @@
+{
+ "prefix": "f",
+ "warmup_s": 3.0,
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Spine2",
+    "Bip001-Neck2",
+    "Bip001-Head",
+    "Bone-L-Wing_01",
+    "Bone-R-Wing_01",
+    "Bip001-L-Foot",
+    "Bip001-R-Foot"
+   ]
+  }
+ ],
+ "fps": 20,
+ "note": "Same as hitfeel_dragondeathgame_lab.json, with a CSV profile of the death (frame, render thread and GPU time; Saved/Profiling/CSV).",
+ "camera": {
+  "mode": "game",
+  "game_mode": "BackView"
+ },
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD",
+    "PNLabFireDragon"
+   ]
+  },
+  {
+   "label": "close",
+   "seconds": 3.1,
+   "input": [
+    0,
+    -1
+   ],
+   "capture": false
+  },
+  {
+   "label": "press0",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNLabFireDragonWeak",
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free0",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "press1",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNLabFireDragonWeak",
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free1",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "away",
+   "seconds": 1.6,
+   "input": [
+    0,
+    1
+   ],
+   "capture": true,
+   "exec": [
+    "r.GPUCsvStatsEnabled 1",
+    "CsvProfile Frames=230"
+   ]
+  },
+  {
+   "label": "death",
+   "seconds": 10.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true
+  }
+ ]
+}

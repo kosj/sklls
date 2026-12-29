@@ -1,0 +1,53 @@
+{
+ "note": "Back of the head in a real map (2026-11-21): the scalp groom / waist-length groom boundary under the crown.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 110,
+  "height": 168,
+  "look_height": 152,
+  "azimuth_deg": 180,
+  "fov": 35
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "turn180",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "turn145",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 145
+  },
+  {
+   "label": "turn215",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 215
+  }
+ ]
+}

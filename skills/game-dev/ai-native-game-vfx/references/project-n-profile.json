@@ -1,0 +1,201 @@
+{
+  "profile_id": "project-n-elemental-mage-vfx-partial-v001",
+  "profile_revision": 2,
+  "initial_observed_date": "2026-10-25",
+  "observed_date": "2026-10-26",
+  "scope": "ProjectN evidence and project-relative paths only; these paths and candidate values are not portable skill defaults.",
+  "engine": {
+    "name": "Unreal Engine",
+    "version_family": "5.8",
+    "exact_build": "read installed engine and loaded module",
+    "observed_project_editor_build": 461126,
+    "observed_loaded_module_sha256": "51a1755cf55a57bc297ba792885017fddf76dd4718cc9ce2be54601431802c1a"
+  },
+  "validation_state": "Fireball V039 saved and canonical native playback observed; user AAA, audio, performance and V039 cook acceptance pending",
+  "paths_relative_to_project": {
+    "process": "Docs/Characters/CHR_002_ElementalMage/PNElementalMageFXProductionProcess.md",
+    "rules": "Source/ProjectN/Private/M01/PNElementalMageRules.cpp",
+    "combat": "Source/ProjectN/Private/M01/PNElementalMageCombat.cpp",
+    "presentation": "Source/ProjectN/Private/M01/PNElementalSpellPresentation.cpp",
+    "concept": "ContentSource/ElementalMage/FX/Concept/PNElementalMage_FX_Concept_V001.png",
+    "combat_tests": "Saved/PNElementalMagePilot/CombatRules/PNMageRulesSummary.json",
+    "sigil_source_v001": "ContentSource/ElementalMage/FX/Textures/PN_CelestialSigil_Source_V001.png",
+    "sigil_source_v002": "ContentSource/ElementalMage/FX/Textures/PN_CelestialSigil_Source_V002.png",
+    "sigil_source_qa": "Saved/PNElementalMagePilot/PNSigilSourceQA.json",
+    "fireball_release_v039": "Docs/Characters/CHR_002_ElementalMage/PNFireballReviewReleaseV039.json",
+    "fireball_author_handoff_v039": "Saved/PNElementalMagePilot/FireballV039/PNFireballAuthorHandoffV039.json",
+    "fireball_capture_v039": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Final/PNFireballContinuousCapture_461126_29236_20261026T094622.json",
+    "fireball_source_avi_v039": "Saved/PNElementalMagePilot/FXReviewEditorUser/Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Final/Movies/PNMageFireball_461126_29236_20261026T094622.avi",
+    "fireball_movie_v039": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Final/PNMageFireballV039.mp4",
+    "fireball_movie_metadata_v039": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Final/PNMageFireballV039_Review/PNMovieReviewV038.json",
+    "fireball_cleanup_v039": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Final/PNFinalFireballEditorHandoffV039.json",
+    "fireball_baseline_capture_v038": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/PNFireballContinuousCapture_461125_6856_20261026T091919.json",
+    "fireball_baseline_movie_v038": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Baseline/PNMageFireballBaselineV039.mp4",
+    "fireball_baseline_metadata_v038": "Saved/PNElementalMagePilot/IntegratedReviewV039/Fireball/Baseline/PNMageFireballBaselineV039_Review/PNMovieReviewV038.json",
+    "fireball_author_tool_v039": "Docs/Tools/PNElementalMageBuildFireballV039.py",
+    "fireball_final_capture_tool_v039": "Docs/Tools/PNElementalMageCaptureFinalFireballV039.py",
+    "fireball_native_recorder_tool_v039": "Docs/Tools/PNElementalMageCaptureFireballV039.py",
+    "fireball_warmup_tool_v039": "Docs/Tools/PNElementalMageWarmFireballV039.py",
+    "movie_review_tool": "Docs/Tools/PNElementalMageReviewMovieV038.py",
+    "manual_review_launcher_cmd": "Docs/Tools/PNPlayMageFireballReview.cmd",
+    "manual_review_launcher_ps1": "Docs/Tools/PNPlayMageFireballReview.ps1",
+    "manual_review_project": "Saved/PNElementalMagePilot/ValidationSnapshot461126/ProjectN.uproject"
+  },
+  "engine_references_to_reverify": {
+    "material": "/Game/Characters/ElementalMage/FX/PNM_ElementalArcane_V024",
+    "fire_contact_reused": "/Game/FX/NS/fx_ns_Fire_hit001",
+    "bolt_contact_reused": "/Game/FX/PNMonsterHit/PNNS_NormalHit_Contact",
+    "crystal_mesh": "/Game/Characters/ElementalMage/Pilot/V022/PNEM_StaffCrystal_V022"
+  },
+  "engine_references_scope": "Preserved initial snapshot references; not the current V039 Fireball runtime templates.",
+  "fireball_v039": {
+    "status": "ready_for_user_visual_review",
+    "skill_id": "S_MAGE_FIREBALL",
+    "scope": "One Fireball: existing V033 cast animation and V039 charge, projectile, impact and residue.",
+    "saved_package_count": 7,
+    "niagara_system_count": 3,
+    "material_count": 4,
+    "owned_package_folder": "/Game/Characters/ElementalMage/FX/V039/Fireball/",
+    "saved_asset_names": [
+      "PNM_FireWisp_V039",
+      "PNM_FireSmoke_V039",
+      "PNM_FireCore_V039",
+      "PNM_FireImpactWisp_V039",
+      "PNNS_MageFireCharge_V039",
+      "PNNS_MageFireProjectile_V039",
+      "PNNS_MageFireImpact_V039"
+    ],
+    "runtime_templates": {
+      "FireCharge": "/Game/Characters/ElementalMage/FX/V039/Fireball/PNNS_MageFireCharge_V039.PNNS_MageFireCharge_V039",
+      "FireProjectile": "/Game/Characters/ElementalMage/FX/V039/Fireball/PNNS_MageFireProjectile_V039.PNNS_MageFireProjectile_V039",
+      "FireImpact": "/Game/Characters/ElementalMage/FX/V039/Fireball/PNNS_MageFireImpact_V039.PNNS_MageFireImpact_V039"
+    },
+    "native_authoring": {
+      "system_compile_status": "All 3 UpToDate; not compiling or stale",
+      "system_error_count": 0,
+      "system_warning_count": 0,
+      "changed_native_stack_values": 45,
+      "stored_value_mismatch_count": 0,
+      "protected_v038_v034_source_files": 12,
+      "all_protected_source_sha256_unchanged": true,
+      "new_bitmap_or_mesh_created": false,
+      "resources": "Existing AI static Wisp/Smoke density textures and native Engine Sphere; not an authored flipbook.",
+      "author_handoff_sha256": "a441dc5fcdab758873b44fe5433ac7776882928f72e1d9422184cc8b70d82b99"
+    },
+    "unchanged_gameplay": {
+      "mp_cost": 8,
+      "cooldown_seconds": 4,
+      "base_preparation_seconds": 0.45,
+      "impact_radius_cm": 200,
+      "projectile_speed_cm_per_second": 1600,
+      "max_surface_range_cm": 1400,
+      "speed_source": "Source/ProjectN/Private/M01/PNElementalProjectile.cpp",
+      "range_source": "Source/ProjectN/Private/M01/PNElementalMageRules.cpp",
+      "correction": "1400cm is range, not projectile speed; earlier V038 planning text conflated these values. Gameplay was not changed."
+    },
+    "project_specific_candidate_values": {
+      "portable_defaults": false,
+      "core_cm": [20, 14],
+      "body_cm": [88, 60],
+      "short_flow_cm": [92, 32],
+      "short_flow_lifetime_seconds": 0.1,
+      "impact_flash_cm": 95,
+      "impact_flash_lifetime_seconds": 0.09,
+      "flight_wisp_depth_fade_cm": 22,
+      "impact_wisp_depth_fade_cm": 8,
+      "causal_scope": "45 stack values and materials changed together; the comparison does not isolate DepthFade as the cause."
+    },
+    "existing_animation": {
+      "revision": "V033",
+      "source_fps": 60,
+      "source_frames": 54,
+      "source_release_frame": 27,
+      "v039_animation_changed": false,
+      "actual_pose_progress_observed": true
+    },
+    "actual_playback": {
+      "editor_build": 461126,
+      "pid": 29236,
+      "final_canonical_cast_applied_count": 1,
+      "preparation_cast_in_final_count": false,
+      "observed_mp_delta": 8,
+      "charge_projectile_impact_peak_particles": [14, 23, 50],
+      "actual_three_template_paths_match_v039": true,
+      "legacy_capture_labels": "expected_v038_templates and Fire*V034 diagnostic roles remain in the archived report; actual template paths are V039.",
+      "camera_restored": true,
+      "cleanup_errors": [],
+      "remaining_skill_effect_actors": 0,
+      "active_mage_native_effect_components": 0,
+      "remaining_mage_effect_particles": 0,
+      "cleanup_scope": "Owned skill effects and known capture/warm callbacks only; groom Niagara and global callback registries are not claimed empty.",
+      "capture_report_sha256": "b4c6c749e64fd22fdef2287c20105771a20e0d7e80ff6b57b726bc879fdb1900"
+    },
+    "actual_media": {
+      "source_pixels": [1397, 1019],
+      "encoded_pixels": [1398, 1020],
+      "padding": "One black pixel at right and bottom only; no scaling, cropping, interpolation, synthesis or retiming.",
+      "nominal_fps": "24/1",
+      "logical_avi_frames": 114,
+      "decoded_source_frames": 111,
+      "decoded_output_frames": 111,
+      "duration_seconds": 4.7499997,
+      "source_pts_preserved": true,
+      "missing_nominal_slots": 3,
+      "gap_scope": "Two initial slots and one during charge; no gap in the inspected release/impact interval.",
+      "codec": "H264/yuv420p",
+      "faststart_verified": true,
+      "audio_recorded": false,
+      "source_avi_preserved": true,
+      "metadata_reader": "ffprobe unavailable; actual installed FFmpeg 7.1 full decode/showinfo of source and output.",
+      "movie_sha256": "432e266ebc86b1d583999205b4a1a72246cf91231bba99b3764a672f2b4c56e7",
+      "metadata_sha256": "34747482fa8645854dd78d9b5ee3a6be5ca74291da08cce9018e491b1075f9ee"
+    },
+    "visual_review": {
+      "baseline_assets": "V038 under build461125; its V039 output directory name is not an asset revision.",
+      "actual_source_pts_seconds": [1.708333, 2.0, 2.083333, 2.166667],
+      "reviewed_frame_count": 4,
+      "body_and_impact_visibility_improved_over_baseline": true,
+      "tail": "Short flame flow plus separate embers; not a continuous ribbon.",
+      "impact": "Pale face-on glow at 2.083s; broad plane gone by 2.167s.",
+      "hard_sprite_rectangle_seen_in_reviewed_frames": false,
+      "shader_preparation_overlay_seen_in_reviewed_frames": false,
+      "whole_sequence_opacity_pop_acceptance": false,
+      "user_aaa_approval": "pending",
+      "final_aaa_accepted": false
+    },
+    "audio_verified": false,
+    "multi_cast_gpu_overdraw_quality_budget_verified": false,
+    "v039_cook_inclusion_verified": false,
+    "shipping_requested_for_this_revision": false,
+    "shipping_rebuilt_for_this_revision": false,
+    "manual_user_playtest_observed": false,
+    "other_work": {
+      "basic_attack_and_other_three_skills_final_art_accepted": false,
+      "frost_polish": "deferred",
+      "cloth": "paused; runtime Chaos gate defaults to 0",
+      "character_final_art_accepted": false
+    }
+  },
+  "history": [
+    {
+      "observed_date": "2026-10-25",
+      "profile_revision": 1,
+      "validation_state": "source-and-records-inspected; final runtime VFX acceptance pending",
+      "scope": "Initial references and source-only limitations preserved; V027-V034 partial evidence remains in project-n-mage.md."
+    },
+    {
+      "observed_date": "2026-10-26",
+      "profile_revision": 2,
+      "validation_state": "One V039 Fireball saved and actual native playback/media reviewed; user final art and broader acceptance pending."
+    }
+  ],
+  "not_proven": [
+    "user final AAA acceptance of Fireball V039",
+    "final dedicated art of the whole skill set and character",
+    "runtime pause/death/reload acceptance beyond the recorded Fireball cleanup",
+    "audio mix",
+    "multi-cast GPU/overdraw and quality-level performance budget",
+    "current V039 cooked VFX inclusion; earlier cook evidence does not cover this revision",
+    "other engine adapters"
+  ]
+}

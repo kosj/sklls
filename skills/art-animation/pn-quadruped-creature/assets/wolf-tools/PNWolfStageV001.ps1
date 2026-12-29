@@ -1,0 +1,16 @@
+param([string]$Tag = 'first', [string]$Shots = 'size,face,facebare,idle,walk,run,bite,bitef,leap,howl,death,lods,fight,fightold', [string]$Map = '/Game/ACE/M01/Maps/L_PN_CombatLab', [string]$At = '200,600,0', [string]$Res = '1280x720', [int]$Boot = 30, [int]$Every = 1, [string]$Exec = '', [string]$Perf = '', [string]$Groom = '', [switch]$Cold,
+      [int]$WaitMinutes = 240, [int]$TimeoutMinutes = 20)
+# The wolf on a stage in the running game (PNWolfStageV001.py), in one turn of the shared GPU. Waits for every sibling checkout, holds the display on. -Perf: only these variants of the shot perf; -Groom: this fur asset instead of the game fur (PNGA_WolfFur before there is one); -Cold: without fetching the fur of every mesh level first. Out: Saved\PNFieldMonsters\stage-<Tag>
+$ErrorActionPreference = 'Stop'; $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path; $Out = Join-Path $Root "Saved\PNFieldMonsters\stage-$Tag"; New-Item -ItemType Directory -Force $Out | Out-Null
+$spec = @{ out = $Out.Replace('\', '/'); res = $Res; map = $Map; boot = $Boot; every = $Every; shots = @($Shots -split '[, ]+'); at = @($At.Split(',') | ForEach-Object { [double]$_ }); exec = @($Exec.Split('|') | Where-Object { $_ }) }; if ($Perf) { $spec.perf = @($Perf -split '[, ]+') }; if ($Groom) { $spec.groom = $Groom }; if ($Cold) { $spec.warm = $false }; $spec = $spec | ConvertTo-Json -Depth 5
+$file = Join-Path $Out 'spec.json'; [IO.File]::WriteAllText($file, $spec, (New-Object Text.UTF8Encoding($false)))
+. (Join-Path $Root 'Docs\Characters\CHR_003_Berserker\Pipeline\unreal\PNBerserkerGpuGuardV001.ps1'); if (-not (Test-PNGpuReady)) { exit 9 }
+& (Join-Path $Root 'Docs\Tools\PNMageAAA\PNMageEngineLockV001.ps1') -Owner 'monsters(MON_002)' -Purpose "wolf stage $Tag" -GpuExclusive -WaitMinutes $WaitMinutes -Command {
+    $ErrorActionPreference = 'Continue'; while ((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB -lt 14) { Start-Sleep -Seconds 10 }
+    $null = Start-PNDisplayHold; $t0 = Get-Date; $log = Join-Path $Out 'Game.log'; $r = $Res.Split('x'); $py = (Join-Path $PSScriptRoot 'PNWolfStageV001.py').Replace('\', '/')
+    $a = "`"$Root\ProjectN.uproject`" `"$Map`" -game -windowed -ForceRes -ResX=$($r[0]) -ResY=$($r[1]) -UserDir=`"$Out/User`" -RenderOffscreen -unattended -nosplash -nosound -NoLiveCoding -PNPerfIgnoreFocus -UseFixedTimeStep -FPS=30 -ini:Engine:[/Script/NavigationSystem.RecastNavMesh]:RuntimeGeneration=Dynamic -abslog=`"$log`" -ExecCmds=`"r.RDG.AsyncCompute 0,py $py $($file.Replace('\', '/'))`""
+    $p = Start-Process 'C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList $a -PassThru; $null = $p.Handle
+    if (-not $p.WaitForExit($TimeoutMinutes * 60000)) { Stop-Process -Id $p.Id -Force; 'PNWOLF_STAGE stopped: too long' }
+    $hang = Test-PNGpuHang $log; Stop-PNDisplayHold; "PNWOLF_STAGE $Tag exit=$($p.ExitCode) gpu_hang=$hang seconds=$([int]((Get-Date) - $t0).TotalSeconds) images=$(@(Get-ChildItem $Out -Filter *.png).Count)"
+}
+if (Test-Path "$Out\Game.log") { Select-String -Path "$Out\Game.log" -Pattern 'PNWOLF|PNM01 monster visual|Failed to compile|Fatal error|LogPython: Error' | Select-Object -Last 25 | ForEach-Object { $_.Line.Substring(0, [Math]::Min(300, $_.Line.Length)) } }

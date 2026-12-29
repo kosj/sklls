@@ -1,0 +1,71 @@
+{
+ "prefix": "f",
+ "fps": 60,
+ "warmup_s": 3.0,
+ "note": "Struck body check (2026-12-25): six basic sword hits on the minotaur of the combat lab. Compare pn.Combat.HitSlow 0 and 1.",
+ "camera": {
+  "mode": "fixed",
+  "location": [
+   470,
+   1120,
+   185
+  ],
+  "look_at": [
+   1000,
+   1140,
+   135
+  ],
+  "fov": 62
+ },
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Head",
+    "Bip001-Spine1",
+    "Bip001-Pelvis",
+    "Bip001-L-Foot",
+    "Bip001-R-Foot"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "ShowHUD",
+    "PNLabSparring",
+    "PNLabSparring",
+    "PNLabSparring"
+   ],
+   "capture": false
+  },
+  {
+   "label": "combo",
+   "seconds": 4.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "rest",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "note": "Wing summon and dismissal only (2026-12-01): judge the flash with PNFlightCaptureCheckV001.py. Review levers: -dpcvars=pn.Mage.FlightFlash=0, pn.Mage.FlightGlow=0. Real map: -Map \"/Game/World/ProjectN_Main?game=/Script/ProjectN.PNElementalMageReviewGameMode\" with -PNMageReviewMapLighting and the _world variant (12 s warm-up). World variant: ProjectN_Main opens its title page over the review session and that page swallows input, so the plan opens the HUD page (exec \"PNPage hud\") and teleports to the Village (FieldArena has monsters that attack). Check the yaw in capture.json before reading camera azimuths as back / front.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 470,
+  "height": 150,
+  "look_height": 105,
+  "azimuth_deg": 180,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false
+  },
+  {
+   "label": "teleport",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNPage hud",
+    "pn.TeleportMain Village"
+   ]
+  },
+  {
+   "label": "stream",
+   "seconds": 12.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false
+  },
+  {
+   "label": "ground_before",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "descend",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "landed",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ]
+  }
+ ]
+}

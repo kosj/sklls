@@ -1,0 +1,122 @@
+{
+ "note": "Default hair wind from every heading (2026-12-01): the character faces yaw 0, 90, 180 and 270 and the face is filmed for 2 s from the front each time, so the world-space wind comes from the side, the front and behind. On 2026-11-26 the face was only judged at yaw 0.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 4.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 120,
+  "height": 160,
+  "look_height": 155,
+  "azimuth_deg": 0,
+  "fov": 30
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "yaw0",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "turn_yaw90",
+   "seconds": 0.6,
+   "input": [
+    0,
+    1
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "calm_yaw90",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "yaw90",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "turn_yaw180",
+   "seconds": 0.6,
+   "input": [
+    -1,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "calm_yaw180",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "yaw180",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "turn_yaw270",
+   "seconds": 0.6,
+   "input": [
+    0,
+    -1
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 270
+  },
+  {
+   "label": "calm_yaw270",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 270
+  },
+  {
+   "label": "yaw270",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 270
+  }
+ ]
+}

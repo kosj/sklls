@@ -1,0 +1,20 @@
+{
+ "note": "Front upper-body view of walk and run (2026-11-22): the character moves to world -X (same path as locomotion_side_v2.json) and the follow camera sits 30 deg off that direction (world azimuth 150), chest height, 2.8 m. For chest, neckline and collar poke-through and hair over the front while moving. Camera azimuth is a world angle (PlaceCamera), so it must match the movement direction.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 280,
+  "height": 135,
+  "look_height": 125,
+  "azimuth_deg": 150,
+  "fov": 40
+ },
+ "segments": [
+  {"label": "walk", "seconds": 3.0, "input": [-1, 0], "scale": 0.25},
+  {"label": "walk_stop", "seconds": 1.0, "input": [0, 0]},
+  {"label": "run", "seconds": 3.0, "input": [-1, 0], "scale": 1.0},
+  {"label": "run_stop", "seconds": 2.0, "input": [0, 0]}
+ ]
+}

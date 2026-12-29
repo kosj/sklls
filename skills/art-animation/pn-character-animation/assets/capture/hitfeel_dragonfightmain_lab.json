@@ -1,0 +1,176 @@
+{
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 6.0,
+ "ignore_focus": true,
+ "note": "The hero fights the fire dragon of the first field map by auto combat: one skill, then four or five ordinary claw attacks in a row (2026-12-29). The claw lands with the damage, the body never rests between the attacks.",
+ "camera": {
+  "mode": "follow",
+  "relative": true,
+  "distance": 1300,
+  "height": 520,
+  "look_height": 330,
+  "azimuth_deg": 165,
+  "fov": 75
+ },
+ "segments": [
+  {
+   "label": "teleport",
+   "seconds": 8,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD",
+    "PNPage hud",
+    "pn.TeleportMain Dragon"
+   ]
+  },
+  {
+   "label": "wait0",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "wait1",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "wait2",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "wait3",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight0",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight1",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight2",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight3",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight4",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight5",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight6",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  },
+  {
+   "label": "fight7",
+   "seconds": 1.25,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "PNAutoCombat 1"
+   ]
+  }
+ ]
+}

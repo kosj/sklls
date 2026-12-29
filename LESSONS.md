@@ -3,19 +3,20 @@
 > 이 파일은 `scripts/build_index.py`가 각 스킬의 `lessons.yaml`을 모아 만듭니다. 직접 고치지 마세요.
 > 새 작품을 시작할 때는 `python3 scripts/lessons.py premortem <카테고리 또는 스킬>`로 필요한 부분만 뽑아 보세요.
 
-교훈 198개 · 스킬 12개
+교훈 230개 · 스킬 19개
 
 | 단계 | 뜻 | 개수 |
 |---|---|---|
-| 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 94 |
-| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 32 |
-| 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 31 |
-| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 41 |
+| 구조 `structure` | 템플릿·도구가 그 실수를 못 하게 막음 | 101 |
+| 자동 검사 `check` | 스크립트가 실패로 알려 줌 | 35 |
+| 확인 목록 `checklist` | 관문·확인 목록에 있어 사람이 봐야 잡힘 | 38 |
+| 지침 `guide` | 글을 읽고 기억해야 지켜짐 | 56 |
 
 ## 다시 겪은 것
 
 | 스킬 | 겪은 문제 | 횟수 | 단계 | 사람 손에 둔 이유 |
 |---|---|---|---|---|
+| art-animation/pn-character-animation | 걷기가 기울고 발이 부딪친다는 지적이 다섯 번 돌아옴 | 5 | 지침 | 걸음의 자연스러움은 사람 눈으로 정해야 함. 균형과 미끄러짐 숫자는 scripts/berserker/PNBerserkerGaitReportV001.py로 재지만 합격을 자동으로 판정하지는 않음 |
 | art-animation/anime-sprite-matting | 스프라이트 가장자리·안쪽에 원래 배경이 남아 게임 화면에서 보임 (처음엔 흰 테·회색 띠, 다음엔 팔과 몸통 사이·머리끝 가닥 사이·턱과 머리카락 사이) | 3 | 자동 검사 |  |
 | game-dev/itch-io-html5-release | 새 연출을 넣거나 캐릭터를 고친 뒤에도 예전 스크린샷·움짤을 올릴 뻔함 | 3 | 자동 검사 |  |
 | game-dev/web-visual-novel | 입 벌린 그림을 소리 크기만큼 접어 반쯤 연 입을 만들었더니 작게 열 때 입술이 두 겹으로 보임 | 3 | 구조 |  |
@@ -24,6 +25,7 @@
 | game-dev/godot-movie-review | 정지 화면으로는 돌기·미끄러짐이 괜찮아 보였는데 사용자는 어색하다고 함(두 번) | 2 | 구조 |  |
 | game-dev/itch-io-html5-release | Claude 브라우저 도구로 itch.io를 쓸 수 없음 ("사이트 권한으로 차단됨", 사용자가 허용하고 Chrome을 다시 켜도 그대로) | 2 | 확인 목록 | 사이트 정책 차단이라 도구로 막거나 대신할 수 없음. 업로드 방식을 관문에서 사람이 정함 |
 | game-dev/itch-io-html5-release | 사용자가 게임 크레딧에서 생성 도구(VARCO) 표기를 빼 달라고 함. 무료 요금제 3D 에셋은 CC BY 4.0이라 표기를 지우면 조건 위반이 될 수 있었음 | 2 | 지침 | 표기 의무는 도구·요금제마다 약관 원문을 사람이 읽어야 알 수 있어 스크립트로 판단할 수 없음. 관문 5 라이선스에서 사람이 확인 |
+| game-dev/unreal-niagara-vfx | 첫 센 타격 한 프레임에 화면 테두리 돌무늬가 나옴 | 2 | 지침 | 촬영 순서에 들어갈 기술은 게임마다 달라 자동으로 정할 수 없음 |
 | game-dev/web-3d-fight-scene | 내려친 뒤에 칼날이 위·뒤를 가리켜 검을 거꾸로 쥔 것처럼 보임 | 2 | 구조 |  |
 | game-dev/web-3d-fight-scene | 검기 궤적이 칼 전체 길이의 넓은 부채꼴 판으로 보임 | 2 | 구조 |  |
 | game-dev/web-3d-fight-scene | 칼 휘두르는 궤적과 검기 방향이 맞지 않는다는 지적을 받음 | 2 | 구조 |  |
@@ -61,6 +63,65 @@
 | 작은 얼굴 그림 아래 구석에 회색 바탕 덩어리가 남음 ('우리 아빠' 대사창 얼굴) | 바탕 회색이 위아래로 밝기가 달라(156→182) 테두리 중간값 한 색으로는 아래쪽 바탕을 바탕으로 찾지 못함 | 위쪽·좌우 테두리 회색으로 2차식 배경판을 맞춰 고르게 편 뒤 따고 색을 되돌림 | 구조 | `scripts/portrait_matte.py` | 공통 | 1 |
 | 아래가 틀에 잘린 회색 셔츠가 테두리부터 지워져 구멍이 남 | matte.py가 테두리에 닿은 바탕색 비슷한 곳을 바탕으로 번지게 함 | 지워졌는데 모델이 캐릭터(0.6 이상)라 하고 그림 테두리에 닿는 덩어리를 통째로 되살림 | 구조 | `scripts/portrait_matte.py` | 공통 | 1 |
 | 귀와 목 사이, 곱슬머리 사이에 회색 바탕 조각이 남음 (첫 일괄 결과를 확대해 보고 찾음) | 작은 그림에서는 얼굴 상자가 귀·목·옆머리까지 덮고, 상자 안에서는 matte.py가 작은 틈을 지우지 않음 | 모델이 확실히 바탕(0.15 미만)이고 색이 바탕과 같거나 바탕보다 밝은 회색인 곳을 지움 | 구조 | `scripts/portrait_matte.py` | 공통 | 1 |
+
+## art-animation/pn-character-animation
+
+검증한 작품: ProjectN 버서커 (Unreal Engine 5.9, VARCO 3D, Blender 5.2, 비공개 프로젝트), ProjectN 여검사·원소 마도사 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 걷기가 기울고 발이 부딪친다는 지적이 다섯 번 돌아옴 | 체형이 1.17배인 캐릭터에 일괄 IK 리타깃한 동작을 쓰고 보정을 쌓음 | 보정을 멈추고 배우 원본 골격에서 자기 걷기·달리기를 새로 만든 뒤 균형·발 간격·미끄러짐을 숫자로 잼 | 지침 | `references/heavy-weapon-combat.md` | 공통 | 5 |
+| 공격이 답답하다는 지적 | 타격까지의 준비가 길었음 | 평타 간격을 .40/.45/.55/.70초로 줄임 | 지침 | `references/heavy-weapon-combat.md` | 그 작품만 | 1 |
+| 높은 곳에서 떨어지면 조작이 영영 안 됨 | ALS가 1000 cm/s를 넘으면 래그돌로 착지하는데 끝내는 코드가 없었음 | 착지 규칙을 끄고 모든 캐릭터로 떨어뜨려 봄 | 지침 | `references/heavy-weapon-combat.md` | 공통 | 1 |
+| 달리기 시작과 멈춤에서 발이 740~890 cm/s로 미끄러짐 | 속도가 바뀌는 동안 자기 걸음 클립이 꺼짐 | 가속과 감속 중에도 같은 클립을 유지함 | 지침 | `references/heavy-weapon-combat.md` | 공통 | 1 |
+| 공격 중 한 프레임 멈췄다가 두 배로 튐 | SetNextPositionWithEvents가 분기 알림에서 처음 위치로 돌아감(5.9) | SetPosition(From)을 먼저 부름 | 지침 | `references/heavy-weapon-combat.md` | 공통 | 1 |
+| 에디터에서는 나오는 클립이 배포본에 없음 | C++ 경로로만 불러 쿡에 안 들어감 | 항상 넣는 폴더에 적음 | 지침 | `references/heavy-weapon-combat.md` | 공통 | 1 |
+
+## art-animation/pn-character-parts
+
+검증한 작품: ProjectN 버서커 (Unreal Engine 5.9, VARCO 3D, Blender 5.2, 비공개 프로젝트), ProjectN 여검사·원소 마도사 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 끈·모피·장식·치마·얼굴이 서로 녹아 붙어 도구의 절반이 뒤처리가 됨 | 온몸을 그림 한 장에서 한 번에 생성함 | 머리, 옷 없는 몸, 갑옷 조각, 천 기준 형태를 각각 생성함 | 지침 | `references/generated-hero-pipeline.md` | 공통 | 1 |
+| 망토가 땅을 뚫음 | 천의 CollideWithEnvironment는 지형을 받지 않음 | 망토 물리 애셋의 뿌리 뼈에 바닥 상자를 둠 | 지침 | `references/generated-hero-pipeline.md` | 공통 | 1 |
+| 손대지 않은 얼굴이 8.7에서 8.5가 됨 | 채점자마다 0.1~0.3 흔들림 | 평균 0.1 변화를 향상으로 적지 않고 결함별 전후 사진으로 봄 | 지침 | `references/generated-hero-pipeline.md` | 공통 | 1 |
+| 끈이 외치는 자세에서 접혀 원반 위로 올라탐 | 쉬는 자세에서만 검사함 | 공격 자세를 엔진 없이 먼저 그려 봄 | 확인 목록 | `scripts/berserker/pnbk_char_game_pose.py` | 공통 | 1 |
+| Blender에서는 멀쩡한데 게임에서만 피부에 검은 구멍이 남음 | 삼각형이 뒤집혀 있고 게임은 뒷면을 그리지 않음 | 이웃 면의 방향을 맞춰 뒤집힌 쪽을 돌림 | 구조 | `scripts/berserker/pnbk_char_facing.py` | 공통 | 1 |
+| 텍스처는 깨끗한데 목과 가슴에 어두운 홈이 남음 | 피부가 여러 겹으로 겹쳐 있음 | 겹친 면을 잘라 내고 한 면에 눕힘 | 구조 | `scripts/berserker/pnbk_char_one_skin.py` | 공통 | 1 |
+| 외칠 때 입술에서 38 mm 가시가 나옴 | FBX를 넣을 때 0.05 mm 안의 점이 하나로 합쳐짐 | 넣기 전에 맞닿은 점을 벌리고 외침 표정에서 봄 | 구조 | `scripts/berserker/pnbk_char_face_fit.py` | 공통 | 1 |
+| 스스로 9.3~9.4를 준 상태를 처음 보는 채점자는 6.2~8.2로 줌 | 만든 사람이 자기 작업을 채점함 | 작업을 모르는 채점자에게 실제 맵 사진만 보여 줌 | 구조 | `skills/art-animation/pn-character-animation/scripts/PNBlindReviewPromptV001.py` | 공통 | 1 |
+
+## art-animation/pn-quadruped-creature
+
+검증한 작품: ProjectN 늑대 (Unreal Engine 5.9, VARCO 3D, Blender, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 털과 재질이 잘못돼도 오류가 없음 | 엔진이 잘못된 털 자료를 말없이 넘김 | 연결마다 반환값을 보고, 촬영 전에는 합격이라 하지 않음 | 지침 | `references/fur-groom.md` | 공통 | 1 |
+| 발 미끄러짐 검사를 통과했는데 실제로는 101 cm 끌림 | 짚었다고 스스로 표시한 구간만 쟀음 | 바닥에 닿은 피부를 직접 잼 | 확인 목록 | `assets/wolf-tools/PNWolfTouchCheckV001.py` | 공통 | 1 |
+| 사용자가 고른 뒤에 뒷발목이 76~82도 거꾸로 꺾인 것을 찾음 | 자세를 그림으로만 봄 | 보여 주기 전에 뒷발목 각을 잼 | 확인 목록 | `assets/wolf-tools/PNWolfHockCheckV001.py` | 공통 | 1 |
+| 다른 동물을 만들다가 늑대 애셋을 덮어쓸 수 있음 | 도구에 경로와 치수가 박혀 있음 | 도구를 새 이름으로 복사하고 다시 잴 값의 목록을 받음 | 구조 | `scripts/PNQuadrupedToolsCopyV001.py` | 공통 | 1 |
+
+## game-dev/ai-native-game-vfx
+
+검증한 작품: ProjectN 원소 마도사 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 효과를 밝고 크게만 고쳐도 지적이 그대로 남음 | 결함의 원인을 찾지 않고 값만 올림 | 실패 패턴 표에서 원인을 먼저 고름 | 지침 | `references/art-craft.md` | 공통 | 1 |
+| 완성한 뒤 거절되고 다시 만드는 일이 반복됨 | 어떤 화면이 목표인지 먼저 합의하지 않음 | 준비/방출/명중/소멸 그림을 게임 화면 위에 그려 먼저 승인받음 | 확인 목록 | `SKILL.md` | 공통 | 1 |
+| 역할과 증거가 빠진 채 완료로 적힘 | 기록 형식을 사람이 기억에 맡겨 채움 | 제작 기록을 검사기로 확인함 | 자동 검사 | `scripts/validate_vfx_job.py` | 공통 | 1 |
+
+## game-dev/game-fx-resource-kit
+
+검증한 작품: ProjectN 원소 마도사·버서커 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 아무것도 안 만들어졌는데 검사가 통과함 | 검사기가 있는 파일만 봄 | 기대한 파일 수를 함께 확인함 | 확인 목록 | `SKILL.md` | 공통 | 1 |
+| 이펙트가 정지한 그림 카드나 솜 덩어리로 보임 | 시간에 따라 변하는 리소스와 노이즈가 없음 | 공용 노이즈·침식 마스크·플립북을 시드로 만들어 씀 | 구조 | `scripts/fxkit_textures.py` | 공통 | 1 |
+| 한 효과를 고쳐도 다른 효과가 좋아지지 않음 | 고칠 때마다 재질 사본을 만듦 | 마스터 재질 하나에 인스턴스만 늘림 | 구조 | `scripts/unreal_build_fx_master_materials.py` | 공통 | 1 |
 
 ## game-dev/godot-character-motion
 
@@ -163,6 +224,18 @@
 | 설명 움짤이 3MB를 넘어 페이지가 무거워짐(3.04MB) | 장면 전체가 계속 바뀌는 불길 움짤을 넓게 만듦 | mkgif.py·cover_gif.py가 --max-mb를 넘으면 실패함. 폭을 줄이거나 빨리 감기·위아래 띠 자르기 | 자동 검사 | `scripts/mkgif.py` | 공통 | 1 |
 | 움직이는 표지가 목록에서는 첫 장면만 보임(마우스를 올려야 움직임) | itch.io 표지 GIF는 hover to play | cover_gif.py --first-png로 정지 표지와 첫 장면을 같게 하고, kit_check.py가 둘이 다르면 실패함 | 자동 검사 | `scripts/kit_check.py` | 공통 | 1 |
 | 원본 그림·녹음(WAV 등)이 배포 zip에 들어감 | 게임 폴더 전체를 그대로 묶음 | --include에 적은 파일·폴더만 담는 스크립트로 zip을 만들고, 원본은 개발 폴더에 둠 | 구조 | `scripts/build_itch_zip.py` | 공통 | 1 |
+
+## game-dev/unreal-niagara-vfx
+
+검증한 작품: ProjectN 버서커 (Unreal Engine 5.9, VARCO 3D, Blender 5.2, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 첫 센 타격 한 프레임에 화면 테두리 돌무늬가 나옴 | 흐림 셰이더가 처음 쓰일 때 엔진 기본 재질이 대신 그려짐(개발용 실행) | 촬영 전에 흐림을 켜는 가장 센 타격을 한 번 씀 | 지침 | `references/project-n-combat-fx.md` | 공통 | 2 |
+| 불이 땅 높이에서 일자로 잘려 네모나게 보임 | 침식이 가장 뜨거운 부분을 못 지우고 뒤쪽 불기둥 밑동이 앞불 위에 그려짐 | 가장자리 가림을 최종 밝기에 곱하고 그리기 순서를 정함 | 지침 | `references/project-n-combat-fx.md` | 공통 | 1 |
+| 시험 맵에서는 좋던 효과가 실제 맵의 낮에는 어색함 | 어두운 맵이 결함을 숨김 | 실제 맵의 낮 조명과 게임 카메라로 채점함 | 지침 | `references/project-n-combat-fx.md` | 공통 | 1 |
+| 기본 공격의 흰 검기 테두리가 게임 카메라에서 한 번도 안 보였음 | 초승달이 납작한 띠라 카메라가 베기 면에 있으면 옆면만 보임 | 각도별 표를 먼저 뽑고 그 각도에서만 띠를 기울임 | 확인 목록 | `scripts/pnbk_fx_arc_view.py` | 공통 | 1 |
+| 엔진 차례를 20~90분 기다린 뒤에야 셰이더 오류를 앎 | 엔진에서만 컴파일해 봄 | 엔진 없이 dxc로 먼저 컴파일함 | 확인 목록 | `scripts/pnbk_fx_hlsl_check.py` | 공통 | 1 |
 
 ## game-dev/web-3d-fight-scene
 
@@ -305,6 +378,16 @@
 | 사진 카드의 손글씨와 간주 글자가 노래 자막에 겹침 | 카드 자리와 카메라 배율을 자막 높이와 따로 정함 | 시작 묶음의 twoCards·rope가 높이 900 위에서 끝나게 자리를 고정함 | 구조 | `assets/starter/lib/scenes.js` | 공통 | 1 |
 | 도트 글꼴이 회색으로 번져 보임 | 가운데 정렬을 캔버스에 맡겨 글자가 반 픽셀에 걸림 | 폭을 재서 정수 좌표에 왼쪽 정렬로 찍는 PT 함수를 씀 | 구조 | `assets/starter/lib/pixel.js` | 공통 | 1 |
 | 제목 문구 하나를 바꾸려고 영상의 4분의 1을 다시 그림 | 장면이 아니라 프레임 수로 나눠 렌더링함 | 장면마다 파일 하나. --scenes로 고친 장면과 전환에 물린 다음 장면만 다시 그림 | 구조 | `scripts/render.py` | 공통 | 1 |
+
+## media-audio-video/pn-game-audio
+
+검증한 작품: ProjectN 여검사·원소 마도사·버서커 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+
+| 겪은 문제 | 원인 | 다음엔 | 단계 | 반영한 곳 | 범위 | 횟수 |
+|---|---|---|---|---|---|---|
+| 단발로 요청한 소리에 같은 소리가 4~7번 들어 있음 | 생성 프롬프트의 길이와 단발 요구는 보장되지 않음 | 사건 단위로 쪼개 재고 골라 씀 | 지침 | `references/authoring.md` | 공통 | 1 |
+| 소리가 난 줄 알았는데 녹음이 무음 | 파일과 재생 컴포넌트가 있는지만 봄 | PCM이 실제로 0이 아닌지 검사함 | 자동 검사 | `scripts/PNInspectAudio.py` | 공통 | 1 |
+| 게임 녹음은 깨끗한데 타격음이 찌그러짐 | 원본이 잘려 있었고 애셋 볼륨이 이를 가림 | 원본 파형을 따로 검사함 | 자동 검사 | `scripts/PNInspectAudio.py` | 공통 | 1 |
 
 ## web-frontend/webcam-hand-gesture
 

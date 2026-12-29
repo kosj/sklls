@@ -1,0 +1,267 @@
+{
+ "prefix": "f",
+ "fps": 60,
+ "warmup_s": 3.0,
+ "note": "Cost of pn.Monster.SmoothMotion on one dragon: CSV PNAnimation/EvaluatePose, off and on in one run (2026-12-25).",
+ "camera": {
+  "mode": "fixed",
+  "location": [
+   2900,
+   -2050,
+   480
+  ],
+  "look_at": [
+   1000,
+   -2500,
+   480
+  ],
+  "fov": 62
+ },
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "PNLabFireDragon",
+    "t.MaxFPS 60"
+   ],
+   "capture": false
+  },
+  {
+   "label": "close",
+   "seconds": 2.6,
+   "input": [
+    0,
+    -1
+   ],
+   "capture": false
+  },
+  {
+   "label": "set0",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Monster.SmoothMotion 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m0_0",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=monster_0_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e0",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set1",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Monster.SmoothMotion 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m1_1",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=monster_1_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e1",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set2",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Monster.SmoothMotion 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m2_1",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=monster_2_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e2",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set3",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Monster.SmoothMotion 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m3_0",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=monster_3_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e3",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set4",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Monster.SmoothMotion 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m4_0",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=monster_4_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e4",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set5",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Monster.SmoothMotion 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m5_1",
+   "seconds": 5.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=monster_5_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e5",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  }
+ ],
+ "realtime": true
+}

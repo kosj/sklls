@@ -1,0 +1,40 @@
+{
+ "note": "Fireball impact close-up at the first review target (2026-12-25, spark experiment). Compare pn.Mage.VisualSetFolder values.",
+ "prefix": "f",
+ "fps": 60,
+ "warmup_s": 3.0,
+ "camera": {
+  "mode": "fixed",
+  "location": [
+   430,
+   -520,
+   170
+  ],
+  "look_at": [
+   650,
+   0,
+   95
+  ],
+  "fov": 50
+ },
+ "segments": [
+  {
+   "label": "wait",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "spell": "S_MAGE_FIREBALL"
+  },
+  {
+   "label": "impact",
+   "seconds": 2.8,
+   "input": [
+    0,
+    0
+   ]
+  }
+ ]
+}

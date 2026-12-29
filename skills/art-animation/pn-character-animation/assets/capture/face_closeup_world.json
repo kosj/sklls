@@ -1,0 +1,71 @@
+{
+ "note": "Face close-up (2026-11-21): front for 4 s (blinks, held expression), then 3/4, side (neck seam with the body) and back of the head (hair parting/roots). World variant (2026-11-21): longer warm-up for World Partition streaming and shaders; run on a real map with -PNMageReviewMapLighting.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 85,
+  "height": 160,
+  "look_height": 155,
+  "azimuth_deg": 0,
+  "fov": 30
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "front",
+   "seconds": 4.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "turn035",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 35
+  },
+  {
+   "label": "turn090",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "turn270",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 270
+  },
+  {
+   "label": "turn180",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  }
+ ]
+}

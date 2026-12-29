@@ -1,0 +1,76 @@
+{
+ "note": "Five review casts in place (2026-11-19): RequestReviewSpell on the review game mode, side camera; measures cloth, staff vs cloth, hands and pops during casts. 6 s per cast covers cooldowns.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 420,
+  "height": 120,
+  "look_height": 105,
+  "azimuth_deg": 90,
+  "fov": 40
+ },
+ "props": [
+  {
+   "mesh": "StaffShaft",
+   "shrink_cm": 0.5,
+   "core_cm": 1.8
+  }
+ ],
+ "segments": [
+  {
+   "label": "idle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "cast_MageBolt",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "A_MAGE_BOLT"
+  },
+  {
+   "label": "cast_Fireball",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_FIREBALL"
+  },
+  {
+   "label": "cast_FrostWave",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_FROST"
+  },
+  {
+   "label": "cast_ChainLightning",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_CHAIN"
+  },
+  {
+   "label": "cast_ElementalStorm",
+   "seconds": 6.0,
+   "input": [
+    0,
+    0
+   ],
+   "spell": "S_MAGE_STORM"
+  }
+ ]
+}

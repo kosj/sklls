@@ -1,0 +1,74 @@
+{
+ "prefix": "f",
+ "fps": 15,
+ "warmup_s": 6.0,
+ "note": "The fire dragon of the first field map dies from one point of ordinary damage (pn.FireDragon.Weaken kill, not a sword hit: what the dragon does there is chance, two of five earlier runs never hit it). Exposure and colour are judged here. The teleport puts the hero 22 m in front of the dragon, facing it. \"weakened 0\" in the log = the dragon is dead.",
+ "camera": {
+  "mode": "follow",
+  "relative": true,
+  "distance": 1300,
+  "height": 520,
+  "look_height": 330,
+  "azimuth_deg": 165,
+  "fov": 75
+ },
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Head"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "label": "teleport",
+   "seconds": 12,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD",
+    "PNPage hud",
+    "pn.TeleportMain Dragon"
+   ]
+  },
+  {
+   "label": "alive",
+   "seconds": 0.6,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true
+  },
+  {
+   "label": "kill",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "pn.FireDragon.Weaken kill"
+   ]
+  },
+  {
+   "label": "death",
+   "seconds": 11,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "pn.FireDragon.Weaken"
+   ]
+  }
+ ],
+ "ignore_focus": true
+}

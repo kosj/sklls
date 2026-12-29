@@ -1,0 +1,18 @@
+# The game wolf's bones: name, parent, joint, and where the bone points. Legs, spine and tail joints come from the VARCO skeleton carried into this frame (PNWolfRigFrameV001.py);
+# shoulder blades, second neck bone, head, jaw, ears, eyes, tongue and the last tail bone are placed here.
+import numpy as np
+SRC = {'pelvis': 'spine', 'spine_01': 'spine.001', 'spine_02': 'spine.002', 'spine_03': 'spine.003', 'neck_01': 'spine.004', 'tail_01': 'tail', 'tail_02': 'tail.001', 'tail_03': 'tail.002'}
+for s in 'lr': SRC.update({f'upperarm_{s}': f'upper_arm.{s.upper()}', f'lowerarm_{s}': f'forearm.{s.upper()}', f'hand_{s}': f'hand.{s.upper()}', f'forepaw_{s}': f'f_toe.{s.upper()}', f'thigh_{s}': f'thigh.{s.upper()}', f'calf_{s}': f'shin.{s.upper()}', f'foot_{s}': f'foot.{s.upper()}', f'hindpaw_{s}': f'toe.{s.upper()}'})
+def bones(rigframe, eye):
+    z = np.load(rigframe); nm = [str(n) for n in z['names']]; J = {k: z['head'][nm.index(v)].copy() for k, v in SRC.items()}
+    for k in ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'tail_01'): J[k][0] = 0
+    ex, ey, ez = eye; J.update(root=np.array([0, .552, 0.]), neck_02=np.array([0, .245, .642]), head=np.array([0, .165, .676]), jaw=np.array([0, .078, .602]), tongue_01=np.array([0, .038, .553]), tongue_02=np.array([0, .018, .549]), tongue_03=np.array([0, .000, .546]), tail_04=np.array([-.0145, 1.060, .245]))
+    for s, g in (('l', 1), ('r', -1)): J[f'scapula_{s}'] = np.array([g * .042, .372, .672]); J[f'ear_{s}'] = np.array([g * .066, .106, .722]); J[f'eye_{s}'] = np.array([g * ex, ey, ez])
+    P = {'pelvis': 'root', 'spine_01': 'pelvis', 'spine_02': 'spine_01', 'spine_03': 'spine_02', 'neck_01': 'spine_03', 'neck_02': 'neck_01', 'head': 'neck_02', 'jaw': 'head', 'tongue_01': 'jaw', 'tongue_02': 'tongue_01', 'tongue_03': 'tongue_02', 'tail_01': 'pelvis', 'tail_02': 'tail_01', 'tail_03': 'tail_02', 'tail_04': 'tail_03'}
+    E = {'root': [0, .452, 0], 'head': [0, -.030, .610], 'jaw': [0, -.045, .528], 'tongue_03': [0, -.0165, .543], 'tail_04': [-.021, 1.103, .160], 'neck_02': J['head'], 'neck_01': J['neck_02'], 'spine_03': J['neck_01'], 'tail_03': J['tail_04'], 'tail_02': J['tail_03'], 'tail_01': J['tail_02'], 'pelvis': J['spine_01'], 'spine_01': J['spine_02'], 'spine_02': J['spine_03'], 'tongue_01': J['tongue_02'], 'tongue_02': J['tongue_03']}
+    for s, g in (('l', 1), ('r', -1)):
+        P.update({f'ear_{s}': 'head', f'eye_{s}': 'head', f'scapula_{s}': 'spine_03', f'upperarm_{s}': f'scapula_{s}', f'lowerarm_{s}': f'upperarm_{s}', f'hand_{s}': f'lowerarm_{s}', f'forepaw_{s}': f'hand_{s}', f'thigh_{s}': 'pelvis', f'calf_{s}': f'thigh_{s}', f'foot_{s}': f'calf_{s}', f'hindpaw_{s}': f'foot_{s}'})
+        E.update({f'scapula_{s}': J[f'upperarm_{s}'], f'upperarm_{s}': J[f'lowerarm_{s}'], f'lowerarm_{s}': J[f'hand_{s}'], f'hand_{s}': J[f'forepaw_{s}'], f'thigh_{s}': J[f'calf_{s}'], f'calf_{s}': J[f'foot_{s}'], f'foot_{s}': J[f'hindpaw_{s}'], f'ear_{s}': [g * .108, .080, .792], f'eye_{s}': J[f'eye_{s}'] + [g * .0085, -.0085, 0]})
+        E[f'forepaw_{s}'] = [J[f'forepaw_{s}'][0], J[f'forepaw_{s}'][1] - .055, .020]; E[f'hindpaw_{s}'] = [J[f'hindpaw_{s}'][0], J[f'hindpaw_{s}'][1] - .060, .022]
+    order = ['root', 'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'neck_02', 'head', 'jaw', 'tongue_01', 'tongue_02', 'tongue_03', 'eye_l', 'eye_r', 'ear_l', 'ear_r'] + [f'{b}_{s}' for s in 'lr' for b in ('scapula', 'upperarm', 'lowerarm', 'hand', 'forepaw')] + [f'{b}_{s}' for s in 'lr' for b in ('thigh', 'calf', 'foot', 'hindpaw')] + ['tail_01', 'tail_02', 'tail_03', 'tail_04']
+    return [(n, P.get(n), np.array(J[n], float), np.array(E[n], float)) for n in order]

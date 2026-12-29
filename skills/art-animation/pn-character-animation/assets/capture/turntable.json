@@ -1,0 +1,98 @@
+{
+ "note": "Static turntable of the idle pose: 8 camera azimuths around the pawn (0 = world +X), one frame each. Used for before/after regression of profile or costume changes.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 560,
+  "height": 110,
+  "look_height": 95,
+  "azimuth_deg": 0,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "turn000",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "turn045",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 45
+  },
+  {
+   "label": "turn090",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "turn135",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 135
+  },
+  {
+   "label": "turn180",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "turn225",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 225
+  },
+  {
+   "label": "turn270",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 270
+  },
+  {
+   "label": "turn315",
+   "seconds": 0.03,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 315
+  }
+ ]
+}

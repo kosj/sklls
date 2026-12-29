@@ -1,0 +1,83 @@
+{
+ "note": "Mirror of locomotion_side_v2.json (2026-11-19): same route, camera on the other side (azimuth -90), so the moving segments (-X) show the character's right side - the staff hand for the mage. Use it to judge a right-hand prop against the garments and the hair from that side.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 560,
+  "height": 100,
+  "look_height": 95,
+  "azimuth_deg": -90,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "idle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "walk",
+   "seconds": 3.0,
+   "input": [
+    -1,
+    0
+   ],
+   "scale": 0.25
+  },
+  {
+   "label": "walk_stop",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "run",
+   "seconds": 3.0,
+   "input": [
+    -1,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_turn_right",
+   "seconds": 1.5,
+   "input": [
+    0,
+    -1
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_reverse",
+   "seconds": 1.5,
+   "input": [
+    1,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_stop",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ]
+  }
+ ],
+ "props": [
+  {
+   "mesh": "StaffShaft",
+   "shrink_cm": 0.5,
+   "core_cm": 1.8
+  }
+ ]
+}

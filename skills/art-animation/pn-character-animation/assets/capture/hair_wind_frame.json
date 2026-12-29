@@ -1,0 +1,15 @@
+{
+ "note": "Frame of the groom air velocity (2026-12-01): the same strong wind with the character facing +X, then turned to face +Y. The camera looks along world +X (azimuth 180), so world +Y is screen right. Run with -GameArgs '-PNMageHairReview=wind=0/1200/0'. World frame: the hair blows to screen right in both. Body / actor frame: after the turn it blows toward or away from the camera instead.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 4.0,
+ "camera": {"mode": "follow", "distance": 260, "height": 150, "look_height": 125, "azimuth_deg": 180, "fov": 40},
+ "segments": [
+  {"label": "settle", "seconds": 2.0, "input": [0, 0], "capture": false},
+  {"label": "face_x", "seconds": 1.0, "input": [0, 0]},
+  {"label": "turn", "seconds": 0.8, "input": [0, 1], "capture": false},
+  {"label": "calm", "seconds": 2.5, "input": [0, 0], "capture": false},
+  {"label": "face_y", "seconds": 1.0, "input": [0, 0]},
+  {"label": "face_y_top", "seconds": 0.03, "input": [0, 0], "camera_azimuth_deg": 270}
+ ]
+}

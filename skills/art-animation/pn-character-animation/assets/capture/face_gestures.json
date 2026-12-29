@@ -1,0 +1,50 @@
+{
+ "note": "Facial gestures (2026-11-21): face close-up, smile then wink via segment exec (pn.Mage.FaceGesture).",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 85,
+  "height": 160,
+  "look_height": 155,
+  "azimuth_deg": 0,
+  "fov": 30
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "smile",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0,
+   "exec": [
+    "pn.Mage.FaceGesture smile"
+   ]
+  },
+  {
+   "label": "wink",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0,
+   "exec": [
+    "pn.Mage.FaceGesture wink"
+   ]
+  }
+ ]
+}

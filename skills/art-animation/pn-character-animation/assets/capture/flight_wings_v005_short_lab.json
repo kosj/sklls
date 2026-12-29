@@ -1,0 +1,152 @@
+{
+ "note": "Short version of flight_wings_v005_full_lab.json for material and attachment rounds.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 5.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "summon",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "hover_back",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "hover_quarter",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 135
+  },
+  {
+   "label": "root_back",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 175,
+   "camera_distance": 215,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "root_quarter",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 140,
+   "camera_distance": 215,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "root_side",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 100,
+   "camera_distance": 215,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "root_front",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 25,
+   "camera_distance": 215,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "forward_side",
+   "seconds": 1.6,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "descend",
+   "seconds": 2.2,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key LeftControl 1"
+   ],
+   "camera_azimuth_deg": 270
+  },
+  {
+   "label": "landed",
+   "seconds": 2.2,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key LeftControl"
+   ],
+   "camera_azimuth_deg": 270
+  }
+ ]
+}

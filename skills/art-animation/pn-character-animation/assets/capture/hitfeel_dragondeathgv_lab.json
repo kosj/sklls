@@ -1,0 +1,74 @@
+{
+ "prefix": "f",
+ "fps": 15,
+ "warmup_s": 6.0,
+ "note": "GV_Main, the entry map: the fire dragon in its Day skin (V002/Day) dies from one point of ordinary damage. The hero stays where the teleport puts him (22 m in front of the dragon) and is not moved while it settles. \"weakened 0\" in the log = the dragon is dead.",
+ "camera": {
+  "mode": "follow",
+  "relative": true,
+  "distance": 560,
+  "height": 250,
+  "look_height": 300,
+  "azimuth_deg": 172,
+  "fov": 70
+ },
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Head"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "label": "teleport",
+   "seconds": 12,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD",
+    "PNPage hud",
+    "pn.TeleportMain Dragon"
+   ]
+  },
+  {
+   "label": "alive",
+   "seconds": 0.6,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true
+  },
+  {
+   "label": "kill",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "pn.FireDragon.Weaken kill"
+   ]
+  },
+  {
+   "label": "death",
+   "seconds": 11,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "pn.FireDragon.Weaken"
+   ]
+  }
+ ],
+ "ignore_focus": true
+}

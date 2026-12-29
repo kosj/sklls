@@ -1,0 +1,212 @@
+{
+ "prefix": "f",
+ "fps": 60,
+ "warmup_s": 3.0,
+ "note": "The claw swipe in front of the game camera: only the seconds in which the leg passes the lens (2026-12-25, pn.Camera.BodyClear).",
+ "camera": {
+  "mode": "game",
+  "game_mode": "BackView"
+ },
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Spine2",
+    "Bip001-Neck2",
+    "Bip001-Head",
+    "Bone-L-Wing_01",
+    "Bone-R-Wing_01",
+    "Bip001-L-Foot",
+    "Bip001-R-Foot"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "ShowHUD",
+    "PNLabFireDragon"
+   ],
+   "capture": false
+  },
+  {
+   "label": "close",
+   "seconds": 3.1,
+   "input": [
+    0,
+    -1
+   ],
+   "capture": false
+  },
+  {
+   "label": "press0",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "free0",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ],
+   "capture": false
+  },
+  {
+   "label": "press1",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "free1",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ],
+   "capture": false
+  },
+  {
+   "label": "press2",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "free2",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ],
+   "capture": false
+  },
+  {
+   "label": "press3",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "free3",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ],
+   "capture": false
+  },
+  {
+   "label": "press4",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free4",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "press5",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free5",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ],
+   "capture": false
+  },
+  {
+   "label": "press6",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free6",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  }
+ ]
+}

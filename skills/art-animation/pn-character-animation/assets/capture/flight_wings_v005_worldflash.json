@@ -1,0 +1,203 @@
+{
+ "note": "Summon and dismiss on the real map with three flash strengths in one game start.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "shader_quiet_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "DisableAllScreenMessages",
+    "pa.SetTimeOfDay 1000",
+    "PNPage hud",
+    "pn.Audio.WorldMusic 0"
+   ]
+  },
+  {
+   "label": "teleport",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "pn.TeleportMain Village"
+   ]
+  },
+  {
+   "label": "stream",
+   "seconds": 12.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "on8",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "pn.Swordswoman.FlashLumens 8",
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon8",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "off8",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "fold8",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "on15",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "pn.Swordswoman.FlashLumens 15",
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon15",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "off15",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "fold15",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "on30",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "pn.Swordswoman.FlashLumens 30",
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon30",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "off30",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "fold30",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  }
+ ]
+}

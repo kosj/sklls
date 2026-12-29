@@ -1,0 +1,353 @@
+{
+ "prefix": "f",
+ "fps": 60,
+ "warmup_s": 3.0,
+ "note": "GPU cost of pn.Camera.BodyClear on a looping idle dragon, off and on in one run (2026-12-25).",
+ "camera": {
+  "mode": "fixed",
+  "location": [
+   2300,
+   -2050,
+   480
+  ],
+  "look_at": [
+   1000,
+   -2700,
+   480
+  ],
+  "fov": 70
+ },
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "ShowHUD",
+    "PNLabFireDragon"
+   ],
+   "capture": false
+  },
+  {
+   "label": "clip",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "PNLabFireDragonClip Idle",
+    "t.MaxFPS 0",
+    "r.GPUCsvStatsEnabled 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "look",
+   "seconds": 0.05,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "set0",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m0_0",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_0_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e0",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set1",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m1_1",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_1_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e1",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set2",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m2_1",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_2_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e2",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set3",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m3_0",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_3_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e3",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set4",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m4_0",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_4_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e4",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set5",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m5_1",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_5_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e5",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set6",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 1"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m6_1",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_6_1.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e6",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  },
+  {
+   "label": "set7",
+   "seconds": 0.7,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "pn.Camera.BodyClear 0"
+   ],
+   "capture": false
+  },
+  {
+   "label": "m7_0",
+   "seconds": 3.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STARTFILE=clear_7_0.csv",
+    "CsvProfile START"
+   ],
+   "capture": false
+  },
+  {
+   "label": "e7",
+   "seconds": 0.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "CsvProfile STOP"
+   ],
+   "capture": false
+  }
+ ]
+}

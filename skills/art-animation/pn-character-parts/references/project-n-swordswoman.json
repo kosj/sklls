@@ -1,0 +1,15 @@
+{
+  "profile": "project-n-swordswoman",
+  "character": "Swordswoman",
+  "metahuman_asset": "/Game/Characters/Swordswoman/MH_Swordswoman",
+  "assembled_actor": "/Game/Characters/Swordswoman/Assembled/MH_Swordswoman/BP_MH_Swordswoman",
+  "body_asset": "/Game/Characters/Swordswoman/Body/PNSK_Swordswoman_CompleteBody",
+  "skeleton_asset": "/Game/Characters/Swordswoman/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel",
+  "appearance_asset": "/Game/Characters/Swordswoman/Customization/DA_SwordswomanAppearance",
+  "reference_blend": "ContentSource/Swordswoman/Body/PN_Swordswoman_CompleteBody.blend",
+  "reference_fbx": "ContentSource/Swordswoman/Body/PN_Swordswoman_CompleteBody.fbx",
+  "reference_record": "ContentSource/Swordswoman/Body/PNCompleteBodyReference.json",
+  "runtime_review_map": "/Game/ACE/M01/Maps/L_PN_CombatPreview",
+  "body_material": "/Game/Characters/Swordswoman/Assembled/MH_Swordswoman/Body/Materials/MI_Body_Baked_VT",
+  "evidence_docs": ["Docs/PNUnequipBodyRepair.md", "Docs/PNPartialEquipmentFollowup.md", "Docs/PNArmorFinishRepair.md", "Docs/PNSkinClothingCleanup.md"]
+}

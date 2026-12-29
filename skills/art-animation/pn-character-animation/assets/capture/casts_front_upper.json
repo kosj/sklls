@@ -1,0 +1,22 @@
+{
+ "note": "Front upper-body view of the five review casts (2026-11-22): camera 30 deg off the front at chest height, 2.6 m. For chest, neckline, collar and sleeve poke-through while the arms move; the side plan (casts_side.json) cannot see the chest. No gate metrics are tuned for this view: read the frames.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 260,
+  "height": 135,
+  "look_height": 125,
+  "azimuth_deg": 30,
+  "fov": 40
+ },
+ "segments": [
+  {"label": "idle", "seconds": 1.0, "input": [0, 0]},
+  {"label": "cast_MageBolt", "seconds": 4.0, "input": [0, 0], "spell": "A_MAGE_BOLT"},
+  {"label": "cast_Fireball", "seconds": 4.0, "input": [0, 0], "spell": "S_MAGE_FIREBALL"},
+  {"label": "cast_FrostWave", "seconds": 4.0, "input": [0, 0], "spell": "S_MAGE_FROST"},
+  {"label": "cast_ChainLightning", "seconds": 4.0, "input": [0, 0], "spell": "S_MAGE_CHAIN"},
+  {"label": "cast_ElementalStorm", "seconds": 4.0, "input": [0, 0], "spell": "S_MAGE_STORM"}
+ ]
+}

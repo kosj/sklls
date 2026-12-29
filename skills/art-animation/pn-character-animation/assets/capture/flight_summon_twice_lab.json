@@ -1,0 +1,124 @@
+{
+ "note": "Swordswoman on the combat lab (L_PN_CombatLab, the sword class's review map: same floor and two lights as the mage review map; 2026-12-05). Same segments as flight_summon_twice.json: two summons in one run tell a first-render-of-the-process wing artefact from one of every summon. The lab HUD panel covers the left half of the take-off crop, so the settle segment hides it (ShowHUD through the player controller). Run with -Map /Game/ACE/M01/Maps/L_PN_CombatLab; PNFlightCaptureCheckV001.py writes takeoff_frames.jpg.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 4.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 470,
+  "height": 150,
+  "look_height": 105,
+  "azimuth_deg": 180,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "ground_before",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "descend",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "landed",
+   "seconds": 4.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "takeoff2",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon2",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "descend2",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "landed2",
+   "seconds": 4.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ]
+  }
+ ]
+}

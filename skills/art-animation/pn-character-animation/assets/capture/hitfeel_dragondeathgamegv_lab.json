@@ -1,0 +1,141 @@
+{
+ "prefix": "f",
+ "fps": 15,
+ "warmup_s": 6.0,
+ "note": "GV_Main through the game camera: walk under the fire dragon, strike, then it dies. Shows what the player sees: the body opening in front of the camera (V002/Day/CameraClear) and the burning corpse around him.",
+ "camera": {
+  "mode": "game",
+  "game_mode": "BackView"
+ },
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Head"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "label": "teleport",
+   "seconds": 12,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD",
+    "PNPage hud",
+    "pn.TeleportMain Dragon"
+   ]
+  },
+  {
+   "label": "approach",
+   "seconds": 3.4,
+   "input": [
+    0,
+    1
+   ],
+   "capture": true
+  },
+  {
+   "label": "press0",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free0",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "press1",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free1",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "press2",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free2",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "kill",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "pn.FireDragon.Weaken kill"
+   ]
+  },
+  {
+   "label": "death",
+   "seconds": 11,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true,
+   "exec": [
+    "pn.FireDragon.Weaken"
+   ]
+  }
+ ],
+ "ignore_focus": true
+}

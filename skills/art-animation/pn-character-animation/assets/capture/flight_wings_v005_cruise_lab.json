@@ -1,0 +1,94 @@
+{
+ "note": "Long level cruise: shows the short glides between groups of strokes (AdvanceStroke) from the side and the back.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 5.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "summon",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "rise",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key SpaceBar 1"
+   ],
+   "camera_azimuth_deg": 160
+  },
+  {
+   "label": "level",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.-key SpaceBar"
+   ]
+  },
+  {
+   "label": "cruise_side",
+   "seconds": 6.5,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 95
+  },
+  {
+   "label": "cruise_back",
+   "seconds": 5.5,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 155
+  }
+ ]
+}

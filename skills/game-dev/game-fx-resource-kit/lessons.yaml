@@ -1,0 +1,28 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+validated_on:
+- ProjectN 원소 마도사·버서커 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+lessons:
+- id: static-cards
+  problem: 이펙트가 정지한 그림 카드나 솜 덩어리로 보임
+  cause: 시간에 따라 변하는 리소스와 노이즈가 없음
+  fix: 공용 노이즈·침식 마스크·플립북을 시드로 만들어 씀
+  scope: general
+  level: structure
+  where: scripts/fxkit_textures.py
+  count: 1
+- id: material-copies-pile-up
+  problem: 한 효과를 고쳐도 다른 효과가 좋아지지 않음
+  cause: 고칠 때마다 재질 사본을 만듦
+  fix: 마스터 재질 하나에 인스턴스만 늘림
+  scope: general
+  level: structure
+  where: scripts/unreal_build_fx_master_materials.py
+  count: 1
+- id: empty-kit-passes-check
+  problem: 아무것도 안 만들어졌는데 검사가 통과함
+  cause: 검사기가 있는 파일만 봄
+  fix: 기대한 파일 수를 함께 확인함
+  scope: general
+  level: checklist
+  where: SKILL.md
+  count: 1

@@ -1,0 +1,76 @@
+{
+ "note": "Locomotion baseline: idle -> walk -> stop -> run -> 90 deg turn -> reverse -> stop, side-tracking camera (world +Y). Input axes are world cm axes; ALS turns the pawn toward its velocity. Walk = input scale 0.25 (same as the V055-V066 cloth reviews).",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 560,
+  "height": 100,
+  "look_height": 95,
+  "azimuth_deg": 90,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "idle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "walk",
+   "seconds": 3.0,
+   "input": [
+    1,
+    0
+   ],
+   "scale": 0.25
+  },
+  {
+   "label": "walk_stop",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "run",
+   "seconds": 3.0,
+   "input": [
+    1,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_turn_right",
+   "seconds": 1.5,
+   "input": [
+    0,
+    1
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_reverse",
+   "seconds": 1.5,
+   "input": [
+    -1,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_stop",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "note": "Robe seen from the front (2026-12-19, mage cloth performance): rest, run and stop, frost cast, run back and stop. The front trim folding over the left arm shows only from here. Run each setting two or three times; folds differ between identical runs.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 3.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 430,
+  "height": 120,
+  "look_height": 95,
+  "azimuth_deg": 90,
+  "fov": 40
+ },
+ "props": [
+  {
+   "mesh": "StaffShaft",
+   "shrink_cm": 0.5,
+   "core_cm": 1.8
+  }
+ ],
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "settle2",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "stand",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  },
+  {
+   "label": "run",
+   "seconds": 1.5,
+   "input": [
+    -1,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "scale": 1.0,
+   "capture": false
+  },
+  {
+   "label": "stop",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "frost",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "spell": "S_MAGE_FROST"
+  },
+  {
+   "label": "back",
+   "seconds": 1.2,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 0,
+   "scale": 1.0,
+   "capture": false
+  },
+  {
+   "label": "stop2",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 0
+  }
+ ]
+}

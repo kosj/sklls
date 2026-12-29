@@ -1,0 +1,24 @@
+{
+ "note": "Wing warm-up visibility (2026-12-02): the new wings are drawn fully dissolved for 3 on-screen frames (~1.2 s) after the character appears, then hidden. Captures from 0.1 s after start so those frames are in the run: the back must look the same as after the [PNFlight] wings warm-up done line (no feather, shadow, glow or light). Review map.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 0.1,
+ "camera": {
+  "mode": "follow",
+  "distance": 470,
+  "height": 150,
+  "look_height": 105,
+  "azimuth_deg": 180,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "ground_before",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ]
+  }
+ ]
+}

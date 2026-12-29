@@ -1,0 +1,175 @@
+{
+ "note": "Summon and dismiss with three flash strengths in one game start.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 5.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "on30",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "pn.Swordswoman.FlashLumens 30",
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon30",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "off30",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "fold30",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "on60",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "pn.Swordswoman.FlashLumens 60",
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon60",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "off60",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "fold60",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "on110",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "pn.Swordswoman.FlashLumens 110",
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "summon110",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  },
+  {
+   "label": "off110",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.+key G 1"
+   ]
+  },
+  {
+   "label": "fold110",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 180,
+   "exec": [
+    "Input.-key G"
+   ]
+  }
+ ]
+}

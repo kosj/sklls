@@ -1,0 +1,27 @@
+{
+ "note": "Swordswoman wing warm-up visibility on the combat lab (2026-12-05), as flight_wings_warmup.json: the new wings are drawn fully dissolved for pn.Swordswoman.WingWarmupFrames on-screen frames after the character appears, then hidden. Captures from 0.1 s after start; the back must look the same as after the [PNFlight] wings warm-up done line (no feather, shadow, glow or light). Hold the warm-up on screen with -dpcvars=pn.Swordswoman.WingWarmupFrames=100000. The first frames still show the lab HUD until ShowHUD runs. Run with -Map /Game/ACE/M01/Maps/L_PN_CombatLab.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 0.1,
+ "camera": {
+  "mode": "follow",
+  "distance": 470,
+  "height": 150,
+  "look_height": 105,
+  "azimuth_deg": 180,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "ground_before",
+   "seconds": 2.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "ShowHUD"
+   ]
+  }
+ ]
+}

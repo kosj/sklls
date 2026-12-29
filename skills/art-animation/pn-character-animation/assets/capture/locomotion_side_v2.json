@@ -1,0 +1,90 @@
+{
+ "note": "V2 (2026-11-18): same segments as locomotion_side.json mirrored to world -X. In PNEM_MageCombatReview_V026 the V1 path (+X) hits a runtime-spawned obstacle 568 cm from the spawn, so V1 \"run\" stood still for most of its frames (capture.json free_distance_cm: yaw 0 = 568, every other yaw >= 3000). Walk = input scale 0.25.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 560,
+  "height": 100,
+  "look_height": 95,
+  "azimuth_deg": 90,
+  "fov": 40
+ },
+ "segments": [
+  {
+   "label": "idle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "walk",
+   "seconds": 3.0,
+   "input": [
+    -1,
+    0
+   ],
+   "scale": 0.25
+  },
+  {
+   "label": "walk_stop",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ]
+  },
+  {
+   "label": "run",
+   "seconds": 3.0,
+   "input": [
+    -1,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_turn_right",
+   "seconds": 1.5,
+   "input": [
+    0,
+    -1
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_reverse",
+   "seconds": 1.5,
+   "input": [
+    1,
+    0
+   ],
+   "scale": 1.0
+  },
+  {
+   "label": "run_stop",
+   "seconds": 2.0,
+   "input": [
+    0,
+    0
+   ]
+  }
+ ],
+ "props": [
+  {
+   "mesh": "StaffShaft",
+   "shrink_cm": 0.5,
+   "core_cm": 1.8
+  }
+ ],
+ "near": [
+  {
+   "mesh": "StaffCrystal",
+   "bone": "head"
+  }
+ ],
+ "near_note": "2026-11-21: posture 'near' = distance (cm) from the head bone to the staff crystal (orb centre). Tilting the staff away from the skirt brings the orb toward the face; this measures that trade-off. Absent meshes are skipped."
+}

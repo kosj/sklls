@@ -1,0 +1,28 @@
+{
+ "note": "Robe look comparison (2026-12-19, mage cloth performance): one fixed-step run per cloth setting (-PNMageClothReview=...), standing views, run / turns / stop, three casts and a short flight in one process. Compare runs with Docs/Tools/PNMageClothPerf/PNClothLookCompareV001.py; repeat the reference run once to see the spread of identical settings.",
+ "prefix": "f", "fps": 30, "warmup_s": 3.0,
+ "camera": {"mode": "follow", "distance": 430, "height": 120, "look_height": 95, "azimuth_deg": 90, "fov": 40},
+ "props": [{"mesh": "StaffShaft", "shrink_cm": 0.5, "core_cm": 1.8}],
+ "segments": [
+  {"label": "settle", "seconds": 1.5, "input": [0, 0], "capture": false},
+  {"label": "stand_front", "seconds": 0.5, "input": [0, 0], "camera_azimuth_deg": 0},
+  {"label": "stand_side", "seconds": 0.5, "input": [0, 0], "camera_azimuth_deg": 90},
+  {"label": "stand_back", "seconds": 0.5, "input": [0, 0], "camera_azimuth_deg": 180},
+  {"label": "run", "seconds": 2.0, "input": [-1, 0], "scale": 1.0, "camera_azimuth_deg": 90},
+  {"label": "run_turn", "seconds": 1.0, "input": [0, -1], "scale": 1.0, "camera_azimuth_deg": 60},
+  {"label": "run_reverse", "seconds": 1.5, "input": [1, 0], "scale": 1.0, "camera_azimuth_deg": 120},
+  {"label": "run_stop", "seconds": 1.5, "input": [0, 0], "camera_azimuth_deg": 120},
+  {"label": "cast_fireball", "seconds": 2.5, "input": [0, 0], "spell": "S_MAGE_FIREBALL", "camera_azimuth_deg": 60},
+  {"label": "cast_frost", "seconds": 2.5, "input": [0, 0], "spell": "S_MAGE_FROST", "camera_azimuth_deg": 60},
+  {"label": "cast_storm", "seconds": 3.5, "input": [0, 0], "spell": "S_MAGE_STORM", "camera_azimuth_deg": 150},
+  {"label": "takeoff", "seconds": 0.1, "input": [0, 0], "exec": ["Input.+key G 1"], "camera_azimuth_deg": 180},
+  {"label": "summon", "seconds": 1.2, "input": [0, 0], "exec": ["Input.-key G"], "camera_azimuth_deg": 180},
+  {"label": "climb", "seconds": 0.4, "input": [0, 0], "exec": ["Input.+key SpaceBar 1"], "camera_azimuth_deg": 150},
+  {"label": "hover", "seconds": 1.2, "input": [0, 0], "exec": ["Input.-key SpaceBar"], "camera_azimuth_deg": 150},
+  {"label": "fly_forward", "seconds": 1.3, "input": [1, 0], "camera_azimuth_deg": 90},
+  {"label": "fly_stop", "seconds": 1.0, "input": [0, 0], "camera_azimuth_deg": 120},
+  {"label": "fly_return", "seconds": 1.2, "input": [-1, 0], "camera_azimuth_deg": 60},
+  {"label": "descend", "seconds": 3.0, "input": [0, 0], "exec": ["Input.+key LeftControl 1"], "camera_azimuth_deg": 120},
+  {"label": "landed", "seconds": 1.5, "input": [0, 0], "exec": ["Input.-key LeftControl"], "camera_azimuth_deg": 120}
+ ]
+}

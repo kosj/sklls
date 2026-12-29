@@ -1,0 +1,254 @@
+{
+ "note": "Look comparison for the wing material: every candidate gets one 1.1 s stroke, set with pn.Swordswoman.WingMaterial (review command, nothing is saved).",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 5.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "summon",
+   "seconds": 1.5,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "pad",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 175
+  },
+  {
+   "label": "A_default_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.88 PNBrightness=0.66 PNMetal=0.6 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.3 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "A_default_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "B_sat1_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=1.0 PNBrightness=0.66 PNMetal=0.6 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.3 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "B_sat1_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "C_metal85_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.88 PNBrightness=0.66 PNMetal=0.85 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.3 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "C_metal85_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "D_metal85_bright_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.88 PNBrightness=0.9 PNMetal=0.85 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.3 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "D_metal85_bright_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "E_trans45_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.88 PNBrightness=0.66 PNMetal=0.6 PNTransmit=0.45 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.3 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "E_trans45_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "F_ao_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.88 PNBrightness=0.66 PNMetal=0.6 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.1 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "F_ao_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "G_gloss_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.88 PNBrightness=0.66 PNMetal=0.75 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.3 PNRoughScale=0.72"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "G_gloss_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "H_deep_close",
+   "seconds": 0.5666666666666667,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150,
+   "exec": [
+    "pn.Swordswoman.WingMaterial PNDeepGold=1.0,.90,.62 PNPaleGold=1.15,1.14,1.10 PNSaturation=0.95 PNBrightness=0.52 PNMetal=0.75 PNTransmit=0.22 PNTransmitTint=1.15,.84,.45 PNAoFloor=0.18 PNRoughScale=1.0"
+   ],
+   "camera_distance": 230,
+   "camera_height": 165,
+   "camera_look_height": 135
+  },
+  {
+   "label": "H_deep_wide",
+   "seconds": 0.5333333333333333,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 150
+  }
+ ]
+}

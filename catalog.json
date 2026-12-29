@@ -27,7 +27,10 @@
         "ai-character-consistency",
         "ai-mesh-game-ready",
         "anime-sprite-matting",
-        "live2d-workflow"
+        "live2d-workflow",
+        "pn-character-animation",
+        "pn-character-parts",
+        "pn-quadruped-creature"
       ],
       "planned": []
     },
@@ -50,11 +53,14 @@
       ],
       "path": "skills/game-dev",
       "skills": [
+        "ai-native-game-vfx",
+        "game-fx-resource-kit",
         "godot-character-motion",
         "godot-movie-review",
         "godot-title-diorama",
         "godot-web-performance",
         "itch-io-html5-release",
+        "unreal-niagara-vfx",
         "web-3d-fight-scene",
         "web-rhythm-game",
         "web-visual-novel"
@@ -87,7 +93,8 @@
       ],
       "path": "skills/media-audio-video",
       "skills": [
-        "photo-song-motion-video"
+        "photo-song-motion-video",
+        "pn-game-audio"
       ],
       "planned": []
     },
@@ -401,6 +408,123 @@
       "skill_md": "skills/art-animation/live2d-workflow/SKILL.md"
     },
     {
+      "name": "pn-character-animation",
+      "category": "art-animation",
+      "description": "Unreal 스켈레탈 캐릭터의 애니메이션을 리타게팅·보정하고 게임 상태 전환에 연결한다. 기상·피격·공격 모션의 자세 끊김, 무기 그립 이탈, 재생과 AI 이동 시점 불일치를 해결할 때 사용한다. 장비 형상 제작은 pn-character-parts 범위다.",
+      "tags": [
+        "unreal",
+        "animation",
+        "애니메이션",
+        "retarget",
+        "리타게팅",
+        "combat",
+        "걷기",
+        "motion-matching",
+        "capture",
+        "blind-review"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/art-animation/pn-character-animation",
+      "skill_md": "skills/art-animation/pn-character-animation/SKILL.md",
+      "lessons": "skills/art-animation/pn-character-animation/lessons.yaml"
+    },
+    {
+      "name": "pn-character-parts",
+      "category": "art-animation",
+      "description": "언리얼 캐릭터의 메타휴먼 준비, 완전 바디·피부 정리, 모듈형 장비와 로브·망토 등 천 의상 제작·재질·피팅·뼈대 연결·게임 적용을 진행한다. 캐릭터 파츠 제작·교체·수리나 해당 제작 파이프라인을 재사용할 때 사용한다. 모든 체형의 자동 피팅이나 천 시뮬레이션 성공을 보증하지 않는다.",
+      "tags": [
+        "unreal",
+        "character",
+        "캐릭터",
+        "mesh",
+        "메시",
+        "metahuman",
+        "cloth",
+        "망토",
+        "groom",
+        "blender",
+        "varco",
+        "wings"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/art-animation/pn-character-parts",
+      "skill_md": "skills/art-animation/pn-character-parts/SKILL.md",
+      "lessons": "skills/art-animation/pn-character-parts/lessons.yaml"
+    },
+    {
+      "name": "pn-quadruped-creature",
+      "category": "art-animation",
+      "description": "네 발 동물과 짐승형 몬스터(늑대, 멧돼지, 여우, 곰, 말 등)를 그림, 3D 생성, 게임용 메시, 네 발 뼈대, 동작, Groom 털, Unreal 시험 무대 촬영까지 만든다. 네 발 뼈대 리타게팅, 발 미끄러짐, 뒷발목 꺾임, 털 색·좌우 뒤집힘·GPU 시간·털 사라짐을 고칠 때도 사용한다. 사람형은 pn-character-parts와 pn-character-animation 범위다.",
+      "tags": [
+        "unreal",
+        "quadruped",
+        "네발동물",
+        "늑대",
+        "monster",
+        "몬스터",
+        "rig",
+        "groom",
+        "fur",
+        "털",
+        "blender",
+        "varco"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/art-animation/pn-quadruped-creature",
+      "skill_md": "skills/art-animation/pn-quadruped-creature/SKILL.md",
+      "lessons": "skills/art-animation/pn-quadruped-creature/lessons.yaml"
+    },
+    {
+      "name": "ai-native-game-vfx",
+      "category": "game-dev",
+      "description": "게임 스킬·전투 VFX를 AI 리소스 제작, 엔진 네이티브 구성, 애니메이션 연결, 실제 플레이 영상·성능 검수와 반복 개선까지 진행한다. 신규 효과 제작·프로토타입 제품화·기존 효과의 품질 개선에 사용하며, 콘셉트 그림만 요청한 작업에는 적용하지 않는다.",
+      "tags": [
+        "unreal",
+        "vfx",
+        "niagara",
+        "이펙트",
+        "spell",
+        "스킬이펙트",
+        "flipbook",
+        "impact",
+        "타격감"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/game-dev/ai-native-game-vfx",
+      "skill_md": "skills/game-dev/ai-native-game-vfx/SKILL.md",
+      "lessons": "skills/game-dev/ai-native-game-vfx/lessons.yaml"
+    },
+    {
+      "name": "game-fx-resource-kit",
+      "category": "game-dev",
+      "description": "게임 VFX에 쓰는 공용 리소스 키트(타일링 노이즈·침식 마스크·그라디언트 LUT·번개·균열·충격파 텍스처, 2D 유체 시뮬 플립북+모션벡터, FX 메시, 마스터 파티클/메시/데칼 재질)를 결정적으로 생성하고 Unreal로 임포트한다. 이펙트가 정적 카드·솜 덩어리처럼 보이거나 공용 텍스처·마스터 재질이 없을 때, 새 프로젝트의 FX 기반을 만들 때 사용한다. 개별 스킬 효과의 연출·검수는 ai-native-game-vfx 범위다.",
+      "tags": [
+        "vfx",
+        "texture",
+        "noise",
+        "flipbook",
+        "플립북",
+        "fx-mesh",
+        "master-material",
+        "unreal",
+        "노이즈"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/game-dev/game-fx-resource-kit",
+      "skill_md": "skills/game-dev/game-fx-resource-kit/SKILL.md",
+      "lessons": "skills/game-dev/game-fx-resource-kit/lessons.yaml"
+    },
+    {
       "name": "godot-character-motion",
       "category": "game-dev",
       "description": "Godot 4에서 가져온 캐릭터 애니메이션(VARCO 3D, Mixamo 같은 휴머노이드 GLB)이 어색할 때 사용. 공격 전에 굳었다 휘두름, 쓰러진 적이 다시 일어섬, 동작 끝에 T자 자세로 튐, 달릴 때 발이 미끄러짐, 제자리에서 돌 때 발바닥째 회전, 대기 자세가 동상 같음, 발이 바닥에서 뜸, 공격·피격 반응이 끊김. character animation polish, foot sliding, turn in place, idle breathing, IK foot planting, hit reaction, knockback, death animation stands up, rest pose pop, attack hold, stride speed.",
@@ -557,6 +681,28 @@
       "lessons": "skills/game-dev/itch-io-html5-release/lessons.yaml"
     },
     {
+      "name": "unreal-niagara-vfx",
+      "category": "game-dev",
+      "description": "Design, author, integrate, bake, cache, and profile Unreal Engine combat VFX with Niagara, Niagara Fluids, materials, ribbons, mesh/sprite renderers, Blueprint, and Sequencer. Use for gameplay-timed effects, Sim Cache versus flipbook decisions, Effect Types, scalability, and packaged-build visual QA. 언리얼 나이아가라 이펙트 제작: 검기, 바닥 균열, 회전 불, 폭발이 어색할 때(검기가 어떤 각도에서 안 보임, 불이 네모나게 잘림, 바위가 떠 보임), Sim Cache와 플립북 선택, 최적화에 사용.",
+      "tags": [
+        "unreal",
+        "niagara",
+        "vfx",
+        "이펙트",
+        "검기",
+        "slash",
+        "sim-cache",
+        "flipbook",
+        "melee"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "https://github.com/kosj/next-action-rpg/tree/main/reusable/game-production-kit/skills/unreal-niagara-vfx",
+      "path": "skills/game-dev/unreal-niagara-vfx",
+      "skill_md": "skills/game-dev/unreal-niagara-vfx/SKILL.md",
+      "lessons": "skills/game-dev/unreal-niagara-vfx/lessons.yaml"
+    },
+    {
       "name": "web-3d-fight-scene",
       "category": "game-dev",
       "description": "웹 게임·비주얼 노벨 안에 실시간 3D 검술·격투 장면(컷신, 전투 연출)을 넣을 때 사용. VARCO 3D로 캐릭터 그림 한 장을 3D 모델·자동 리깅·모션(검 휘두르기·막기·피하기·맞기)으로 만들고, three.js로 그린 배경 그림 위에서 재생한다. 모션 구간 고르기, 히트스톱·검기 궤적·먹 튀김·카메라 흔들림 같은 타격감, 숨 맞추기·초식 고르기(QTE), 세로 화면 구도, 헤드리스 검사까지. 3D battle cutscene in browser, three.js skinned character, image to 3D, auto rig, sword fight choreography, hit stop, sword trail, wuxia action, visual novel battle, GLB too heavy for web.",
@@ -671,6 +817,28 @@
       "path": "skills/media-audio-video/photo-song-motion-video",
       "skill_md": "skills/media-audio-video/photo-song-motion-video/SKILL.md",
       "lessons": "skills/media-audio-video/photo-song-motion-video/lessons.yaml"
+    },
+    {
+      "name": "pn-game-audio",
+      "category": "media-audio-video",
+      "description": "게임 효과음·기합·배경음을 생성 또는 편집하고 Unreal에 연결해 실제 재생과 음량을 검수한다. 후보 선정, 정확한 기합 발음과 부분 피치 편집, 명중 이벤트 연결, BGM 루프·전환, 무음 녹음과 저장 실패 진단에 사용한다.",
+      "tags": [
+        "unreal",
+        "audio",
+        "sfx",
+        "효과음",
+        "기합",
+        "bgm",
+        "elevenlabs",
+        "varco",
+        "loudness"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "",
+      "path": "skills/media-audio-video/pn-game-audio",
+      "skill_md": "skills/media-audio-video/pn-game-audio/SKILL.md",
+      "lessons": "skills/media-audio-video/pn-game-audio/lessons.yaml"
     },
     {
       "name": "sklls-contributing",

@@ -1,0 +1,28 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+validated_on:
+- ProjectN 여검사·원소 마도사·버서커 (Unreal Engine 5.8~5.9, 비공개 프로젝트)
+lessons:
+- id: silent-recording-passed
+  problem: 소리가 난 줄 알았는데 녹음이 무음
+  cause: 파일과 재생 컴포넌트가 있는지만 봄
+  fix: PCM이 실제로 0이 아닌지 검사함
+  scope: general
+  level: check
+  where: scripts/PNInspectAudio.py
+  count: 1
+- id: clipped-source-hidden
+  problem: 게임 녹음은 깨끗한데 타격음이 찌그러짐
+  cause: 원본이 잘려 있었고 애셋 볼륨이 이를 가림
+  fix: 원본 파형을 따로 검사함
+  scope: general
+  level: check
+  where: scripts/PNInspectAudio.py
+  count: 1
+- id: one-shot-prompt-gives-many
+  problem: 단발로 요청한 소리에 같은 소리가 4~7번 들어 있음
+  cause: 생성 프롬프트의 길이와 단발 요구는 보장되지 않음
+  fix: 사건 단위로 쪼개 재고 골라 씀
+  scope: general
+  level: guide
+  where: references/authoring.md
+  count: 1

@@ -1,0 +1,217 @@
+{
+ "note": "Swordswoman wing quality review in the real game world (/Game/World/ProjectN_Main): sun, sky, fog and terrain behind the wings. Same real inputs as flight_wings_v005_lab.json. Azimuths are WORLD angles. The map opens on its HUD page (exec \"PNPage hud\"), daylight 10:00, then teleports to the Village and streams for 12 s. Rises above the village roofs first, so no house stands between the camera and the wings.",
+ "prefix": "f",
+ "fps": 30,
+ "warmup_s": 12.0,
+ "shader_quiet_s": 2.0,
+ "camera": {
+  "mode": "follow",
+  "distance": 520,
+  "height": 150,
+  "look_height": 120,
+  "azimuth_deg": 180,
+  "fov": 42
+ },
+ "segments": [
+  {
+   "label": "settle",
+   "seconds": 1.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "DisableAllScreenMessages",
+    "pa.SetTimeOfDay 1000",
+    "PNPage hud",
+    "pn.Audio.WorldMusic 0"
+   ]
+  },
+  {
+   "label": "teleport",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "pn.TeleportMain Village"
+   ]
+  },
+  {
+   "label": "stream",
+   "seconds": 12.0,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD"
+   ]
+  },
+  {
+   "label": "takeoff",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key G 1"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "summon",
+   "seconds": 1.4,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key G"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "rise",
+   "seconds": 1.6,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.+key SpaceBar 1"
+   ],
+   "camera_azimuth_deg": 150
+  },
+  {
+   "label": "rise_clear",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "hover_back",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "exec": [
+    "Input.-key SpaceBar"
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "hover_quarter",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 130
+  },
+  {
+   "label": "hover_side",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "hover_front",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 20
+  },
+  {
+   "label": "hover_sun",
+   "seconds": 1.2,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 290
+  },
+  {
+   "label": "forward_side",
+   "seconds": 1.4,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 90
+  },
+  {
+   "label": "forward_back",
+   "seconds": 2.4,
+   "input": [
+    1,
+    0
+   ],
+   "camera_azimuth_deg": 180
+  },
+  {
+   "label": "turn",
+   "seconds": 1.2,
+   "input": [
+    0,
+    1
+   ],
+   "camera_azimuth_deg": 200
+  },
+  {
+   "label": "brake",
+   "seconds": 0.8,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 220
+  },
+  {
+   "label": "glide",
+   "seconds": 1.4,
+   "input": [
+    -1,
+    0
+   ],
+   "exec": [
+    "Input.+key LeftControl 1"
+   ],
+   "camera_azimuth_deg": 60
+  },
+  {
+   "label": "descend",
+   "seconds": 2.6,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "camera_azimuth_deg": 60
+  },
+  {
+   "label": "land",
+   "seconds": 2.4,
+   "input": [
+    0,
+    0
+   ],
+   "camera_azimuth_deg": 60
+  }
+ ]
+}

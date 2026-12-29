@@ -1,0 +1,36 @@
+# 교훈 장부. 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+validated_on:
+- ProjectN 늑대 (Unreal Engine 5.9, VARCO 3D, Blender, 비공개 프로젝트)
+lessons:
+- id: tools-overwrite-first-animal
+  problem: 다른 동물을 만들다가 늑대 애셋을 덮어쓸 수 있음
+  cause: 도구에 경로와 치수가 박혀 있음
+  fix: 도구를 새 이름으로 복사하고 다시 잴 값의 목록을 받음
+  scope: general
+  level: structure
+  where: scripts/PNQuadrupedToolsCopyV001.py
+  count: 1
+- id: checked-own-marks
+  problem: 발 미끄러짐 검사를 통과했는데 실제로는 101 cm 끌림
+  cause: 짚었다고 스스로 표시한 구간만 쟀음
+  fix: 바닥에 닿은 피부를 직접 잼
+  scope: general
+  level: checklist
+  where: assets/wolf-tools/PNWolfTouchCheckV001.py
+  count: 1
+- id: hock-bent-backwards
+  problem: 사용자가 고른 뒤에 뒷발목이 76~82도 거꾸로 꺾인 것을 찾음
+  cause: 자세를 그림으로만 봄
+  fix: 보여 주기 전에 뒷발목 각을 잼
+  scope: general
+  level: checklist
+  where: assets/wolf-tools/PNWolfHockCheckV001.py
+  count: 1
+- id: engine-silent-on-fur
+  problem: 털과 재질이 잘못돼도 오류가 없음
+  cause: 엔진이 잘못된 털 자료를 말없이 넘김
+  fix: 연결마다 반환값을 보고, 촬영 전에는 합격이라 하지 않음
+  scope: general
+  level: guide
+  where: references/fur-groom.md
+  count: 1

@@ -1,0 +1,118 @@
+{
+ "prefix": "f",
+ "warmup_s": 3.0,
+ "track": [
+  {
+   "component": "monster:",
+   "bones": [
+    "Bip001-Pelvis",
+    "Bip001-Spine2",
+    "Bip001-Neck2",
+    "Bip001-Head",
+    "Bone-L-Wing_01",
+    "Bone-R-Wing_01",
+    "Bip001-L-Foot",
+    "Bip001-R-Foot"
+   ]
+  }
+ ],
+ "fps": 20,
+ "note": "The fire dragon dies from one real hit; fixed view of the whole body until the corpse is gone (2026-12-27, pn.FireDragon.DeathBurn).",
+ "camera": {
+  "mode": "fixed",
+  "location": [
+   -900,
+   -700,
+   900
+  ],
+  "look_at": [
+   1000,
+   -3000,
+   250
+  ],
+  "fov": 75
+ },
+ "segments": [
+  {
+   "label": "spawn",
+   "seconds": 0.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "ShowHUD",
+    "PNLabFireDragon"
+   ]
+  },
+  {
+   "label": "close",
+   "seconds": 3.1,
+   "input": [
+    0,
+    -1
+   ],
+   "capture": false
+  },
+  {
+   "label": "press0",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNLabFireDragonWeak",
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free0",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "press1",
+   "seconds": 0.9,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "PNLabFireDragonWeak",
+    "Input.+key Gamepad_RightTrigger 1"
+   ]
+  },
+  {
+   "label": "free1",
+   "seconds": 0.1,
+   "input": [
+    0,
+    0
+   ],
+   "capture": false,
+   "exec": [
+    "Input.-key Gamepad_RightTrigger"
+   ]
+  },
+  {
+   "label": "death",
+   "seconds": 12.5,
+   "input": [
+    0,
+    0
+   ],
+   "capture": true
+  }
+ ]
+}
