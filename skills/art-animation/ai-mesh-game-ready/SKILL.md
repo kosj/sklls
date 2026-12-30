@@ -1,10 +1,10 @@
 ---
 name: ai-mesh-game-ready
-description: AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 메시가 깨지거나 뒤집힘, 끝단이 톱니처럼 찢김, 갑옷 속이 비어 보임, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.
+description: AI로 만든 3D 메시(VARCO 3D, Meshy, Tripo 같은 GLB)를 게임에 넣기 좋게 다듬을 때 사용. 면이 각짐, 이음매가 갈라짐, 무기 손잡이가 찢어짐, 손가락이 쫙 펴진 채 무기를 듦, 쓰러진 몸이 땅에 묻힘, 옆을 보고 생성됨, 없던 막대가 자람, 메시가 깨지거나 뒤집힘, 끝단이 톱니처럼 찢김, 갑옷 속이 비어 보임, 움직이면 몸이 갑옷을 뚫고 나옴, 삼각형 수 줄이기, 노멀맵 굽기. AI generated mesh cleanup, decimate, bake normal map, hand pose, grip, retarget, triangle budget, Blender headless, glTF.
 metadata:
   category: art-animation
   tags: [3d, mesh, 메시, glb, gltf, varco, blender, decimate, 삼각형, normal-map, 노멀맵, hand-pose, 손모양, retarget, godot, game-ready]
-  version: 1.1.0
+  version: 1.2.0
   status: stable
   source: "https://github.com/kosj/rune-bastion-defence"
 ---
@@ -65,7 +65,16 @@ metadata:
    - 노멀은 세 모서리가 모두 뒤집힌 넓은 면만 고친다. 바늘처럼 얇은 면까지 고치면 흰 자국이 생긴다.
    - 앞에서 투영한 문양은 옆을 향한 면에서 옅어지게 한다. 그대로 두면 빗살처럼 늘어난다.
    - **고칠 때마다 게임 화면에서 같은 카메라로 전후를 나란히 본다.** 블렌더에서 깨끗해도 노멀맵과 UV 때문에 게임에서만 파편이 보일 수 있다.
-7. **가까이서 본다.** 하늘을 반사하는 환경에서 렌더링한다(반사할 것이 없으면 쇠가 검게 나온다). 움직임은 `game-dev/godot-character-motion`, 녹화 검토는 `game-dev/godot-movie-review`.
+7. **움직이는 동안 갑옷이 뚫리지 않는지 잰다.** `scripts/plate_pose_check.py`
+   ```bash
+   blender -b -P scripts/plate_pose_check.py -- model.glb --body Body --plates Armor,Hip --max-out 10
+   ```
+   - 서 있는 자세가 아니라 다리를 가장 크게 벌리고 팔을 가장 높이 든 순간이 기준이다. 나온 시각을 그대로 확대해 눈으로도 본다.
+   - 갑옷 가중치는 바로 아래 몸 표면의 가중치를 넓게(4~13cm) 평균 내어 만든다. 골반에는 팔 뼈를, 어깨에는 다리 뼈를 빼고 평균 낸다.
+   - 겹판은 판마다 나눠 판 하나 안에서는 위아래로 같은 가중치를 쓴다. 판은 단단하고 겹치는 틈만 움직인다('무광 수은 화가' 골반 갑옷: 늘어남 1.6배 → 1.2배, 관통 32% → 1%).
+   - 둥근 어깨 컵은 단단하게 할수록 관통이 늘어난다. 두 수치를 함께 재며 중간값을 고른다.
+   - 게임 코드가 더하는 동작(IK, 내딛기)은 GLB에 없으니, 엔진에서 뼈 행렬을 뽑아 클립으로 구운 뒤 잰다.
+8. **가까이서 본다.** 하늘을 반사하는 환경에서 렌더링한다(반사할 것이 없으면 쇠가 검게 나온다). 움직임은 `game-dev/godot-character-motion`, 녹화 검토는 `game-dev/godot-movie-review`.
 
 ## 관문
 
@@ -79,6 +88,7 @@ metadata:
 | 4 손 | 엄지를 찾았고(오류 없음), 손잡이가 주먹을 지난다 | `scripts/hand_pose.py`, 손 확대 렌더 |
 | 5 땅 | 누운 자세에서 몸이 땅 위에 있다 | `scripts/ground_lift.py`의 `LIFT` 줄, 누운 자세 렌더 |
 | 6 부위 | 부위별 확대에서 바깥으로 드러난 빨간 띠·점·톱니가 없고, 게임 화면 전후 비교에서 새 파편이 없다 | `scripts/mesh_closeups.py` (종료 코드 0, 그림은 사람이 봄) |
+| 7 동작 | 모든 클립의 가장 나쁜 순간에도 갑옷에 덮인 면의 10% 넘게 뚫리지 않는다 | `scripts/plate_pose_check.py` |
 
 ## 확인 목록
 

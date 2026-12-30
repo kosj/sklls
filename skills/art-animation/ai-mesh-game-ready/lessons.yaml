@@ -135,3 +135,21 @@ lessons:
     level: guide
     where: SKILL.md
     count: 1
+
+  - id: plates-sink-in-big-poses
+    problem: "다리를 벌리거나 팔을 들면 갑옷이 몸에 묻혀 테두리만 가시처럼 튀어나옴(덮인 면의 32~45%가 뚫림). 서 있을 때는 멀쩡함"
+    cause: "갑옷의 뼈 가중치를 손으로 어림잡아 몸보다 덜 따라 움직였고, 점검은 대기 자세에서만 함"
+    fix: "갑옷 가중치를 바로 아래 몸 표면의 가중치를 4~13cm 폭으로 평균 내어 만들고, plate_pose_check.py로 모든 클립의 가장 나쁜 순간을 잰다"
+    scope: general
+    level: check
+    where: scripts/plate_pose_check.py
+    count: 1
+
+  - id: plates-stretch-like-leather
+    problem: "몸을 따라가게 한 겹판 갑옷이 쇠가 아니라 가죽처럼 늘어남(최대 1.6배)"
+    cause: "가중치가 판의 위에서 아래로 계속 변해 판 하나 안에서 늘어남"
+    fix: "판의 경계(반지름이 뚝 떨어지는 선)를 찾아 판마다 나누고, 판 하나 안에서는 위아래로 같은 가중치를 쓴다. 늘어남은 겹치는 틈에만 생긴다. 관통은 늘지 않았다"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1

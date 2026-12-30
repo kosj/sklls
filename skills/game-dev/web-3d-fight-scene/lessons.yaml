@@ -396,3 +396,12 @@ lessons:
     level: guide
     where: SKILL.md
     count: 1
+
+  - id: weapon-hits-own-armor
+    problem: "창이 몸은 피하는데 자기 어깨·골반 갑옷은 최대 4cm 파고듦"
+    cause: "회피가 몸의 캡슐만 봐서 그 위에 덧입은 갑옷 두께를 모름. 검사도 같은 캡슐로 재서 0cm로 통과함"
+    fix: "갑옷 겉면의 점(4.5cm 간격)도 피하게 한다. 곧바로 밀어내면 팔이 튀므로(30cm) 목표 방향에서 미리 피하고, 남은 접촉은 다음 프레임 목표에 조금씩 더한다. 검사는 회피에 쓴 근사 모양이 아니라 실제 메시로 잰다"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1

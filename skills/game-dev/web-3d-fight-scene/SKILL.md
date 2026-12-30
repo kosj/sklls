@@ -4,7 +4,7 @@ description: 웹 게임·비주얼 노벨 안에 실시간 3D 검술·격투 장
 metadata:
   category: game-dev
   tags: [three.js, webgl, 3d, battle, 전투, 검술, 무협, action, cutscene, varco, rigging, animation, 모션, hitstop, visual-novel, playwright, qa]
-  version: 1.4.0
+  version: 1.4.1
   status: stable
   source: "무명검(無名劍) — 무협 비주얼 노벨, 3D 전투 7회 (2026-12)"
 ---
@@ -114,6 +114,7 @@ python3 scripts/hit_points.py --dir work --model mj --table clip_table.json     
 - 당기기 → 밀기 → 버티기 → 빼기로 나누고, 밀기는 시작 자세에서 0.22~0.29초짜리 S 곡선으로 한다. 지수 감쇠는 첫 프레임이 가장 빨라 순간 이동처럼 보인다.
 - 버티는 동안 클립은 거의 멈추고(0.04배), 앞으로 간 거리는 뒤이은 걸음에서 조금씩 갚는다. 키 2.8m 보스 기준 깊이 2.6~3.3m, 버티기 0.3~0.6초.
 - 무기 방향은 벡터를 직선으로 섞지 말고 두 방향의 회전축으로 돌리며 각속도에 상한을 둔다. 조준 비율은 당길 때부터 찌르기가 끝날 때까지 유지한다.
+- 긴 무기는 몸뿐 아니라 덧입은 갑옷 겉면도 피하게 한다. 닿는 순간 곧바로 밀어내면 팔이 튀니, 목표 방향에서 미리 피하고 남은 접촉은 다음 프레임 목표에 조금씩 더한다. 관통 검사는 회피에 쓴 캡슐이 아니라 실제 메시로 한다.
 - 얹는 자세의 모든 값에 같은 섞기 비율을 곱한다. 하나라도 빠지면 시작과 끝 프레임에 꺾인다.
 
 ### 5. 타격감
