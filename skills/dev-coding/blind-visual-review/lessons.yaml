@@ -1,0 +1,34 @@
+# 교훈 장부. 작품을 만들며 겪은 문제를 적고, 어디에 반영했는지 남깁니다.
+# 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 기록 도구: python3 scripts/lessons.py add|bump|premortem
+
+validated_on:
+  - "'트리베리아' 보스 기획서 (2027-01, 29~32차 채점)"
+
+lessons:
+  - id: score-inflates-with-same-reviewer
+    problem: 같은 검토자에게 거듭 채점받자 8.9까지 올랐지만 새 눈으로는 7.6이었음
+    cause: 시안과의 거리가 아니라 지난 지적이 풀린 개수를 세게 됨. 목록에 오르지 않은 큰 차이는 빠짐
+    fix: 회차마다 처음 보는 검토자에게 이전 판과 지금 판을 이름 없이 섞어 맡기고 차이로 읽는다
+    scope: general
+    level: structure
+    where: scripts/blind_pairs.py
+    count: 1
+  - id: scores-compared-across-reviewers
+    problem: 검토자가 바뀌어 점수가 내려간 것을 화면이 나빠진 것으로 알리거나 반대로 알릴 뻔함
+    cause: 검토자마다 잣대가 다른데 다른 차수의 점수를 이어 비교함
+    fix: 같은 검토자가 준 두 판의 점수만 나란히 적고, 다른 차수와 비교할 수 없다고 밝힌다
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 2
+    manual_reason: 결과를 글로 옮기는 단계라 스크립트가 막을 수 없다
+  - id: blindness-leaks-through-context
+    problem: 이름을 가렸는데도 검토자가 어느 쪽이 새 판인지 알아챔
+    cause: 서브에이전트에게 작업 목록과 배경 문구가 저절로 전달됨
+    fix: 짐작이 있었는지 밝히게 하고, 보고할 때 완전한 가림이 아니었다고 적는다
+    scope: general
+    level: guide
+    where: assets/reviewer_prompt.md
+    count: 3
+    manual_reason: 전달되는 맥락을 이쪽에서 끌 수 없어 밝히는 것으로 대신한다

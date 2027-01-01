@@ -143,7 +143,7 @@ lessons:
     scope: general
     level: check
     where: scripts/plate_pose_check.py
-    count: 1
+    count: 2
 
   - id: plates-stretch-like-leather
     problem: "몸을 따라가게 한 겹판 갑옷이 쇠가 아니라 가죽처럼 늘어남(최대 1.6배)"

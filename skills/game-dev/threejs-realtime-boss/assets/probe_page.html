@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>probe</title>
+<style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script></head>
+<body><canvas id="c"></canvas><script type="module">
+// 검사 도구(scripts/*.js)가 부르는 창구. 게임의 장면 객체에 맞춰 세 함수만 채운다.
+import * as THREE from 'three';
+const canvas = document.getElementById('c'), renderer = new THREE.WebGLRenderer({ canvas });
+renderer.setSize(innerWidth, innerHeight, false);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 200);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 2)); const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ color: 0xc9a24a })); scene.add(box);
+let time = 0; const draw = () => { box.rotation.y = time; renderer.render(scene, cam); };
+window.__probe = {
+  renderer,
+  ready: (async () => { /* 모델·텍스처를 읽고 셰이더를 미리 만든다 */ draw(); })(),
+  async show(id, t, { cam: c } = {}) { time = t; const v = c || [3, 2, 4, 0, 0, 0, 45]; cam.position.set(v[0], v[1], v[2]); cam.fov = v[6]; cam.updateProjectionMatrix(); cam.lookAt(v[3], v[4], v[5]); draw(); },
+  async step(dt) { time += dt; draw(); },
+};
+</script></body></html>

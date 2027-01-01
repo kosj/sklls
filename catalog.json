@@ -27,6 +27,7 @@
         "ai-character-consistency",
         "ai-mesh-game-ready",
         "anime-sprite-matting",
+        "blender-code-sculpt",
         "live2d-workflow",
         "pn-character-animation",
         "pn-character-parts",
@@ -60,6 +61,7 @@
         "godot-title-diorama",
         "godot-web-performance",
         "itch-io-html5-release",
+        "threejs-realtime-boss",
         "unreal-map-production",
         "unreal-niagara-vfx",
         "unreal-water-weather-contact",
@@ -189,7 +191,9 @@
         "api"
       ],
       "path": "skills/dev-coding",
-      "skills": [],
+      "skills": [
+        "blind-visual-review"
+      ],
       "planned": []
     },
     {
@@ -214,6 +218,7 @@
       ],
       "path": "skills/web-frontend",
       "skills": [
+        "claude-artifact-heavy-page",
         "web-game-mobile-polish",
         "webcam-hand-gesture"
       ],
@@ -384,6 +389,35 @@
       "lessons": "skills/art-animation/anime-sprite-matting/lessons.yaml"
     },
     {
+      "name": "blender-code-sculpt",
+      "category": "art-animation",
+      "description": "석상·갑옷·가면·천 띠·머리카락·바위 같은 3D 조형을 Blender 파이썬(bpy) 코드로 깎고 다듬을 때 사용. 생성 메시 위에 두꺼운 흉갑이나 눈가리개를 덧씌우기, 겹판과 이 빠진 단, 금테, 팽팽한 천, 머리 가닥, 금이 가고 녹물이 밴 돌의 마모 지도, 그림 다시 굽기, 면이 뒤집혀 새까맣게 나오는 문제, 웹용으로 내보내기까지. procedural sculpt, bpy, bmesh, armor, cuirass, drapery, statue, weathering map, baked texture, flipped normals, headless blender.",
+      "tags": [
+        "blender",
+        "bpy",
+        "bmesh",
+        "3d",
+        "조형",
+        "석상",
+        "갑옷",
+        "흉갑",
+        "천",
+        "마모",
+        "텍스처",
+        "베이크",
+        "procedural",
+        "weathering",
+        "headless",
+        "glb"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "'트리베리아' 보스 기획서 — 세 얼굴 석상 보스 모델 (Blender bpy, 2026-12~2027-01)",
+      "path": "skills/art-animation/blender-code-sculpt",
+      "skill_md": "skills/art-animation/blender-code-sculpt/SKILL.md",
+      "lessons": "skills/art-animation/blender-code-sculpt/lessons.yaml"
+    },
+    {
       "name": "live2d-workflow",
       "category": "art-animation",
       "description": "일러스트 한 장을 움직이는 Live2D 스타일 캐릭터로 만들 때 사용. Live2D Forge(live2d-forge CLI)로 파츠 분리, 레이어 PSD, 가려진 부분 채우기, 자동 리깅과 머리카락·팔 물리, 립싱크, 품질 검사, .k2d 출력, WebGPU 웹 플레이어 임베드까지. live2d, auto rig, psd layer split, vtuber avatar, single image to live2d.",
@@ -481,6 +515,31 @@
       "path": "skills/art-animation/pn-quadruped-creature",
       "skill_md": "skills/art-animation/pn-quadruped-creature/SKILL.md",
       "lessons": "skills/art-animation/pn-quadruped-creature/lessons.yaml"
+    },
+    {
+      "name": "blind-visual-review",
+      "category": "dev-coding",
+      "description": "게임 화면·3D 모델·이펙트·일러스트·UI의 품질을 점수로 받거나 두 판을 비교해야 할 때 사용. 혼자 보면 점수가 계속 오르는 문제를 막으려고, 이전 판과 지금 판을 이름 없이 섞어 처음 보는 검토자(사람이나 서브에이전트)에게 시안과 나란히 채점받는 절차와 도구. \"항목별로 점수 매겨줘\", \"9점 넘을 때까지\", \"정말 나아졌는지 봐줘\", 전후 비교, 독립 검수. blind A/B review, visual QA, score inflation, before after, independent reviewer, art direction rubric.",
+      "tags": [
+        "review",
+        "qa",
+        "채점",
+        "검수",
+        "비교",
+        "blind",
+        "ab-test",
+        "rubric",
+        "점수",
+        "전후비교",
+        "subagent",
+        "visual"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "'트리베리아' 보스 기획서 — 32차까지의 채점에서 얻은 절차 (2026-12~2027-01)",
+      "path": "skills/dev-coding/blind-visual-review",
+      "skill_md": "skills/dev-coding/blind-visual-review/SKILL.md",
+      "lessons": "skills/dev-coding/blind-visual-review/lessons.yaml"
     },
     {
       "name": "ai-native-game-vfx",
@@ -681,6 +740,34 @@
       "path": "skills/game-dev/itch-io-html5-release",
       "skill_md": "skills/game-dev/itch-io-html5-release/SKILL.md",
       "lessons": "skills/game-dev/itch-io-html5-release/lessons.yaml"
+    },
+    {
+      "name": "threejs-realtime-boss",
+      "category": "game-dev",
+      "description": "브라우저에서 플레이어가 직접 조작하는 실시간 3D 보스전·전투 장면을 three.js로 만들거나 화질·이펙트·속도를 끌어올릴 때 사용. 돌·금·천 셰이더(onBeforeCompile), 젖은 바닥 반사, 예고선과 판정선, 검 궤적·빛기둥·광선·연기·불티, 가장자리 계단과 반짝이는 점, 재생 중 깜박임과 끊김, 노트북 내장 그래픽 최적화, 헤드리스 화면 검사까지. three.js boss fight, webgl shader, realtime vfx, telegraph, flicker, aliasing, FXAA, shader warmup, integrated GPU, AAA look in browser.",
+      "tags": [
+        "three.js",
+        "webgl",
+        "shader",
+        "glsl",
+        "vfx",
+        "이펙트",
+        "보스전",
+        "셰이더",
+        "깜박임",
+        "안티에일리어싱",
+        "최적화",
+        "내장그래픽",
+        "telegraph",
+        "playwright",
+        "qa"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "'트리베리아' 보스 기획서 — three.js 0.178, 2페이즈 보스전과 조작 모드 (2026-12~2027-01)",
+      "path": "skills/game-dev/threejs-realtime-boss",
+      "skill_md": "skills/game-dev/threejs-realtime-boss/SKILL.md",
+      "lessons": "skills/game-dev/threejs-realtime-boss/lessons.yaml"
     },
     {
       "name": "unreal-map-production",
@@ -919,6 +1006,31 @@
       "source": "",
       "path": "skills/meta/sklls-contributing",
       "skill_md": "skills/meta/sklls-contributing/SKILL.md"
+    },
+    {
+      "name": "claude-artifact-heavy-page",
+      "category": "web-frontend",
+      "description": "3D 게임·대용량 데이터가 든 웹페이지를 Claude 아티팩트로 만들고 여러 번 갱신할 때 사용. 수십 MB 파일을 나눠 올리기, 버전 충돌, 올린 뒤 내용 확인, 외부 주소가 막힌 환경에서 라이브러리 싣기, WebGL이 꺼진 미리보기, 사용자가 겪은 느림·멈춤·오류를 기록하고 제보받기까지. claude artifact, publish files, large assets, 64MB limit, version conflict, webgl preview, performance log, bug report, self-contained page.",
+      "tags": [
+        "claude",
+        "artifact",
+        "아티팩트",
+        "배포",
+        "대용량",
+        "webgl",
+        "three.js",
+        "버전",
+        "성능기록",
+        "제보",
+        "self-contained",
+        "csp"
+      ],
+      "status": "stable",
+      "version": "1.0.0",
+      "source": "'트리베리아' 보스 기획서 — 파일 46개, 약 90MB 아티팩트를 50번 넘게 갱신 (2026-12~2027-01)",
+      "path": "skills/web-frontend/claude-artifact-heavy-page",
+      "skill_md": "skills/web-frontend/claude-artifact-heavy-page/SKILL.md",
+      "lessons": "skills/web-frontend/claude-artifact-heavy-page/lessons.yaml"
     },
     {
       "name": "web-game-mobile-polish",
