@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>film demo</title><canvas id="c"></canvas>
+<script>/* film_run.mjs를 시험하는 가장 작은 '게임' */
+const c = document.querySelector('#c'), g = c.getContext('2d'); window.demo = { canvas: c, running: true, x: 0, flash: 0, zoom: 1, resize(w, h) { c.width = w; c.height = h; }, hit() { this.flash = 1; }, update(dt) { this.x += dt; this.flash *= Math.exp(-dt * 6); }, draw() { const w = c.width, h = c.height; g.fillStyle = '#101418'; g.fillRect(0, 0, w, h); g.fillStyle = `rgb(${120 + 135 * this.flash},170,210)`; const r = h * .1 * this.zoom; g.beginPath(); g.arc(w * (.2 + .6 * this.x), h / 2, r, 0, 7); g.fill(); } }; demo.resize(320, 180); let t = 0; requestAnimationFrame(function f(n) { if (demo.running) { demo.update((n - t) / 1000 || 0); demo.draw(); } t = n; requestAnimationFrame(f); });
+</script>

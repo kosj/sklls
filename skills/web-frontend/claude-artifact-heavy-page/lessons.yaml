@@ -4,6 +4,7 @@
 
 validated_on:
   - "'트리베리아' 보스 기획서 (Claude 아티팩트, 2027-01)"
+  - "수은 결투 — three.js 웹 보스전과 주인공 캐릭터 (2026-12~2027-01)"
 
 lessons:
   - id: upload-over-size-limit
@@ -46,4 +47,13 @@ lessons:
     scope: general
     level: check
     where: scripts/publish_plan.py
+    count: 1
+
+  - id: old-file-from-cache
+    problem: "파일을 새로 올렸는데 사용자는 이전과 그대로라고 함"
+    cause: "파일 이름이 같아 브라우저가 저장해 둔 것을 썼을 가능성이 큼. 기록으로는 프로그램만 새 판인 것이 보였음"
+    fix: "hash_names.py로 이름에 내용의 표시를 넣고, 첫 화면에 버전 번호를 적는다"
+    scope: general
+    level: structure
+    where: scripts/hash_names.py
     count: 1

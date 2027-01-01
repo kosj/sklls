@@ -4,7 +4,7 @@ description: 브라우저에서 플레이어가 직접 조작하는 실시간 3D
 metadata:
   category: game-dev
   tags: [three.js, webgl, shader, glsl, vfx, 이펙트, 보스전, 셰이더, 깜박임, 안티에일리어싱, 최적화, 내장그래픽, telegraph, playwright, qa]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: "'트리베리아' 보스 기획서 — three.js 0.178, 2페이즈 보스전과 조작 모드 (2026-12~2027-01)"
 ---
@@ -12,7 +12,7 @@ metadata:
 # 브라우저 실시간 3D 보스전 (three.js)
 
 기획서 페이지 안에서 바로 싸워 볼 수 있는 보스전을 만들며 쓴 절차, 검사 도구, 셰이더·이펙트 지식이다.
-안무가 정해진 컷신이면 `game-dev/web-3d-fight-scene`, 모델을 깎는 일은 `art-animation/blender-code-sculpt`를 쓴다.
+안무가 정해진 컷신이면 `game-dev/web-3d-fight-scene`, 조작감과 타격감은 `game-dev/web-action-combat-feel`, 모델을 깎는 일은 `art-animation/blender-code-sculpt`를 쓴다.
 
 ## 언제 쓰나
 

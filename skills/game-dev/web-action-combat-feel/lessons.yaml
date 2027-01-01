@@ -1,0 +1,118 @@
+# 교훈 장부. 작품을 만들며 겪은 문제를 적고, 어디에 반영했는지 남깁니다.
+# 설명: skills/meta/sklls-contributing/references/lessons-ledger.md
+# 기록 도구: python3 scripts/lessons.py add|bump|premortem
+
+# 이 스킬을 실제로 써서 검증한 작품 (이름과 주소)
+validated_on:
+  - "수은 결투 — three.js 웹 보스전과 주인공 캐릭터 (2026-12~2027-01)"
+
+lessons:
+# 항목 형식 (python3 scripts/lessons.py add 로 넣으면 이 형식으로 붙습니다)
+#   - id: example-id          # 영문 소문자·숫자·하이픈, 이 파일 안에서 하나뿐
+#     problem: ""             # 겪은 문제 (눈에 보인 현상)
+#     cause: ""               # 원인
+#     fix: ""                 # 해결, 다음엔 이렇게
+#     scope: general          # general = 다른 작품에도 해당 | project = 그 작품에만 해당
+#     level: guide            # guide(지침) < checklist(확인 목록) < check(자동 검사) < structure(구조)
+#     where: SKILL.md         # 반영한 파일. check·structure는 scripts/ 또는 assets/ 안의 파일
+#     count: 1                # 겪은 횟수. 다시 겪으면 +1 (2가 되면 check·structure로 올려야 통과)
+#     manual_reason: ""       # 2번 넘게 겪었는데 자동화할 수 없을 때만, 그 이유
+
+  - id: combo-plays-as-one-clip
+    problem: "전투가 액션성도 없고 끊긴다는 지적. 기록은 초당 120장으로 빨랐음"
+    cause: "버튼 한 번에 2.2초짜리 5연타가 통째로 나가고 다음 입력을 기다림(4초 연타 중 46프레임 멈춤)"
+    fix: "한 번 누르면 한 번 베고 이어 누르면 바로 잇는다. motion_check.mjs가 멈춘 프레임을 센다(6프레임으로 줄음)"
+    scope: general
+    level: check
+    where: scripts/motion_check.mjs
+    count: 1
+
+  - id: dodge-feet-splayed
+    problem: "회피할 때 두 발이 바깥으로 벌어져 어색하다는 지적"
+    cause: "쉬는 자세의 발끝 열림(23도)이 가는 방향에 더해지고, 좌우 동작 두 개를 네 방향에 씀"
+    fix: "앞뒤좌우 네 동작을 만들고 열린 각을 먼저 뺀다. motion_check.mjs가 착지 뒤 벌어짐을 잰다(77도에서 21도)"
+    scope: general
+    level: check
+    where: scripts/motion_check.mjs
+    count: 1
+
+  - id: ankle-folds-in-transition
+    problem: "회피나 공격에서 달리기로 넘어갈 때 발목이 107도까지 접힘"
+    cause: "두 자세의 관절 각도를 그대로 섞음. 굽 높은 부츠인데 맨발처럼 달림"
+    fix: "발목은 바닥 위의 자리로 섞고, 한계를 넘으면 발끝을 둔 채 뒤꿈치를 든다"
+    scope: general
+    level: structure
+    where: assets/inertia.js
+    count: 1
+
+  - id: hitstop-never-ends
+    problem: "필살기 안에서 히트스톱이 16배 길어짐"
+    cause: "시간을 1/16로 늦춘 연출 안에서, 늦춰진 시간으로 멈춤을 셈"
+    fix: "연출 전용 시계를 따로 두고 실제 시간으로 센다"
+    scope: general
+    level: guide
+    where: references/impact-and-skills.md
+    count: 1
+
+  - id: foe-dies-mid-ultimate
+    problem: "필살기 도중에 상대가 쓰러지거나 2단계로 넘어가 연출이 깨짐"
+    cause: "나눠 준 피해가 중간에 체력을 다 깎음"
+    fix: "연출 중 피해를 막아 두고 막은 만큼을 마지막 타격에 얹는다"
+    scope: general
+    level: guide
+    where: references/impact-and-skills.md
+    count: 1
+
+  - id: ultimate-is-one-big-slash
+    problem: "필살기가 필살기로 보이기엔 약하고 밋밋하다는 지적"
+    cause: "일반 베기를 크게 만든 것뿐이라 준비, 정적, 여운이 없음"
+    fix: "여섯 단계와 카메라 아홉 개로 나누고 마지막 폭발 앞에 정적을 둔다"
+    scope: general
+    level: guide
+    where: references/impact-and-skills.md
+    count: 1
+
+  - id: siblings-left-behind
+    problem: "필살기를 고친 뒤 함께 추가한 두 기술이 훨씬 약해 보임"
+    cause: "지적받은 기술 하나만 끌어올림"
+    fix: "같이 추가한 기술을 나란히 찍어 완성도를 비교한다"
+    scope: general
+    level: checklist
+    where: SKILL.md
+    count: 1
+
+  - id: effect-weapon-cheap
+    problem: "이펙트로 나오는 검의 품질이 너무 떨어진다는 지적(회색 잎사귀처럼 보임)"
+    cause: "도형으로 만든 칼과 단순한 셰이더를 씀"
+    fix: "캐릭터가 든 무기의 메시와 재질을 InstancedMesh로 그대로 쓴다"
+    scope: general
+    level: guide
+    where: references/impact-and-skills.md
+    count: 1
+
+  - id: trail-end-visible
+    problem: "궤적의 끝이 각진 흰 판처럼 보인다는 지적"
+    cause: "그리기를 멈춘 쪽이 밝은 채로 끊기고, 줄어드는 정도를 마디 번호로 계산함"
+    fix: "지나온 거리의 비율로 폭과 밝기를 줄이고, 멈추면 0.1초 안에 양 끝을 함께 흐린다"
+    scope: general
+    level: guide
+    where: references/impact-and-skills.md
+    count: 1
+
+  - id: early-press-lost
+    problem: "날개가 다 펴지기 전에 사출을 누르면 아무 일도 없음"
+    cause: "준비가 안 된 입력을 버림"
+    fix: "기억했다가 낼 수 있는 순간에 낸다"
+    scope: general
+    level: guide
+    where: SKILL.md
+    count: 1
+
+  - id: wood-grain-steel
+    problem: "셰이더로 만든 큰 칼날의 면이 나무판처럼 보임"
+    cause: "평평한 면에 물결 무늬를 깔아 결처럼 보임"
+    fix: "면은 어둡고 매끈하게 두고 경사면과 날끝만 밝힌다"
+    scope: general
+    level: guide
+    where: references/impact-and-skills.md
+    count: 1

@@ -3,13 +3,13 @@
 > 이 파일은 `scripts/build_index.py`가 만듭니다. 직접 고치지 마세요.
 > AI는 기계용 목록인 [`catalog.json`](catalog.json)을 먼저 읽는 편이 빠릅니다.
 
-전체 스킬 29개 · 카테고리 12개
+전체 스킬 33개 · 카테고리 12개
 
 | 카테고리 | 설명 | 스킬 수 |
 |---|---|---|
-| [아트·애니메이션](#art-animation) `art-animation` | 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름. | 8 |
-| [게임 개발](#game-dev) `game-dev` | 게임 기획, 엔진 작업, 비주얼 노벨, 레벨·밸런스 설계, 출시와 스토어 등록. | 14 |
-| [영상·오디오](#media-audio-video) `media-audio-video` | 영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일. | 2 |
+| [아트·애니메이션](#art-animation) `art-animation` | 일러스트, 캐릭터 디자인, Live2D 리깅과 모션, 2D/3D 애니메이션 제작 흐름. | 9 |
+| [게임 개발](#game-dev) `game-dev` | 게임 기획, 엔진 작업, 비주얼 노벨, 레벨·밸런스 설계, 출시와 스토어 등록. | 15 |
+| [영상·오디오](#media-audio-video) `media-audio-video` | 영상 편집과 제작, 음성 합성, 음악·효과음, 자막, 썸네일. | 4 |
 | [글쓰기·콘텐츠](#writing-content) `writing-content` | 블로그와 SNS 글, 대본, 카피, 번역, 교정, 브랜드 말투. | 0 |
 | [문서·오피스](#documents-office) `documents-office` | 보고서, 제안서, 스프레드시트, 슬라이드, PDF 같은 문서 산출물. | 0 |
 | [데이터·분석](#data-analysis) `data-analysis` | 데이터 수집과 정리, 통계, 시각화, 대시보드, 분석 리포트. | 0 |
@@ -35,6 +35,7 @@
 | [pn-character-animation](skills/art-animation/pn-character-animation/SKILL.md) | Unreal 스켈레탈 캐릭터의 애니메이션을 리타게팅·보정하고 게임 상태 전환에 연결한다. 기상·피격·공격 모션의 자세 끊김, 무기 그립 이탈, 재생과 AI 이동 시점 불일치를 해결할 때 사용한다. 장비 형상 제작은 pn-character-parts 범위다. | unreal, animation, 애니메이션, retarget, 리타게팅, combat, 걷기, motion-matching, capture, blind-review | stable |
 | [pn-character-parts](skills/art-animation/pn-character-parts/SKILL.md) | 언리얼 캐릭터의 메타휴먼 준비, 완전 바디·피부 정리, 모듈형 장비와 로브·망토 등 천 의상 제작·재질·피팅·뼈대 연결·게임 적용을 진행한다. 캐릭터 파츠 제작·교체·수리나 해당 제작 파이프라인을 재사용할 때 사용한다. 모든 체형의 자동 피팅이나 천 시뮬레이션 성공을 보증하지 않는다. | unreal, character, 캐릭터, mesh, 메시, metahuman, cloth, 망토, groom, blender, varco, wings | stable |
 | [pn-quadruped-creature](skills/art-animation/pn-quadruped-creature/SKILL.md) | 네 발 동물과 짐승형 몬스터(늑대, 멧돼지, 여우, 곰, 말 등)를 그림, 3D 생성, 게임용 메시, 네 발 뼈대, 동작, Groom 털, Unreal 시험 무대 촬영까지 만든다. 네 발 뼈대 리타게팅, 발 미끄러짐, 뒷발목 꺾임, 털 색·좌우 뒤집힘·GPU 시간·털 사라짐을 고칠 때도 사용한다. 사람형은 pn-character-parts와 pn-character-animation 범위다. | unreal, quadruped, 네발동물, 늑대, monster, 몬스터, rig, groom, fur, 털, blender, varco | stable |
+| [web-human-hair-cloth](skills/art-animation/web-human-hair-cloth/SKILL.md) | 브라우저에서 실시간으로 움직이는 사람 캐릭터의 얼굴 닮은꼴, 극실사 피부와 눈, 앞머리와 긴 머리, 망토와 코트 같은 천 물리를 다듬을 때 사용. "얼굴이 원본과 다르다", "눈이 몰려 보인다, 노려본다, 부어 보인다", "앞머리가 눈을 가린다", "보내 준 사진과 실제 화면이 다르다", "머리끝이 뭉텅 잘려 보인다", "망토가 몸을 뚫는다", "휴대폰에서 물리가 느리다"를 재서 고치기. realtime human character, face likeness, landmarks, hair cards, fringe, cloth simulation, WebAssembly solver, three.js skin shader, LOD. | three.js, blender, 얼굴, 닮은꼴, 특징점, mediapipe, 머리카락, 앞머리, 헤어카드, 망토, 천, 물리, wasm, 극실사, lod | stable |
 
 <a id="game-dev"></a>
 ## 게임 개발 (`game-dev`)
@@ -55,6 +56,7 @@
 | [unreal-niagara-vfx](skills/game-dev/unreal-niagara-vfx/SKILL.md) | Design, author, integrate, bake, cache, and profile Unreal Engine combat VFX with Niagara, Niagara Fluids, materials, ribbons, mesh/sprite renderers, Blueprint, and Sequencer. Use for gameplay-timed effects, Sim Cache versus flipbook decisions, Effect Types, scalability, and packaged-build visual QA. 언리얼 나이아가라 이펙트 제작: 검기, 바닥 균열, 회전 불, 폭발이 어색할 때(검기가 어떤 각도에서 안 보임, 불이 네모나게 잘림, 바위가 떠 보임), Sim Cache와 플립북 선택, 최적화에 사용. | unreal, niagara, vfx, 이펙트, 검기, slash, sim-cache, flipbook, melee | stable |
 | [unreal-water-weather-contact](skills/game-dev/unreal-water-weather-contact/SKILL.md) | 언리얼 엔진에서 폭포·비·눈이 캐릭터 몸에 실제로 닿는 것처럼 만들 때 사용. 폭포가 투명한 물처럼 안 보임, 몸에 물이 갈라지지 않음, 젖은 피부와 마름, 날개·얼굴에서 떨어지는 물방울, 몸과 머리카락에 쌓이고 떨어지는 눈, 폭포 앞에서 머리카락(Groom)이 사라짐, 호수에 비친 폭포가 검음, 흐린 날·밤·노을의 물보라와 안개 색을 고칠 때도 사용. Unreal Engine waterfall, wet skin, rain, snow accumulation on characters, water interaction, hair strands behind translucency, weather system. | unreal, 언리얼, waterfall, 폭포, wetness, 젖음, rain, 비, snow, 눈, weather, 날씨, shader, 셰이더, groom, 머리카락 | stable |
 | [web-3d-fight-scene](skills/game-dev/web-3d-fight-scene/SKILL.md) | 웹 게임·비주얼 노벨 안에 실시간 3D 검술·격투 장면(컷신, 전투 연출)을 넣을 때 사용. VARCO 3D로 캐릭터 그림 한 장을 3D 모델·자동 리깅·모션(검 휘두르기·막기·피하기·맞기)으로 만들고, three.js로 그린 배경 그림 위에서 재생한다. 모션 구간 고르기, 히트스톱·검기 궤적·먹 튀김·카메라 흔들림 같은 타격감, 숨 맞추기·초식 고르기(QTE), 세로 화면 구도, 헤드리스 검사까지. 3D battle cutscene in browser, three.js skinned character, image to 3D, auto rig, sword fight choreography, hit stop, sword trail, wuxia action, visual novel battle, GLB too heavy for web. | three.js, webgl, 3d, battle, 전투, 검술, 무협, action, cutscene, varco, rigging, animation, 모션, hitstop, visual-novel, playwright, qa | stable |
+| [web-action-combat-feel](skills/game-dev/web-action-combat-feel/SKILL.md) | 플레이어가 직접 조작하는 브라우저 3D 액션·소울류 전투의 손맛, 즉 연속 공격의 이어짐, 입력 반응, 타격감(히트스톱, 밀림, 카메라), 회피, 필살기 연출을 만들거나 고칠 때 사용. "동작이 끊긴다", "발이 미끄러진다", "관절이 꺾인다", "타격감이 약하다", "필살기가 밋밋하다", "이펙트 검이 싸구려 같다"를 뼈 위치로 재서 고치기까지. three.js action game, souls-like combat feel, combo chaining, input buffer, hit stop, inertialization, foot sliding, dodge, ultimate skill, AnimationMixer. | three.js, 액션, 소울류, 콤보, 타격감, 히트스톱, 회피, 필살기, 관성전환, 발미끄러짐, 입력버퍼, 애니메이션, playwright | stable |
 | [web-rhythm-game](skills/game-dev/web-rhythm-game/SKILL.md) | 브라우저(HTML5 캔버스)로 2D 리듬 게임을 만들거나 고칠 때 사용. 박자 분석·채보 자동 생성, 판정·점수·게이지·랭크 밸런스, 난이도 곡선, 타격감·콤보 연출(juice), 오디오 동기화, 모바일 성능·메모리 최적화, 자동 플레이 테스트. web rhythm game, beatmap/chart generation, BPM detection, judgement timing, hit feedback, combo effects, osu/taiko/DJMAX style. | rhythm-game, 리듬게임, html5, canvas, web-audio, beat-detection, 채보, 판정, juice, 타격감, playwright, mobile | stable |
 | [web-visual-novel](skills/game-dev/web-visual-novel/SKILL.md) | 브라우저에서 하는 비주얼 노벨(웹 VN, 선택지·멀티 엔딩 스토리 게임)을 기획부터 출시까지 만들거나 고칠 때 사용. 대본 문법과 변환, 단일 HTML 엔진, 한·영·일 번역과 줄 번호 다시 연결, AI 장면·표정 그림, Live2D처럼 숨 쉬고 고개 돌리는 캐릭터(WebGL), 깊이 있는 2.5D 배경, 손으로 하는 연출(길게 누르기·문지르기·속마음 보기), 배경음·효과음, 자동 플레이 테스트, 장면 순서 대조표, 출시용 스크린샷, GitHub Pages·itch.io 출시. | visual-novel, web-game, html5, branching-story, i18n, playwright, varco, elevenlabs, itch.io, github-pages, webgl, live2d-style, parallax, depth, interactive | stable |
 
@@ -67,6 +69,8 @@
 |---|---|---|---|
 | [photo-song-motion-video](skills/media-audio-video/photo-song-motion-video/SKILL.md) | 모임·여행·가족 사진 여러 장으로 모션그래픽 영상을 만들고 AI 자작곡과 노래방 자막을 넣을 때 사용. 송년회·동창회·결혼·졸업·회고 영상, 사진 슬라이드쇼 영상, 뮤직비디오형 사진 영상, 박자에 맞춘 컷 편집, AI 노래 길이 줄이기, 잘못 부른 구절 지우기, 보컬 분리, 가사 싱크. photo slideshow video, motion graphics, year-end party or reunion video, AI song with vocals (VARCO Sound), karaoke captions, beat-synced editing, vocal separation, lyric alignment, HTML canvas to mp4. | photo-video, 사진영상, 송년회, 동창회, motion-graphics, 모션그래픽, karaoke, 노래방자막, ai-music, 자작곡, varco-sound, beat-sync, vocal-separation, 보컬분리, whisper, lyric-alignment, canvas, playwright, ffmpeg, pixel-art | stable |
 | [pn-game-audio](skills/media-audio-video/pn-game-audio/SKILL.md) | 게임 효과음·기합·배경음을 생성 또는 편집하고 Unreal에 연결해 실제 재생과 음량을 검수한다. 후보 선정, 정확한 기합 발음과 부분 피치 편집, 명중 이벤트 연결, BGM 루프·전환, 무음 녹음과 저장 실패 진단에 사용한다. | unreal, audio, sfx, 효과음, 기합, bgm, elevenlabs, varco, loudness | stable |
+| [web-fight-sound](skills/media-audio-video/web-fight-sound/SKILL.md) | 웹 브라우저 액션 게임의 타격음·검 부딪치는 소리·휘두르는 소리·기합·대사·배경음을 만들고 섞을 때 사용. "검 소리가 종소리 같다", "소리가 바뀌지 않았다", "휴대폰에서 안 들린다", "캐릭터 목소리가 없다" 같은 지적을 재서 고치기, 쇠울림 제거, 한 사람 목소리로 맞추기, WebAudio 믹서와 리미터, 소리 파일 캐시까지. web audio, sword clash, metal ringing, parry sound, hit sound, voice grunts, loudness, mobile speaker, OfflineAudioContext, VARCO Sound, ElevenLabs. | webaudio, 타격음, 효과음, 기합, 목소리, 종소리, 리미터, 믹서, 휴대폰, 캐시, sfx, varco, python, scipy | stable |
+| [web-game-film](skills/media-audio-video/web-game-film/SKILL.md) | 브라우저에서 도는 3D 게임이나 웹 캐릭터를 유튜브·포트폴리오·스토어용 고해상도 영상으로 찍을 때 사용. 그래픽 카드가 없는 컴퓨터에서 1440p 60프레임 영상을 한 장씩 그려 만들기, 영상용 카메라와 콘티, 게임 소리를 시간에 맞춰 넣기, 장면 이어 붙이기, 전후 비교 사진 찍기까지. web game trailer, gameplay capture, offline rendering, headless Chromium, deterministic frame capture, SwiftShader, three.js video, youtube 1440p60, 게임 영상 촬영, 트레일러. | 영상, 트레일러, youtube, three.js, webgl, playwright, headless, swiftshader, ffmpeg, 60fps, 콘티, 카메라, 전후비교 | stable |
 
 <a id="writing-content"></a>
 ## 글쓰기·콘텐츠 (`writing-content`)

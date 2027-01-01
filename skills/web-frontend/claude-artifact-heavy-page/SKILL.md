@@ -4,7 +4,7 @@ description: 3D 게임·대용량 데이터가 든 웹페이지를 Claude 아티
 metadata:
   category: web-frontend
   tags: [claude, artifact, 아티팩트, 배포, 대용량, webgl, three.js, 버전, 성능기록, 제보, self-contained, csp]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: "'트리베리아' 보스 기획서 — 파일 46개, 약 90MB 아티팩트를 50번 넘게 갱신 (2026-12~2027-01)"
 ---
@@ -28,6 +28,11 @@ metadata:
 
 1. **모든 것을 폴더 안에 싣는다.** 뷰어는 외부 주소를 막는다. 라이브러리도 자체 파일로 넣고 상대 경로로 부른다.
 2. **작업 폴더, 검토용 고정본, 올릴 폴더를 나눈다.** 검토가 도는 동안 파일이 바뀌면 점수도 화면도 믿을 수 없다.
+   코드, 소리, 동작처럼 자주 바뀌는 파일은 이름에 내용의 표시를 넣는다. 이름이 그대로면 사용자의 브라우저가 옛 파일을 쓸 수 있다.
+   ```bash
+   python3 scripts/hash_names.py site/ release/ 'js/**/*.js' 'sounds/*.mp3' 'assets/*.json'
+   ```
+   첫 화면에 버전 번호를 적어 두면 "그대로인데?"라는 말을 들었을 때 바로 가릴 수 있다. 올린 뒤에는 이름이 바뀐 옛 파일을 지운다.
 3. **바뀐 것만 나눠 올린다.** 지금 올라가 있는 목록을 저장해 계획을 세운다.
    ```bash
    python3 scripts/publish_plan.py plan site/ --live files.json --max-mb 60
@@ -60,6 +65,7 @@ metadata:
 ## 확인 목록
 
 - [ ] 올리기 전에 이전 판 폴더를 번호 붙여 보관했다
+- [ ] 첫 화면의 버전 번호를 올렸다
 - [ ] 첫 그림(포스터)도 새 모습으로 바꿨다
 - [ ] 따로 준 모델 파일·영상이 예전 모습이면 그렇다고 알렸다
 - [ ] 공유 범위를 바꾸지 않았다. 비공개로 시작하고 공유는 사용자가 정한다
