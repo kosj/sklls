@@ -38,6 +38,9 @@ def plan(a):
     big = [k for k in todo if L[k].stat().st_size > 32 * MB]
     if big:
         sys.exit("한 파일 32MB를 넘는다. 나누거나 줄인다: " + ", ".join(big))
+    linked = [k for k in todo if L[k].stat().st_nlink > 1 or L[k].is_symlink()]
+    if linked:
+        sys.exit("링크된 파일은 올리기 도구가 거부한다. 복사본으로 바꾼다: " + ", ".join(linked))
     data = sorted((k for k in todo if Path(k).suffix not in LAST), key=lambda k: -L[k].stat().st_size)
     code = [k for k in todo if Path(k).suffix in LAST]
     size = lambda ks: sum(L[k].stat().st_size for k in ks)

@@ -38,3 +38,12 @@ lessons:
     level: guide
     where: SKILL.md
     count: 1
+
+  - id: linked-file-refused
+    problem: "올리기가 '하드 링크가 둘 이상'이라며 통째로 거부됨"
+    cause: "용량을 아끼려고 시험용 폴더를 하드 링크로 만들어 원본까지 링크로 묶임"
+    fix: "시험용 사본은 복사로 만들고, 계획 단계에서 링크된 파일을 찾으면 실패한다"
+    scope: general
+    level: check
+    where: scripts/publish_plan.py
+    count: 1
