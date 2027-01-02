@@ -62,3 +62,12 @@ lessons:
     level: structure
     where: scripts/film_run.mjs
     count: 1
+
+  - id: opening-line-every-shot
+    problem: "영상에서 같은 음성이 2~4초마다 반복된다는 지적(시작 대사가 14번)"
+    cause: "장면을 따로 찍어 게임이 매번 전투 시작 대사를 냄. 그 대사가 다른 기합을 막아 기합도 사라짐. 들을 수 없어 음량만 재고 넘어감"
+    fix: "시작 대사를 이미 말한 상태로 두고 소리만 다시 뽑는다. mix_events.py가 세 장면 이상 첫 0.3초에 똑같이 나는 소리를 실패로 잡는다"
+    scope: general
+    level: check
+    where: scripts/mix_events.py
+    count: 1

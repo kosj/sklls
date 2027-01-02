@@ -4,7 +4,7 @@ description: 브라우저에서 도는 3D 게임이나 웹 캐릭터를 유튜�
 metadata:
   category: media-audio-video
   tags: [영상, 트레일러, youtube, three.js, webgl, playwright, headless, swiftshader, ffmpeg, 60fps, 콘티, 카메라, 전후비교]
-  version: 1.0.0
+  version: 1.1.0
   status: stable
   source: "'수은 결투' 웹 보스전 — 1440p 60프레임 영상 제작 (2027-01)"
 ---
@@ -43,6 +43,7 @@ metadata:
    python3 scripts/film_edit.py cut.json trailer.mp4 --audio mix.wav --title title.png --title-from 41
    ```
    게임에 자기 믹서(WebAudio)가 있으면 그 믹서를 `OfflineAudioContext`로 돌린다. 게임과 똑같은 소리가 난다. 음악은 장면마다 끊지 말고 전체에 하나만 깐다.
+   장면을 따로 찍으면 게임은 매번 전투가 시작된 줄 안다. 시작 대사를 이미 말한 것으로 해 두고 찍는다. 그 대사는 다른 기합까지 막는다.
 7. **완성본을 연다.** 장면이 바뀌는 곳, 마지막 1초, 가장 밝은 순간을 원래 크기로 확인한다.
 
 ## 영상용 카메라
@@ -73,7 +74,7 @@ metadata:
 | 2 콘티 | 가림·잘림·같은 각도의 반복이 없다 | `scripts/contact_sheet.py` 그림을 사람이 봄 |
 | 3 화질 | 짧은 영상을 사용자가 보고 좋다고 했다 | 최종 화질 8초 영상 |
 | 4 본촬영 | 모든 장면이 끝까지 찍혔다 | `scripts/film_edit.py` (번호와 장수를 검사) |
-| 5 소리 | 빠진 소리 0, 무음 아님 | `scripts/mix_events.py` (종료 코드) |
+| 5 소리 | 빠진 소리 0, 장면마다 반복되는 시작 소리 0, 무음 아님 | `scripts/mix_events.py` (종료 코드) |
 
 ## 확인 목록
 
